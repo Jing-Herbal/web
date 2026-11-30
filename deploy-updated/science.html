@@ -2,15 +2,15 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<script src="js/gate.js?v=2"></script>
+<script src="js/gate.js?v=3"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>aura · The science — Jing</title>
 <meta name="description" content="Every ingredient in aura, its dose, and how much evidence stands behind it. One permitted claim; everything else described by tradition.">
 <meta name="theme-color" content="#A3512F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
-<link rel="stylesheet" href="css/site.css?v=83">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
+<link rel="stylesheet" href="css/site.css?v=84">
 <!-- meta:share -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -25,11 +25,11 @@
 <body>
 
 <!-- Announcement -->
-<div class="announce label" aria-live="polite">
+<div class="announce label">
   <div class="announce__track" id="announce">
+    <div class="announce__item" data-countdown>aura launches 9 December, 1 pm AEDT</div>
     <div class="announce__item">Every dose printed on the box, to the milligram</div>
     <div class="announce__item">Free AU shipping over A$70</div>
-    <div class="announce__item">Not for you? Your first box is refunded in full</div>
   </div>
 </div>
 
@@ -82,27 +82,18 @@
   </div>
 </section>
 
-<!-- How we describe ingredients: a permitted claim, or traditional use -->
+<!-- Where the standard came from: the research platform (facts as on our-story.html) -->
 <section class="section">
   <div class="wrap">
-    <div class="rule label"><span>01 · How we describe ingredients</span><span class="rule__line"></span><span>Two groups, never mixed</span></div>
+    <div class="rule label"><span>01 · Where the standard came from</span><span class="rule__line"></span><span>Research before product</span></div>
     <div class="sci-split">
-      <h2 class="display d-lg">How we tell <em>proven from traditional.</em></h2>
-      <p class="body lede">We sort every ingredient into one of two groups: a nutrient function set in law, or documented traditional use.</p>
+      <h2 class="display d-lg">We started as a research platform, <em>not a product.</em></h2>
+      <p class="body lede">Before Jing sold anything, it was a catalogue of Traditional Chinese Medicine. Each herb’s studies were read, rated for quality as well as result, and linked to their source. aura was built from that work, and kept its rule: if we can’t cite it, we won’t claim it.</p>
     </div>
-    <div class="grades grades--two">
-      <article class="grade grade--a">
-        <span class="label grade__tag">Permitted claim</span>
-        <h3 class="display d-sm">A nutrient function, set in law</h3>
-        <p>A relationship listed in FSANZ Standard 1.2.7, Schedule 4, at or above the qualifying dose. Stated in the permitted wording, word for word.</p>
-        <span class="label">In aura: vitamin C</span>
-      </article>
-      <article class="grade">
-        <span class="label grade__tag">Traditional use</span>
-        <h3 class="display d-sm">A place in the tradition</h3>
-        <p>Documented use in the Chinese materia medica, told in the past or customary tense, with the plant’s natural constituents named. No effect on the body is claimed.</p>
-        <span class="label">In aura: the five botanicals</span>
-      </article>
+    <div class="whys">
+      <article class="why"><div class="why__n">12<small>months</small></div><h3 class="display d-sm">In the literature</h3><p>A year of reading before there was a product.</p></article>
+      <article class="why"><div class="why__n">55<small>herbs</small></div><h3 class="display d-sm">Catalogued</h3><p>Each one rated on its evidence, whether the rating favoured it or not.</p></article>
+      <article class="why"><div class="why__n">4,800<small>studies</small></div><h3 class="display d-sm">Reviewed</h3><p>Trials, reviews and meta-analyses. <a href="our-story.html">Read our story →</a></p></article>
     </div>
   </div>
 </section>
@@ -144,10 +135,66 @@
   </div>
 </section>
 
+<!-- Against the shelf: figures and sources in 05-Growth/category-benchmark.md; claims register rows 32 and 33 -->
+<section class="section">
+  <div class="wrap">
+    <div class="rule label"><span>04 · Against the shelf</span><span class="rule__line"></span><span>Five products each, read 30 Nov 2026</span></div>
+    <div class="sci-split">
+      <h2 class="display d-lg">Next to what’s on the shelf, <em>row by row.</em></h2>
+      <p class="body lede">We read the nutrition panels of five leading collagen powders and five hydration mixes sold in Australia. Where aura comes out behind, the table says so.</p>
+    </div>
+    <div class="vs" role="region" aria-label="aura compared with collagen powders and hydration mixes" tabindex="0">
+      <table class="vs__table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="label">Per serve</span></th>
+            <th scope="col" class="vs__us"><span class="vs__brand">aura</span></th>
+            <th scope="col"><span class="label">Collagen powders</span></th>
+            <th scope="col"><span class="label">Hydration mixes</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Energy</th>
+            <td class="vs__us">79.5 kJ <small>19 Cal</small></td>
+            <td>Up to 183 kJ</td>
+            <td>Up to 21 kJ</td>
+          </tr>
+          <tr>
+            <th scope="row">Sugars</th>
+            <td class="vs__us">1.16 g</td>
+            <td>Up to 0.1 g</td>
+            <td>Up to 4.7 g</td>
+          </tr>
+          <tr>
+            <th scope="row">Vitamin C</th>
+            <td class="vs__us">60 mg <small>150% RDI</small></td>
+            <td>From 40 mg <small>where added, 2 of 5</small></td>
+            <td>From 45 mg <small>where added, 2 of 5</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Built on botanicals</th>
+            <td class="vs__us">Yes, 6</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Vegan</th>
+            <td class="vs__us">Yes</td>
+            <td>No</td>
+            <td>Most</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="body sci-note">Per serve, as each product labels it. Serve sizes run from 3 g to 12 g; aura is 5 g. “Up to” is the highest figure among the products that publish one; several are sold as listed medicines and carry no nutrition panel. Glucose listed as an active ingredient is counted as sugar. A botanical is a plant, fungus or fruit included as itself, not a plant-derived sweetener, colour or fibre. Built on botanicals means they are the main ingredients, not an addition. Figures read from brand and retailer pages on 30 November 2026.</p>
+  </div>
+</section>
+
 <!-- Testing -->
 <section class="section">
   <div class="wrap">
-    <div class="rule label"><span>04 · Testing and certificates</span><span class="rule__line"></span><span>Published as issued</span></div>
+    <div class="rule label"><span>05 · Testing and certificates</span><span class="rule__line"></span><span>Published as issued</span></div>
     <div class="sci-split">
       <h2 class="display d-lg">You should see the paperwork, <em>not a badge.</em></h2>
       <p class="body lede">Each certificate goes on this page, in full, as it is issued. Until then, it says coming soon. We don't print a standard we can't show you.</p>
@@ -219,8 +266,9 @@
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="js/data.js?v=11"></script>
 <script src="js/signup.js?v=1"></script>
-<script src="js/science.js?v=6"></script>
+<script src="js/science.js?v=7"></script>
 <script src="js/analytics.js?v=8"></script>
 <script src="js/menu.js?v=2"></script>
+<script src="js/announce.js?v=1"></script>
 </body>
 </html>

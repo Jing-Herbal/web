@@ -39,7 +39,7 @@
   const marquee = $('#marquee');
   const mItems = FORMULA.filter((f) => !f.excipient).map((f) =>
     `<span class="marquee__item"><span class="n">${f.name}</span>${f.zh ? `<span class="zh">${f.zh}</span>` : ''}<span class="mono">${fmtMg(f.mg)} mg</span></span><span class="marquee__dot">·</span>`
-  ).join('') + `<span class="marquee__item"><span class="n">Vitamin C</span><span class="mono">60 mg · 133% RDI</span></span><span class="marquee__dot">·</span>`;
+  ).join('') + `<span class="marquee__item"><span class="n">Vitamin C</span><span class="mono">60 mg · 150% RDI</span></span><span class="marquee__dot">·</span>`;
   marquee.innerHTML = mItems + mItems;
 
   // Spec table: the six ingredients by weight. Shares are of the six (the botanicals), not of the 5 g stick;
@@ -76,7 +76,7 @@
 
 
   $('#panelList').innerHTML = FORMULA.map((f) => `<li><span><strong style="color:var(--ink-900);font-weight:600">${f.name}</strong>${f.zh ? ` <span class="zh">${f.zh}</span>` : ''} · <span class="latin">${f.latin}</span></span><span class="mono">${f.mg ? fmtMg(f.mg) + ' mg' : 'balance'}</span></li>`).join('')
-    + `<li><span>Vitamin C, from acerola</span><span class="mono">60 mg · 133% RDI</span></li>`;
+    + `<li><span>Vitamin C, from acerola</span><span class="mono">60 mg · 150% RDI</span></li>`;
 
 
   // ---------------------------------------------------------------------------
@@ -526,19 +526,7 @@
   addEventListener('resize', onScroll);
   onScroll();
 
-  // ---------------------------------------------------------------------------
-  // Announcement rotation
-  // ---------------------------------------------------------------------------
-  const ann = $('#announce');
-  let annI = 0;
-  const annN = ann.children.length;
-  ann.append(ann.children[0].cloneNode(true));
-  if (!reduced) setInterval(() => {
-    annI++;
-    ann.style.transition = '';
-    ann.style.transform = `translateY(${-36 * annI}px)`;
-    if (annI === annN) setTimeout(() => { ann.style.transition = 'none'; ann.style.transform = 'translateY(0)'; annI = 0; }, 520);
-  }, 4200);
+  // Announcement rotation and launch countdown: js/announce.js, loaded on every page
 
   // ---------------------------------------------------------------------------
   // Accordions

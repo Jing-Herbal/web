@@ -30,6 +30,7 @@
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'DM Serif Display', Georgia, serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;
+  --font-wordmark: 'Rubik', system-ui, sans-serif;
   --font-cjk: 'Noto Serif TC', 'DM Serif Display', serif;
 
   --page-max: 1320px;
@@ -192,10 +193,12 @@ a:hover { color: var(--clay-800); }
 .nav__links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform var(--dur-slow) var(--ease); }
 .nav__links a:hover::after, .nav__links a.is-active::after { transform: scaleX(1); transform-origin: left; }
 .wordmark {
-  font-family: var(--font-sans); font-weight: 600; letter-spacing: -.05em; line-height: .8;
+  font-family: var(--font-wordmark); font-weight: 700; letter-spacing: -.05em; line-height: .8;
   color: inherit; text-decoration: none; font-size: 34px;
 }
 .wordmark:hover { color: inherit; }
+/* Bloom keeps the previous wordmark face until it is decided (aura moved to Rubik Bold, 2026-10-31) */
+.wordmark--bloom { font-family: var(--font-sans); font-weight: 600; }
 .nav__right { display: flex; justify-content: flex-end; align-items: center; gap: 22px; }
 .nav__cta { padding: 12px 20px; font-size: 11px; }
 .nav .nav__cta { --bg: var(--cream-50); --fg: var(--clay-600); }
@@ -927,6 +930,18 @@ button.vcard:hover .vcard__dot { transform: scale(1.1); }
   .cert { grid-template-columns: 1fr; gap: 6px; }
   .sci-hero { padding-top: 150px; }
 }
+/* Science comparison table: aura against two categories (figures in 05-Growth/category-benchmark.md) */
+.vs { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.vs__table { width: 100%; min-width: 620px; border-collapse: collapse; border-top: 1px solid var(--ink-900); font-variant-numeric: tabular-nums; }
+.vs__table th, .vs__table td { text-align: left; vertical-align: baseline; padding: 18px 16px; border-bottom: .5px solid var(--line); }
+.vs__table thead th { padding: 16px; border-bottom: .5px solid var(--line-strong); color: var(--ink-600); font-weight: 400; }
+.vs__table tbody th { font: 400 clamp(19px, 1.7vw, 22px)/1.2 var(--font-serif); letter-spacing: -.02em; padding-left: 0; }
+.vs__table td { font-size: 16px; }
+.vs__table td small { display: block; margin-top: 4px; font: 400 11px/1.4 var(--font-mono); letter-spacing: .08em; color: var(--ink-600); }
+.vs__table .vs__us { background: var(--cream-100); color: var(--clay-600); }
+.vs__table td.vs__us { font: 400 clamp(20px, 1.8vw, 24px)/1.15 var(--font-serif); letter-spacing: -.02em; }
+.vs__brand { font: 400 26px/1 var(--font-serif); letter-spacing: -.03em; color: var(--clay-500); }
+@media (max-width: 560px) { .vs { margin: 0 -16px; padding: 0 16px; } }
 [hidden] { display: none !important; }
 
 /* Bloom card: its bottom band holds a wordmark and a description, so the image stops higher */

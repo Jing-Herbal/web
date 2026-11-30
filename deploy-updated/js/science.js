@@ -28,7 +28,7 @@
         <span class="label">Fig. ${String(i + 1).padStart(2, '0')} · <span class="latin" style="text-transform:none;letter-spacing:0">${f.latin}</span></span>
         <h3 class="display d-md">${f.name}${f.zh ? ` <span class="zh">${f.zh}</span>` : ''}</h3>
         <div class="dossier__dose">${fmtMg(f.mg)}<small>mg / stick</small></div>
-        <span class="grade-chip grade-chip--${d.grade.toLowerCase()}">${d.grade === 'A' ? 'Permitted claim · vitamin C' : 'Traditional use'}</span>
+        <span class="grade-chip grade-chip--${d.grade.toLowerCase()}">${d.grade === 'A' ? 'Vitamin C' : 'Traditional use'}</span>
       </div>
       <dl class="dossier__body">
         <dt class="label">What it is</dt><dd>${d.what}</dd>

@@ -23,7 +23,7 @@ const FORMULA = [
   { name: 'Goji', zh: '枸杞', latin: 'Lycium barbarum', mg: 500, form: 'Powder', c: '#8A4530', img: 'img/ing-goji.jpg', constituents: ['Polysaccharides', 'Carotenoids, mainly zeaxanthin', 'Betaine'],
     text: 'Prized in the tradition as the scarlet berry of the classical tonics, coloured by its own carotenoids.' },
   { name: 'Acerola', zh: '', latin: 'Malpighia emarginata', mg: 431.25, form: 'Juice powder', c: '#A3512F', claim: true, img: 'img/ing-acerola.jpg', constituents: ['Vitamin C, 60 mg per stick', 'Anthocyanins', 'Carotenoids'],
-    text: 'A West Indian cherry, naturally a good source of vitamin C. 60 mg per stick, 133% of the recommended dietary intake.' },
+    text: 'A West Indian cherry, naturally a good source of vitamin C. 60 mg per stick, 150% of the recommended dietary intake.' },
   { name: 'Schisandra', zh: '五味子', latin: 'Schisandra chinensis', mg: 150, form: 'Powder', c: '#B55C37', img: 'img/ing-schisandra.jpg', constituents: ['Lignans, mainly schisandrin', 'Triterpenoids', 'Polysaccharides'],
     text: 'Prized in the tradition as the five-flavour berry, its bitterness from its own lignans.' },
   { name: 'Astragalus', zh: '黃芪', latin: 'Astragalus membranaceus', mg: 11.4, form: 'Whole milled root', c: '#C46840', img: 'img/ing-astragalus.jpg', constituents: ['Polysaccharides', 'Saponins (astragalosides)', 'Flavonoids, including calycosin and formononetin'],

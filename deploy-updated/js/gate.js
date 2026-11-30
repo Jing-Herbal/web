@@ -7,7 +7,7 @@
    The early-access code is checked in js/coming-soon.js against a SHA-256 hash; to change it,
    run:  python tools/set-access-code.py NEWCODE */
 (function () {
-  var ON = true;
+  var ON = false; // off from 2026-11-30: site public
   var HOSTS = ['jingherbal.com', 'www.jingherbal.com'];
   var OPEN = ['coming-soon', 'privacy', 'terms', 'shipping-returns', '404'];
   var KEY = 'aura-early-access';
