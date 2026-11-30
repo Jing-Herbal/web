@@ -1663,3 +1663,27 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .range .card .card__media--bloom.is-spinning img { opacity: 0; }
 .range .card .card__media--bloom.is-spinning .card__spin { opacity: 1; }
 .range .card:has(.card__media--bloom)::before { height: 240px; background: linear-gradient(180deg, rgba(207, 221, 214, .94) 0%, rgba(207, 221, 214, .62) 50%, rgba(207, 221, 214, 0) 100%); }
+
+/* Our story hero: full-bleed field photograph, headline in the open sky, figures on a bone band below */
+.story-hero { position: relative; min-height: min(92vh, 980px); display: flex; align-items: flex-start; overflow: hidden; background: var(--cream-50); }
+.story-hero__bg { position: absolute; inset: 0; margin: 0; }
+.story-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.story-hero__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(250, 249, 245, .82) 0%, rgba(250, 249, 245, .55) 30%, rgba(250, 249, 245, 0) 52%); pointer-events: none; }
+.story-hero__text { position: relative; width: 100%; padding-top: clamp(150px, 20vh, 210px); padding-bottom: 64px; display: grid; gap: 28px; color: var(--ink-900); }
+.story-hero__text .display { max-width: 9ch; font-size: clamp(56px, 7.4vw, 124px); }
+.story-hero__text .lede { max-width: 420px; color: var(--ink-900); }
+.story-hero__text .label { color: var(--ink-600); }
+.story-stats { background: var(--cream-50); border-bottom: .5px solid var(--line); }
+.story-stats__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 36px; padding-bottom: 40px; }
+.story-stat { display: grid; gap: 10px; }
+.story-stat__n { font: 400 clamp(44px, 5vw, 72px)/.9 var(--font-serif); letter-spacing: -.045em; color: var(--clay-500); font-variant-numeric: tabular-nums; }
+.story-stat .label { color: var(--ink-600); }
+@media (max-width: 760px) {
+  .story-hero { min-height: 0; flex-direction: column; }
+  .story-hero__text { order: 1; padding-top: 130px; padding-bottom: 32px; }
+  .story-hero__bg { position: relative; order: 2; aspect-ratio: 4 / 5; }
+  .story-hero__bg img { object-position: 78% 50%; }
+  .story-hero__bg::after { display: none; }
+  .story-stats__row { grid-template-columns: 1fr; gap: 22px; }
+  .story-stat { grid-template-columns: 112px 1fr; align-items: baseline; }
+}
