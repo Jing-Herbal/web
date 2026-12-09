@@ -47,31 +47,48 @@
   const INGS = FORMULA.filter((f) => !f.excipient);
   const sixMg = INGS.reduce((s, f) => s + f.mg, 0);
   const share = (mg) => { const p = (mg / sixMg) * 100; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
-  const spec = $('#specTable');
-  spec.insertAdjacentHTML('beforeend', INGS.map((f, i) => {
-    const open = i === 0; // Tremella, the largest, opens by default
-    return `<div class="spec-row">
-      <button type="button" class="spec-row__btn" aria-expanded="${open}" aria-controls="spec-${i}">
-        <span class="spec__idx">${String(i + 1).padStart(2, '0')}</span>
-        <span class="spec__nm">${f.name}${f.zh ? `<span class="zh">${f.zh}</span>` : ''}</span>
-        <span class="latin spec__latin">${f.latin}</span>
-        <span class="label spec__form">${f.form}</span>
-        <span class="spec__mg">${fmtMg(f.mg)}<small>mg</small></span>
-        <span class="spec__share"><span class="spec__track"><span style="width:${(f.mg / sixMg) * 100}%;--c:${f.c}"></span></span><span class="spec__pc">${share(f.mg)}<span class="spec__pc-of"> of botanicals</span></span></span>
-        <span class="spec__plus" aria-hidden="true"></span>
+  // Ingredient gallery: an accordion of six photo panels. Hover, focus or tap opens one; Tremella, the largest, opens first.
+  const gal = $('#ingGallery');
+  gal.innerHTML = INGS.map((f, i) => `<article class="ing${i === 0 ? ' is-open' : ''}">
+      ${f.img ? `<img class="ing__img" src="${f.img}" alt="${f.name}, as the whole ingredient." loading="lazy">` : ''}
+      <button type="button" class="ing__btn" aria-expanded="${i === 0}" aria-controls="ing-${i}">
+        <span class="ing__idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="ing__tab" aria-hidden="true"><span class="ing__tab-nm">${f.name}</span>${f.zh ? `<span class="zh">${f.zh}</span>` : ''}<span class="ing__tab-mg">${fmtMg(f.mg)} mg</span></span>
+        <span class="ing__head"><span class="ing__nm">${f.name}${f.zh ? `<span class="zh">${f.zh}</span>` : ''}</span><span class="latin ing__latin">${f.latin}</span></span>
+        <span class="ing__mg">${fmtMg(f.mg)}<small>mg</small></span>
       </button>
-      <div class="spec-row__note" id="spec-${i}"${open ? '' : ' hidden'}>
-        ${f.img ? `<img src="${f.img}" alt="${f.name}, as the whole ingredient." loading="lazy">` : ''}
-        <div><p class="body">${f.text}</p><dl class="spec__dl"><dt class="label">Natural constituents</dt><dd><ul class="spec__list">${f.constituents.map((c) => `<li>${c}</li>`).join('')}</ul></dd><dt class="label spec__form-m">Form</dt><dd class="spec__form-m">${f.form}</dd></dl></div>
+      <div class="ing__body" id="ing-${i}">
+        <p class="body">${f.text}</p>
+        <dl class="ing__dl">
+          <dt class="label">Form</dt><dd>${f.form}</dd>
+          <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:${(f.mg / sixMg) * 100}%;--c:${f.c}"></span></span><span class="spec__pc">${share(f.mg)}</span></dd>
+          <dt class="label">Natural constituents</dt><dd><ul class="spec__list">${f.constituents.map((c) => `<li>${c}</li>`).join('')}</ul></dd>
+        </dl>
       </div>
-    </div>`;
-  }).join(''));
-  spec.addEventListener('click', (e) => {
-    const b = e.target.closest('.spec-row__btn');
-    if (!b) return;
-    const open = b.getAttribute('aria-expanded') === 'true';
-    b.setAttribute('aria-expanded', String(!open));
-    document.getElementById(b.getAttribute('aria-controls')).hidden = open;
+    </article>`).join('');
+  const ings = $$('.ing', gal);
+  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const openIng = (el) => {
+    if (el.classList.contains('is-open')) return;
+    ings.forEach((x) => {
+      const on = x === el;
+      x.classList.toggle('is-open', on);
+      $('.ing__btn', x).setAttribute('aria-expanded', String(on));
+    });
+    // Stacked on phones: the panel above collapses as this one opens, so bring its top back into view
+    if (hoverable.matches) return;
+    const settle = (e) => {
+      if (e.target !== el || e.propertyName !== 'height') return;
+      el.removeEventListener('transitionend', settle);
+      const top = el.getBoundingClientRect().top;
+      if (top < 80) window.scrollTo({ top: scrollY + top - 84, behavior: 'smooth' }); // touch only, where Lenis leaves scrolling native
+    };
+    el.addEventListener('transitionend', settle);
+  };
+  ings.forEach((el) => {
+    el.addEventListener('mouseenter', () => { if (hoverable.matches) openIng(el); });
+    el.addEventListener('click', () => openIng(el)); // on the panel: by the time a tap's click lands, the panel may have moved
+    $('.ing__btn', el).addEventListener('focus', () => openIng(el));
   });
 
 
