@@ -680,7 +680,11 @@
   if (!onSale) $('#checkout').textContent = 'Not yet on sale';
   $('#checkout').addEventListener('click', () => {
     if (!onSale) return;
-    auraTrack('begin_checkout', { currency: 'AUD', value: cart.reduce((s, l) => s + l.qty * PRICE[l.plan], 0) });
+    auraTrack('begin_checkout', {
+      currency: 'AUD',
+      value: cart.reduce((s, l) => s + l.qty * PRICE[l.plan], 0),
+      items: cart.map((l) => ({ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 4 weeks' : 'One box', price: PRICE[l.plan], quantity: l.qty })),
+    });
     const url = checkoutUrl();
     if (!url) { toast('Checkout is not connected in this draft'); return; }
     location.href = url;
