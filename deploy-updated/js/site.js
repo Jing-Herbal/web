@@ -607,7 +607,15 @@
   $$('[data-qty]', buy).forEach((b) => b.addEventListener('click', () => { qty = clamp(qty + +b.dataset.qty, 1, 6); updateBuy(); }));
   updateBuy();
   // Not on sale yet (SHOP.open in data.js): the product reads as normal, nothing can be bought
-  const onSale = !!(SHOP && SHOP.open);
+  // Test switch (2026-12-09): ?cart=test turns the cart on in this browser tab only, so checkout
+  // and the Meta pixel can be tested before launch. Everyone else still sees "Not yet on sale".
+  // Remove once SHOP.open is true.
+  let cartTest = false;
+  try {
+    if (new URLSearchParams(location.search).get('cart') === 'test') sessionStorage.setItem('aura-cart-test', '1');
+    cartTest = sessionStorage.getItem('aura-cart-test') === '1';
+  } catch { /* storage unavailable */ }
+  const onSale = !!(SHOP && (SHOP.open || cartTest));
   if (!onSale) {
     $$('button', buy).forEach((b) => { b.disabled = true; b.style.opacity = 0.5; b.style.cursor = 'not-allowed'; });
     $('#addBtn').textContent = 'Not yet on sale';
