@@ -1,0 +1,132 @@
+/* aura — ad landing page (aura.html). Loaded after site.css, whose tokens and
+   components (.btn, .label, .wordmark, .acc, .footer, .toast, .consent) it reuses.
+   Phone first: one column up to 860px, two columns above. */
+
+.lp { background: var(--cream-50); }
+
+
+
+/* ---------- Buy box ---------- */
+.lp-buy { max-width: 1120px; margin: 0 auto; }
+.lp-buy__body { padding: 12px 20px 40px; }
+
+.lp-gallery__main { position: relative; aspect-ratio: 1 / .86; background: var(--cream-200); overflow: hidden; touch-action: pan-y; }
+.lp-gallery__main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-base) var(--ease); }
+.lp-gallery__main img.is-active { opacity: 1; }
+.lp-gallery__thumbs { display: flex; gap: 8px; padding: 10px 20px 0; overflow-x: auto; scrollbar-width: none; }
+.lp-gallery__thumbs::-webkit-scrollbar { display: none; }
+.lp-gallery__thumbs button { flex: none; width: 46px; height: 46px; padding: 0; border: .5px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--cream-200); cursor: pointer; }
+.lp-gallery__thumbs button.is-active { border: 1.5px solid var(--clay-500); }
+.lp-gallery__thumbs img { width: 100%; height: 100%; object-fit: cover; }
+
+
+.lp-hook { margin: 6px 0 4px; font: 400 15px/1.35 var(--font-serif); font-style: italic; color: var(--clay-600); }
+.lp-title { margin: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; font-weight: 400; }
+.lp-title .wordmark { font-size: 54px; color: var(--clay-600); }
+.lp-title .label { color: var(--ink-600); font-size: 10px; }
+.lp-lede { margin: 12px 0 0; color: var(--ink-600); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+
+.lp-checks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.lp-checks li { position: relative; padding-left: 28px; font-size: 15px; line-height: 1.4; }
+.lp-checks li::before { content: ''; position: absolute; left: 2px; top: 3px; width: 14px; height: 8px; border-left: 1.5px solid var(--clay-500); border-bottom: 1.5px solid var(--clay-500); transform: rotate(-45deg); }
+
+/* Frequency toggle */
+.lp-offer fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.lp-offer legend { padding: 0; margin: 0 0 10px; color: var(--ink-900); }
+.lp-freq { margin-top: 26px !important; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lp-freq legend { grid-column: 1 / -1; }
+.lp-freq__opt { position: relative; display: block; cursor: pointer; }
+.lp-freq__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.lp-freq__opt > span { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 8px 14px; text-align: center; border: .5px solid var(--line-strong); border-radius: var(--radius-md); font-weight: 600; font-size: 15px; line-height: 1.2; }
+.lp-freq__opt small { display: block; font: 400 10px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-600); margin-top: 4px; }
+.lp-freq__opt:has(input:checked) > span { border-color: var(--clay-500); background: var(--cream-100); box-shadow: inset 0 0 0 1px var(--clay-500); }
+.lp-freq__opt.is-soon { cursor: not-allowed; }
+.lp-freq__opt.is-soon > span { color: var(--ink-600); background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,.025) 6px 12px); }
+
+/* Tiers */
+.lp-tiers { margin-top: 22px !important; display: grid; gap: 10px; }
+.lp-tier { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: start; padding: 16px; border: .5px solid var(--line-strong); border-radius: var(--radius-lg); cursor: pointer; transition: border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease); }
+.lp-tier input { position: absolute; opacity: 0; pointer-events: none; }
+.lp-tier:has(input:checked) { border-color: var(--clay-500); background: var(--cream-100); box-shadow: inset 0 0 0 1px var(--clay-500); }
+.lp-tier:has(input:focus-visible) { outline: 3px solid rgba(181, 92, 55, .45); outline-offset: 2px; }
+.lp-tier__radio { width: 20px; height: 20px; border-radius: 50%; border: .5px solid var(--line-strong); display: grid; place-items: center; margin-top: 1px; }
+.lp-tier__radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--clay-500); transform: scale(0); transition: transform var(--dur-base) var(--ease); }
+.lp-tier:has(input:checked) .lp-tier__radio { border-color: var(--clay-500); }
+.lp-tier:has(input:checked) .lp-tier__radio::after { transform: scale(1); }
+.lp-tier__name { display: block; font-weight: 600; font-size: 17px; line-height: 1.2; }
+.lp-tier__days { font: 400 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-600); margin-left: 6px; }
+.lp-tier__perks { display: grid; gap: 4px; margin-top: 8px; font-size: 13.5px; line-height: 1.4; color: var(--ink-600); }
+.lp-tier__perks .is-yes { position: relative; padding-left: 18px; color: var(--ink-900); }
+.lp-tier__perks .is-yes::before { content: ''; position: absolute; left: 1px; top: 4px; width: 9px; height: 5px; border-left: 1.5px solid var(--clay-500); border-bottom: 1.5px solid var(--clay-500); transform: rotate(-45deg); }
+.lp-tier__price { text-align: right; white-space: nowrap; }
+.lp-tier__price strong { display: block; font: 400 26px/1 var(--font-serif); letter-spacing: -.02em; }
+.lp-tier__price s { font-size: .6em; color: var(--ink-600); text-decoration-thickness: 1px; margin-right: 4px; }
+.lp-tier__price small { display: block; margin-top: 6px; font: 400 11px/1.2 var(--font-mono); color: var(--ink-600); letter-spacing: .04em; }
+.lp-tier__tag { position: absolute; top: -10px; right: 14px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--clay-500); color: var(--cream-50); font: 400 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Draft marker for anything waiting on a decision. Remove each one as it is decided. */
+.tbc { display: inline-block; margin-left: 4px; padding: 1px 6px; border: 1px dashed #b23; border-radius: 4px; color: #b23; font: 600 9px/1.4 var(--font-mono); letter-spacing: .08em; vertical-align: 1px; cursor: help; }
+
+.lp-gift { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 10px 14px 10px 10px; border-radius: var(--radius-lg); background: var(--cream-200); }
+.lp-gift[hidden] { display: none; }
+.lp-gift img { width: 56px; height: 56px; object-fit: contain; flex: none; }
+.lp-gift p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-600); }
+.lp-gift strong { color: var(--ink-900); }
+
+.lp-cta { margin-top: 18px; padding: 20px 24px; font-size: 13px; }
+.lp-cta:disabled { opacity: .5; cursor: not-allowed; }
+.lp-under { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--ink-600); }
+
+/* ---------- Sections below the fold ---------- */
+.lp-sec { max-width: 680px; margin: 0 auto; padding: 56px 20px; border-top: .5px solid var(--line); }
+.lp-h2 { margin: 0 0 14px; font: 400 32px/1.08 var(--font-serif); letter-spacing: -.02em; text-wrap: balance; }
+.lp-h2 em { font-style: italic; }
+.lp-p { margin: 0 0 14px; color: var(--ink-600); font-size: 16px; line-height: 1.6; }
+.lp-fine { margin: 18px 0 22px; font-size: 13px; line-height: 1.55; color: var(--ink-600); }
+
+
+
+
+
+/* ---------- Sticky bar ---------- */
+.lp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(250, 249, 245, .96); border-top: .5px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transform: translateY(110%); transition: transform var(--dur-slow) var(--ease); }
+.lp-bar.is-on { transform: none; }
+.lp-bar > div { display: flex; flex-direction: column; gap: 4px; }
+.lp-bar .wordmark { font-size: 24px; color: var(--clay-600); }
+.lp-bar .label { font-size: 10px; color: var(--ink-600); }
+.lp-bar .btn { padding: 15px 22px; }
+.lp-bar .btn:disabled { opacity: .5; }
+
+/* ---------- Label sheet ---------- */
+.lp-sheet { width: min(640px, 100vw); max-width: 100vw; max-height: 100dvh; margin: auto; padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--cream-50); overflow: auto; }
+.lp-sheet::backdrop { background: rgba(26, 26, 20, .55); }
+.lp-sheet img { width: 100%; height: auto; }
+.lp-sheet__x { position: sticky; top: 0; display: block; width: 100%; padding: 14px; border: 0; background: var(--cream-50); text-align: right; cursor: pointer; }
+
+/* ---------- Desktop: image left, buy box right ---------- */
+@media (min-width: 861px) {
+  .lp-buy { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; padding: 32px 44px 56px; align-items: start; }
+  .lp-gallery { position: sticky; top: 96px; }
+  .lp-gallery__main { border-radius: var(--radius-lg); aspect-ratio: 4 / 4.6; }
+  .lp-gallery__thumbs { padding: 12px 0 0; }
+  .lp-buy__body { padding: 0; max-width: 520px; }
+  .lp-title .wordmark { font-size: 72px; }
+  .lp-h2 { font-size: 40px; }
+  .lp-bar { display: none; }
+}
+@media (max-width: 860px) { .consent { bottom: 16px; } }
+
+/* ---------- Site nav and footer (shared with the rest of the site) ---------- */
+/* The nav is fixed, 48px down; the buy box starts below it */
+.lp main { padding-top: 104px; }
+@media (min-width: 861px) { .lp main { padding-top: 128px; } }
+/* Room for the sticky buy bar under the footer's last line on phones */
+@media (max-width: 860px) { .lp-footer { padding-bottom: 110px; } }
+
+/* ---------- Pre-sale price note ---------- */
+.lp-presale { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 14px; color: var(--ink-900); }
+.lp-presale__tag { padding: 5px 10px; border-radius: var(--radius-pill); background: var(--clay-500); color: var(--cream-50); font: 500 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ---------- Home page sections reused here (formula, ritual) and the science comparison ---------- */
+.lp .formula__foot { max-width: 760px; }
+.lp-label-more { max-width: 420px; margin: 24px 0 var(--section); }

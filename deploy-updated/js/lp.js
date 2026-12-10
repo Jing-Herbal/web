@@ -1,0 +1,250 @@
+/* aura — ad landing page (aura.html). No dependencies, no scroll effects.
+   Prices and doses come from js/data.js; nothing is priced here.
+   Checkout skips the cart: the chosen tier goes straight to Shopify as a cart permalink. */
+(() => {
+  'use strict';
+  const track = (n, p) => { if (window.auraTrack) window.auraTrack(n, p); };
+  const { PRICE, SHOP, FORMULA } = window.AURA_DATA;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const fmtMg = (n) => n.toLocaleString('en-AU', { maximumFractionDigits: 2 });
+  const params = new URLSearchParams(location.search);
+
+  // ---------------------------------------------------------------------------
+  // Site nav (as on the journal pages): stick, hide on the way down, return on the way up,
+  // light over cream, clay over the footer. Footer sign-up as on every page.
+  // ---------------------------------------------------------------------------
+  const nav = $('#nav');
+  if (nav) {
+    const dark = [...document.querySelectorAll('[data-nav="dark"]')];
+    let lastY = scrollY;
+    const onNav = () => {
+      const y = scrollY, vh = innerHeight;
+      nav.classList.toggle('is-stuck', y > 30);
+      if (y > vh * 0.9 && y > lastY + 4) nav.classList.add('is-hidden');
+      if (y < lastY - 4 || y < vh * 0.9) nav.classList.remove('is-hidden');
+      lastY = y;
+      nav.classList.toggle('is-light', !dark.some((z) => { const r = z.getBoundingClientRect(); return r.top <= 44 && r.bottom >= 44; }));
+    };
+    addEventListener('scroll', onNav, { passive: true });
+    onNav();
+  }
+  if (window.auraWireSignup) window.auraWireSignup($('#news'), $('#newsEmail'), 'footer');
+
+  // ---------------------------------------------------------------------------
+  // Gallery: swipe or tap. The first image is preloaded; the rest load lazily.
+  // ---------------------------------------------------------------------------
+  const SHOTS = [
+    { src: 'img/studio-clay.jpg', alt: 'The aura box on a plaster plinth.' },
+    { src: 'img/box-powder.jpg', alt: 'The aura box in a mound of powder with sticks.' },
+    { src: 'img/stick-pour-wide.jpg', alt: 'Powder swirling through a glass.' },
+    { src: 'img/stick-mound.jpg', alt: 'An aura stick on a mound of powder.' },
+    { src: 'img/label-panel.jpg?v=3', alt: 'The back panel: nutrition information, ingredients with percentages, directions and advisory.' },
+  ];
+  const main = $('#lpMain');
+  const thumbs = $('#lpThumbs');
+  main.innerHTML = SHOTS.map((s, i) => `<img src="${s.src}" alt="${s.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high" class="is-active"'}>`).join('');
+  thumbs.innerHTML = SHOTS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="Image ${i + 1}" class="${i ? '' : 'is-active'}"><img src="${s.src}" alt="" loading="lazy"></button>`).join('');
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + SHOTS.length) % SHOTS.length;
+    [...main.children].forEach((m, j) => m.classList.toggle('is-active', j === cur));
+    [...thumbs.children].forEach((t, j) => { t.classList.toggle('is-active', j === cur); t.setAttribute('aria-selected', String(j === cur)); });
+  };
+  thumbs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show([...thumbs.children].indexOf(b)); });
+  let sx = null;
+  main.addEventListener('pointerdown', (e) => (sx = e.clientX));
+  main.addEventListener('pointerup', (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+  });
+
+  // ---------------------------------------------------------------------------
+  // Offer: box count × the pre-sale price, with the list price struck through.
+  // Shipping is free from PRICE.freeShipOver, so 2 boxes ship free and 1 does not.
+  // ---------------------------------------------------------------------------
+  const UNIT = PRICE.presale || PRICE.single;
+  const perDay = () => fmtA(Math.round((UNIT / PRICE.sticks) * 100) / 100) + ' a day';
+  [1, 2].forEach((n) => {
+    $(`[data-tier-price="${n}"]`).innerHTML = (UNIT < PRICE.single ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(UNIT * n);
+    $(`[data-tier-day="${n}"]`).textContent = perDay(n);
+  });
+  const form = $('#lpOffer');
+  const boxes = () => +form.querySelector('input[name="tier"]:checked').value;
+  const update = () => {
+    const n = boxes();
+    const total = UNIT * n;
+    $('[data-cta-price]').textContent = fmtA(total);
+    $('[data-bar-sum]').textContent = `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(total)} pre-sale`;
+  };
+  form.addEventListener('change', update);
+  update();
+
+  // ---------------------------------------------------------------------------
+  // Checkout. Same rules as js/site.js: SHOP.open in data.js switches sales on, and
+  // ?cart=test switches them on for this browser tab only (2026-12-09).
+  // ---------------------------------------------------------------------------
+  let cartTest = false;
+  try {
+    if (params.get('cart') === 'test') sessionStorage.setItem('aura-cart-test', '1');
+    cartTest = sessionStorage.getItem('aura-cart-test') === '1';
+  } catch { /* storage unavailable */ }
+  const onSale = !!(SHOP && (SHOP.open || cartTest));
+  const cta = $('#lpCta');
+  if (!onSale) {
+    cta.disabled = true;
+    cta.textContent = 'Not yet on sale';
+    $('[data-bar-cta]').disabled = true;
+  }
+  const checkoutUrl = (n) => {
+    if (!SHOP || !SHOP.domain || !SHOP.variants.single) return null;
+    const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}`);
+    // Campaign tags ride along so Shopify credits the sale to the ad
+    params.forEach((v, k) => { if (/^utm_/.test(k)) u.searchParams.set(k, v); });
+    return u.toString();
+  };
+  const go = () => {
+    if (!onSale) return;
+    const n = boxes();
+    const items = [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: UNIT, quantity: n }];
+    const value = UNIT * n;
+    track('add_to_cart', { currency: 'AUD', value, items });
+    track('begin_checkout', { currency: 'AUD', value, items });
+    const url = checkoutUrl(n);
+    if (!url) { toast('Checkout is not connected in this draft'); return; }
+    // A short pause lets the pixel send before the page unloads
+    setTimeout(() => { location.href = url; }, 150);
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
+  $('[data-bar-cta]').addEventListener('click', go);
+
+  // Sticky bar once the main button is off screen (and the offer is not on screen)
+  const bar = $('#lpBar');
+  if ('IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target)));
+      const past = cta.getBoundingClientRect().bottom < 0;
+      const on = !seen.size && past;
+      bar.classList.toggle('is-on', on);
+      bar.setAttribute('aria-hidden', String(!on));
+    });
+    io.observe(cta);
+    io.observe($('.lp-tiers'));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ingredients, from FORMULA (doses: 01-Products/Aura/formulation.md)
+  // ---------------------------------------------------------------------------
+  // Same accordion as the home page (js/site.js): six photo panels, Tremella open first.
+  const INGS = FORMULA.filter((f) => !f.excipient);
+  const sixMg = INGS.reduce((t, f) => t + f.mg, 0);
+  const share = (mg) => { const p = (mg / sixMg) * 100; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
+  const gal = $('#ingGallery');
+  gal.innerHTML = INGS.map((f, i) => `<article class="ing${i === 0 ? ' is-open' : ''}">
+      ${f.img ? `<img class="ing__img" src="${f.img}" alt="${f.name}, as the whole ingredient." loading="lazy">` : ''}
+      <button type="button" class="ing__btn" aria-expanded="${i === 0}" aria-controls="ing-${i}">
+        <span class="ing__idx">${String(i + 1).padStart(2, '0')}</span>
+        <span class="ing__tab" aria-hidden="true"><span class="ing__tab-nm">${f.name}</span>${f.zh ? `<span class="zh">${f.zh}</span>` : ''}<span class="ing__tab-mg">${fmtMg(f.mg)} mg</span></span>
+        <span class="ing__head"><span class="ing__nm">${f.name}${f.zh ? `<span class="zh">${f.zh}</span>` : ''}</span><span class="latin ing__latin">${f.latin}</span></span>
+        <span class="ing__mg">${fmtMg(f.mg)}<small>mg</small></span>
+      </button>
+      <div class="ing__body" id="ing-${i}">
+        <p class="body">${f.text}</p>
+        <dl class="ing__dl">
+          <dt class="label">Form</dt><dd>${f.form}</dd>
+          <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:${(f.mg / sixMg) * 100}%;--c:${f.c}"></span></span><span class="spec__pc">${share(f.mg)}</span></dd>
+          <dt class="label">Natural constituents</dt><dd><ul class="spec__list">${f.constituents.map((c) => `<li>${c}</li>`).join('')}</ul></dd>
+        </dl>
+      </div>
+    </article>`).join('');
+  const ings = $$('.ing', gal);
+  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const openIng = (el) => {
+    if (el.classList.contains('is-open')) return;
+    ings.forEach((x) => {
+      const on = x === el;
+      x.classList.toggle('is-open', on);
+      $('.ing__btn', x).setAttribute('aria-expanded', String(on));
+    });
+    // Stacked on phones: bring the opened panel's top back into view
+    if (hoverable.matches) return;
+    const settle = (e) => {
+      if (e.target !== el || e.propertyName !== 'height') return;
+      el.removeEventListener('transitionend', settle);
+      const top = el.getBoundingClientRect().top;
+      if (top < 80) window.scrollTo({ top: scrollY + top - 84, behavior: 'smooth' });
+    };
+    el.addEventListener('transitionend', settle);
+  };
+  ings.forEach((el) => {
+    el.addEventListener('mouseenter', () => { if (hoverable.matches) openIng(el); });
+    el.addEventListener('click', () => openIng(el));
+    $('.ing__btn', el).addEventListener('focus', () => openIng(el));
+  });
+
+  // ---------------------------------------------------------------------------
+  // The ritual, as on the home page: the film loops while on screen; its step lights up
+  // ---------------------------------------------------------------------------
+  const rstage = $('[data-rstage]');
+  if (rstage) {
+    const rv = $('video', rstage);
+    const steps = $$('.rstep', rstage).map((li) => ({ li, from: +li.dataset.from, to: +li.dataset.to, bar: $('.rstep__bar span', li) }));
+    const prog = $$('.rstage__progress i', rstage);
+    let raf = 0;
+    const paint = () => {
+      const t = rv.currentTime;
+      steps.forEach((s) => {
+        const on = t >= s.from && t < s.to;
+        s.li.classList.toggle('is-on', on);
+        s.bar.style.setProperty('--p', on ? ((t - s.from) / (s.to - s.from)).toFixed(3) : '0');
+      });
+      prog.forEach((bar, i) => {
+        const s = steps[i];
+        const k = t >= s.to ? 1 : t <= s.from ? 0 : (t - s.from) / (s.to - s.from);
+        bar.style.transform = `scaleX(${k.toFixed(3)})`;
+      });
+      raf = rv.paused ? 0 : requestAnimationFrame(paint);
+    };
+    rv.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(paint); });
+    rv.addEventListener('seeked', paint);
+    steps.forEach((s) => $('.rstep__btn', s.li).addEventListener('click', () => {
+      rv.currentTime = s.from + 0.05;
+      rv.play().catch(() => {});
+    }));
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) rv.play().catch(() => {}); else rv.pause();
+      }), { threshold: 0.35 }).observe(rv);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // The label sheet
+  // ---------------------------------------------------------------------------
+  const sheet = $('#lpLabel');
+  $$('[data-open-label]').forEach((b) => b.addEventListener('click', () => {
+    if (sheet.showModal) sheet.showModal(); else window.open('img/label-panel.jpg?v=3');
+    track('select_content', { content_type: 'label', item_id: 'AU-01' });
+  }));
+  $('[data-close-label]').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+
+  // Accordions
+  $$('[data-acc] .acc__btn').forEach((b) => b.addEventListener('click', () => {
+    const item = b.closest('.acc__item');
+    const open = !item.classList.contains('is-open');
+    item.classList.toggle('is-open', open);
+    b.setAttribute('aria-expanded', String(open));
+  }));
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('is-shown');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => t.classList.remove('is-shown'), 2600);
+  }
+})();

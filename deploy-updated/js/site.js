@@ -567,7 +567,7 @@
     { src: 'img/box-powder.jpg', alt: 'The aura box in a mound of powder with sticks.' },
     { src: 'img/stick-pour-wide.jpg', alt: 'Powder swirling through a glass.' },
     { src: 'img/stick-mound.jpg', alt: 'An aura stick on a mound of powder.' },
-    { src: 'img/label-panel.jpg?v=2', alt: 'The back panel: nutrition information, ingredients with percentages, directions and advisory.' },
+    { src: 'img/label-panel.jpg?v=3', alt: 'The back panel: nutrition information, ingredients with percentages, directions and advisory.' },
   ];
   const thumbs = $('#thumbs');
   const main = $('#galleryMain');

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<script src="js/gate.js?v=3"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Ad landing page (draft, 2026-12-10). One screen to the buy button; site nav and footer, no scroll effects.
+     Built for Meta traffic on phones. Offer tiers marked TBC wait on Tommy (see README, "aura.html").
+     noindex: it repeats the home page, and should not compete with it in search. -->
+<meta name="robots" content="noindex">
+<title>aura · Botanical Daily Blend — Jing</title>
+<meta name="description" content="Six botanicals and 60 mg of vitamin C from acerola, in one unflavoured 5 g stick. Every dose printed on the label.">
+<meta name="theme-color" content="#A3512F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
+<link rel="preload" as="image" href="img/studio-clay.jpg" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css?v=92">
+<link rel="stylesheet" href="css/lp.css?v=5">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+</head>
+<body class="lp">
+
+<!-- Announcement -->
+<div class="announce label">
+  <div class="announce__track" id="announce">
+    <div class="announce__item" data-countdown>aura launches 9 December, 1 pm AEDT</div>
+    <div class="announce__item">Every dose printed on the box, to the milligram</div>
+    <div class="announce__item">Free AU shipping over A$70</div>
+  </div>
+</div>
+
+<!-- Nav -->
+<header class="nav is-light" id="nav">
+  <nav class="nav__bar" aria-label="Main">
+    <div class="nav__links">
+      <a href="science.html">Science</a>
+      <a href="journal.html">Journal</a>
+      <a href="our-story.html">Our story</a>
+    </div>
+    <a href="index.html" class="wordmark" aria-label="aura, back to top">aura</a>
+    <div class="nav__right">
+      <button type="button" class="nav__menu" aria-expanded="false" aria-controls="menu">Menu</button>
+      <a class="nav__cart" href="#shop">Cart <span class="cart-count" data-cart-count>0</span></a>
+      <a href="#shop" class="btn nav__cta">Shop aura</a>
+    </div>
+  </nav>
+</header>
+
+<!-- Phone menu: the page links the nav bar has no room for -->
+<div class="menu" id="menu" hidden data-lenis-prevent>
+  <nav class="menu__inner" aria-label="Menu">
+    <a class="menu__link" href="#shop">Shop aura</a>
+    <a class="menu__link" href="science.html">Science</a>
+    <a class="menu__link" href="journal.html">Journal</a>
+    <a class="menu__link" href="our-story.html">Our story</a>
+    <div class="menu__small label">
+      <a href="#faq">Questions</a>
+      <a href="https://tally.so/r/WOM8Wv" target="_blank" rel="noopener">Contact us</a>
+    </div>
+  </nav>
+</div>
+
+<main>
+
+<!-- Buy box: everything a phone needs, before the first scroll. id="shop" fires view_item (js/analytics.js) -->
+<section class="lp-buy" id="shop">
+  <div class="lp-gallery">
+    <div class="lp-gallery__main" id="lpMain" aria-live="polite"></div>
+    <div class="lp-gallery__thumbs" id="lpThumbs" role="tablist" aria-label="Product images"></div>
+  </div>
+
+  <div class="lp-buy__body">
+    <p class="lp-hook">A daily ritual, built for your skin.</p>
+    <h1 class="lp-title"><span class="wordmark">aura</span><span class="label">AU–01 · Botanical Daily Blend</span></h1>
+    <p class="lp-lede" id="lpLede">Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
+
+    <ul class="lp-checks">
+      <li>Non-GMO</li>
+      <li>Vegan</li>
+      <li>Non-flavoured</li>
+      <li>Gluten free</li>
+    </ul>
+
+    <form class="lp-offer" id="lpOffer" novalidate>
+      <fieldset class="lp-freq">
+        <legend class="label">How often</legend>
+        <label class="lp-freq__opt"><input type="radio" name="freq" value="single" checked><span>One-time</span></label>
+        <label class="lp-freq__opt is-soon" aria-disabled="true"><input type="radio" name="freq" value="sub" disabled><span>Every 4 weeks <small>Coming soon</small></span></label>
+      </fieldset>
+
+      <fieldset class="lp-tiers">
+        <legend class="label">How many boxes</legend>
+        <p class="lp-presale"><span class="lp-presale__tag">Pre-sale price</span> A$59 a box. A$69 after launch.</p>
+        <!-- Tier prices: PRICE.presale × box count, PRICE.single struck through (js/data.js). No bundle discount. -->
+        <label class="lp-tier">
+          <input type="radio" name="tier" value="1">
+          <span class="lp-tier__radio"></span>
+          <span class="lp-tier__main">
+            <span class="lp-tier__name">1 box <span class="lp-tier__days">30 days</span></span>
+            <span class="lp-tier__perks"><span>Shipping at checkout</span></span>
+          </span>
+          <span class="lp-tier__price"><strong data-tier-price="1"></strong><small data-tier-day="1"></small></span>
+        </label>
+        <label class="lp-tier">
+          <input type="radio" name="tier" value="2" checked>
+          <span class="lp-tier__tag">Ships free</span>
+          <span class="lp-tier__radio"></span>
+          <span class="lp-tier__main">
+            <span class="lp-tier__name">2 boxes <span class="lp-tier__days">60 days</span></span>
+            <span class="lp-tier__perks">
+              <span class="is-yes">Free AU shipping</span>
+            </span>
+          </span>
+          <span class="lp-tier__price"><strong data-tier-price="2"></strong><small data-tier-day="2"></small></span>
+        </label>
+      </fieldset>
+
+      <div class="lp-gift" id="lpGift">
+        <img src="img/gift-gua-sha.png?v=2" alt="A gua sha, engraved with the Jing J." width="96" height="96" loading="lazy">
+        <p><strong>Pre-sale bonus:</strong> A gua sha, on us. Packed inside your order.</p>
+      </div>
+
+      <button type="submit" class="btn btn--block lp-cta" id="lpCta">Check out · <span data-cta-price></span> <span class="arr">→</span></button>
+      <p class="lp-under">One-time purchase. Nothing recurring.</p>
+    </form>
+  </div>
+</section>
+
+<!-- Inside one stick: the home page's ingredient accordion (rendered by js/lp.js from FORMULA) -->
+<section class="section formula" id="formula">
+  <div class="wrap">
+    <div class="rule label"><span>Inside one 5 g stick</span><span class="rule__line"></span><span>Spec RC2026057</span></div>
+    <div class="formula__intro">
+      <h2 class="display d-lg">Inside one stick, <em>by weight.</em></h2>
+      <p class="body lede">No proprietary blends.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="ings" id="ingGallery"></div>
+  </div>
+  <div class="wrap">
+    <p class="formula__foot">Vitamin C, 60 mg from acerola, 150% of the RDI. Vitamin C contributes to normal collagen formation for the normal function of skin. Botanicals are described by traditional use and carry no skin claims. Astragalus is included at the level permitted for foods.</p>
+    <button type="button" class="btn btn--outline btn--block lp-label-more" data-open-label>View the full label</button>
+  </div>
+</section>
+
+<!-- Ritual -->
+<section class="section ritual" id="ritual">
+  <div class="wrap">
+    <div class="rule label"><span>The ritual</span><span class="rule__line"></span><span>About a minute</span></div>
+    <div class="ritual__head">
+      <h2 class="display d-lg">Tear. Pour. <em>Stir.</em></h2>
+      <div class="must">
+        <strong><span class="must__n">250<small>mL</small></span></strong>
+        <span class="label" style="line-height:1.6">Minimum liquid per stick</span>
+      </div>
+    </div>
+    <div class="rstage" data-rstage>
+      <figure class="rstage__media">
+        <video src="img/sci-pour.mp4" poster="img/sci-pour-poster.jpg" muted loop playsinline preload="metadata" aria-label="A hand tears open an aura stick, pours it into a glass of milk and stirs."></video>
+      </figure>
+      <div class="rstage__progress" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+      <ol class="rstage__steps">
+        <li class="rstep" data-from="0" data-to="1.8">
+          <button type="button" class="rstep__btn">
+            <span class="rstep__num">01</span>
+            <span class="rstep__text">
+              <span class="display d-sm">Tear at the notch.</span>
+              <span class="rstep__p">One stick. No scoops, no guessing at a level spoon.</span>
+            </span>
+          </button>
+          <span class="rstep__bar" aria-hidden="true"><span></span></span>
+        </li>
+        <li class="rstep" data-from="1.8" data-to="4.6">
+          <button type="button" class="rstep__btn">
+            <span class="rstep__num">02</span>
+            <span class="rstep__text">
+              <span class="display d-sm">Pour into liquid.</span>
+              <span class="rstep__p">Water, or anything you already drink.</span>
+            </span>
+          </button>
+          <span class="rstep__bar" aria-hidden="true"><span></span></span>
+        </li>
+        <li class="rstep" data-from="4.6" data-to="8.04">
+          <button type="button" class="rstep__btn">
+            <span class="rstep__num">03</span>
+            <span class="rstep__text">
+              <span class="display d-sm">Stir until dispersed.</span>
+              <span class="rstep__p">Unflavoured, so it takes on whatever it’s stirred into.</span>
+            </span>
+          </button>
+          <span class="rstep__bar" aria-hidden="true"><span></span></span>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- Against the shelf: figures and sources in 05-Growth/category-benchmark.md; claims register rows 32 and 33 -->
+<section class="section">
+  <div class="wrap">
+    <div class="rule label"><span>Against the shelf</span><span class="rule__line"></span><span>Five products each, read 30 Nov 2026</span></div>
+    <div class="sci-split">
+      <h2 class="display d-lg">Next to what’s on the shelf, <em>row by row.</em></h2>
+      <p class="body lede">We read the nutrition panels of five leading collagen powders and five hydration mixes sold in Australia. Where aura comes out behind, the table says so.</p>
+    </div>
+    <div class="vs" role="region" aria-label="aura compared with collagen powders and hydration mixes" tabindex="0">
+      <table class="vs__table">
+        <thead>
+          <tr>
+            <th scope="col"><span class="label">Per serve</span></th>
+            <th scope="col" class="vs__us"><span class="vs__brand">aura</span></th>
+            <th scope="col"><span class="label">Collagen powders</span></th>
+            <th scope="col"><span class="label">Hydration mixes</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Energy</th>
+            <td class="vs__us">79.5 kJ <small>19 Cal</small></td>
+            <td>Up to 183 kJ</td>
+            <td>Up to 21 kJ</td>
+          </tr>
+          <tr>
+            <th scope="row">Sugars</th>
+            <td class="vs__us">1.16 g</td>
+            <td>Up to 0.1 g</td>
+            <td>Up to 4.7 g</td>
+          </tr>
+          <tr>
+            <th scope="row">Vitamin C</th>
+            <td class="vs__us">60 mg <small>150% RDI</small></td>
+            <td>From 40 mg <small>where added, 2 of 5</small></td>
+            <td>From 45 mg <small>where added, 2 of 5</small></td>
+          </tr>
+          <tr>
+            <th scope="row">Built on botanicals</th>
+            <td class="vs__us">Yes, 6</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Vegan</th>
+            <td class="vs__us">Yes</td>
+            <td>No</td>
+            <td>Most</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="body sci-note">Per serve, as each product labels it. Serve sizes run from 3 g to 12 g; aura is 5 g. “Up to” is the highest figure among the products that publish one; several are sold as listed medicines and carry no nutrition panel. Glucose listed as an active ingredient is counted as sugar. A botanical is a plant, fungus or fruit included as itself, not a plant-derived sweetener, colour or fibre. Built on botanicals means they are the main ingredients, not an addition. Figures read from brand and retailer pages on 30 November 2026.</p>
+  </div>
+</section>
+
+<!-- FAQ: wording copied from the home page -->
+<section class="lp-sec" id="faq">
+  <h2 class="lp-h2">Questions</h2>
+  <div class="acc" data-acc>
+    <div class="acc__item">
+      <button type="button" class="acc__btn" aria-expanded="false"><span class="label">When will I notice something?</span><span class="acc__icon"></span></button>
+      <div class="acc__panel"><div><div class="acc__body">
+        <p>Probably not in the first weeks, and that's expected. Skin renews on a cycle of roughly 28 days, slower with age. Take it daily and assess at 8–12 weeks. That is when to judge it, not a promise of what you'll see.</p>
+      </div></div></div>
+    </div>
+    <div class="acc__item">
+      <button type="button" class="acc__btn" aria-expanded="false"><span class="label">Why is there only one claim?</span><span class="acc__icon"></span></button>
+      <div class="acc__panel"><div><div class="acc__body">
+        <p>Because it's the only one the evidence and Australian food law support for this product. Vitamin C has permitted wording under FSANZ Standard 1.2.7, and we use it verbatim.</p>
+        <p>The botanicals have a long record of traditional use. That record is real, and it is also a different thing from clinical evidence. We describe them by tradition and keep the two apart.</p>
+      </div></div></div>
+    </div>
+    <div class="acc__item">
+      <button type="button" class="acc__btn" aria-expanded="false"><span class="label">Where is aura made?</span><span class="acc__icon"></span></button>
+      <div class="acc__panel"><div><div class="acc__body">
+        <p>aura is blended and packed to our specification by a manufacturing partner in China.</p>
+      </div></div></div>
+    </div>
+    <div class="acc__item">
+      <button type="button" class="acc__btn" aria-expanded="false"><span class="label">Can I take it while pregnant?</span><span class="acc__icon"></span></button>
+      <div class="acc__panel"><div><div class="acc__body">
+        <p>If you are pregnant or breastfeeding, consult your healthcare professional before use.</p>
+      </div></div></div>
+    </div>
+    <div class="acc__item">
+      <button type="button" class="acc__btn" aria-expanded="false"><span class="label">Advisory, allergens, storage</span><span class="acc__icon"></span></button>
+      <div class="acc__panel"><div><div class="acc__body">
+        <p>Made on equipment that also processes milk, soy, fish, egg, peanut, tree nuts and gluten.</p>
+        <p>Store in a cool, dry place, away from direct sunlight.</p>
+        <p>aura is a food, not a medicine, and not a substitute for a varied and balanced diet.</p>
+      </div></div></div>
+    </div>
+  </div>
+  <p class="lp-p" style="margin-top:28px"><a href="index.html">More about aura</a> · <a href="science.html">The science</a></p>
+</section>
+
+</main>
+
+<footer class="footer lp-footer" data-nav="dark">
+  <div class="wrap">
+    <div class="footer__top">
+      <div class="footer__col">
+        <img src="img/jing-logo-white.png" alt="Jing" style="width:64px;margin-bottom:12px" loading="lazy">
+        <p style="margin:0;max-width:340px;opacity:.8">Skin nutrition rooted in Traditional Chinese Medicine, held to a Western evidence standard.<span class="footer__origin">Developed and designed in Australia.</span></p>
+      </div>
+      <div class="footer__col">
+        <span class="label">Shop</span>
+        <a href="#shop">aura · 30 sticks</a>
+        <a href="index.html#footer-news">bloom · in development</a>
+      </div>
+      <div class="footer__col">
+        <span class="label">Learn</span>
+        <a href="#formula">The formula</a>
+        <a href="science.html">The science</a>
+        <a href="journal.html">Journal</a>
+        <a href="our-story.html">Our story</a>
+        <a href="careers.html">Careers</a>
+        <a href="https://tally.so/r/WOM8Wv" target="_blank" rel="noopener">Contact us</a>
+      </div>
+      <div class="footer__col" id="footer-news">
+        <span class="label">Keep up to date</span>
+        <p style="margin:0;opacity:.8">Launches, recipes and the research we’re reading.</p>
+        <form class="news" id="news" novalidate>
+          <label for="newsEmail" class="sr-only">Email</label>
+          <input id="newsEmail" type="email" placeholder="Email address" autocomplete="email">
+          <button class="btn btn--light" type="submit">Join</button>
+        </form>
+        <div class="footer__social">
+          <a href="https://www.instagram.com/jingherbal/" target="_blank" rel="noopener" aria-label="Jing on Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://www.tiktok.com/@jingherbal" target="_blank" rel="noopener" aria-label="Jing on TikTok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 3c.3 2.1 1.6 3.6 3.9 3.9v3a7.6 7.6 0 0 1-3.9-1.2v6.1a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .9.1v3.1a2.8 2.8 0 1 0 1.9 2.6V3h3z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer__big" aria-hidden="true">aura</div>
+    <div class="footer__legal">
+      <p>aura is a food, not a medicine, and not a substitute for a varied and balanced diet. Vitamin C contributes to normal collagen formation for the normal function of skin. Botanicals are described by traditional use and carry no skin claims. Astragalus is included at the level permitted for foods. If you are pregnant or breastfeeding, consult your healthcare professional before use.</p>
+      <p>© 2026 Apothecary Labs Pty Ltd · Balwyn VIC 3103<br><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms of sale</a> · <a href="shipping-returns.html">Shipping &amp; returns</a> · <a href="#" data-cookie-settings>Cookie settings</a></p>
+    </div>
+  </div>
+</footer>
+
+<!-- Sticky bar: shows once the main button has scrolled away -->
+<div class="lp-bar" id="lpBar" aria-hidden="true">
+  <div><span class="wordmark">aura</span><span class="label" data-bar-sum></span></div>
+  <button type="button" class="btn" data-bar-cta>Check out <span class="arr">→</span></button>
+</div>
+
+<!-- The label, full size -->
+<dialog class="lp-sheet" id="lpLabel" aria-label="The aura label">
+  <button type="button" class="lp-sheet__x label" data-close-label>Close ✕</button>
+  <img src="img/label-panel.jpg?v=3" alt="The back panel: nutrition information, ingredients with percentages, directions and advisory." loading="lazy">
+</dialog>
+
+<div class="toast label" id="toast" role="status"></div>
+
+<script src="js/data.js?v=12"></script>
+<script src="js/signup.js?v=1"></script>
+<script src="js/lp.js?v=5"></script>
+<script src="js/analytics.js?v=8"></script>
+<script src="js/menu.js?v=2"></script>
+<script src="js/announce.js?v=1"></script>
+</body>
+</html>
