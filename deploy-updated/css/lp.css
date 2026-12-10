@@ -129,7 +129,7 @@
 
 /* ---------- Home page sections reused here (formula, ritual) and the science comparison ---------- */
 .lp .formula__foot { max-width: 760px; }
-.lp-label-more { max-width: 420px; margin: 24px 0 var(--section); }
+.lp-label-more { display: block; max-width: 420px; margin: 24px auto var(--section); }
 
 /* 2026-12-11: second pill, price note, New sticker, ship date */
 .lp-presale { margin-bottom: 6px; gap: 8px; }
@@ -137,5 +137,5 @@
 .lp-presale__note { margin: 0 0 12px; font-size: 14px; color: var(--ink-900); }
 .lp-gallery { position: relative; }
 .lp-new { position: absolute; top: 14px; left: 14px; z-index: 2; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--clay-500); color: var(--cream-50); font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; transform: rotate(-12deg); box-shadow: 0 2px 8px rgba(33,28,21,.18); pointer-events: none; }
-.lp-ships { margin: 12px 0 0; text-align: center; font: 500 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-900); }
-.lp-ships + .lp-under { margin-top: 4px; }
+.lp-ships, .lp-ships + .lp-under { display: block; width: 100%; margin: 12px 0 0; text-align: center; font: 500 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-900); }
+.lp-ships + .lp-under { margin-top: 6px; }
