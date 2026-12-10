@@ -1,7 +1,7 @@
 /* aura — shared product data for index.html and science.html.
    Doses: 01-Products/Aura/formulation.md (CMO spec RC2026057 V0D7). Change there first.
    Prices: set on the site 2026-09-28 at Tommy's instruction; see README (Prices). */
-const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59 }; // subscription discount: TBC. presale: ad page only (aura.html), Tommy 2026-12-10
+const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // subscription discount: TBC. presale / presale2 (2 boxes): ad page only (aura.html), Tommy 2026-12-10 / 2026-12-11
 
 // Shopify checkout (Option A: this site plus Shopify's hosted checkout). Fill these in from
 // Shopify admin once the store exists. While domain is empty, Checkout shows the draft notice.

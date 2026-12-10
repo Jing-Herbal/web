@@ -62,20 +62,21 @@
   });
 
   // ---------------------------------------------------------------------------
-  // Offer: box count × the pre-sale price, with the list price struck through.
+  // Offer: pre-sale price per tier (2 boxes A$115, Tommy 2026-12-11), list price struck through.
   // Shipping is free from PRICE.freeShipOver, so 2 boxes ship free and 1 does not.
   // ---------------------------------------------------------------------------
   const UNIT = PRICE.presale || PRICE.single;
-  const perDay = () => fmtA(Math.round((UNIT / PRICE.sticks) * 100) / 100) + ' a day';
+  const tierTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : UNIT * n;
+  const perDay = (n) => fmtA(Math.round((tierTotal(n) / (PRICE.sticks * n)) * 100) / 100) + ' a day';
   [1, 2].forEach((n) => {
-    $(`[data-tier-price="${n}"]`).innerHTML = (UNIT < PRICE.single ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(UNIT * n);
+    $(`[data-tier-price="${n}"]`).innerHTML = (tierTotal(n) < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(tierTotal(n));
     $(`[data-tier-day="${n}"]`).textContent = perDay(n);
   });
   const form = $('#lpOffer');
   const boxes = () => +form.querySelector('input[name="tier"]:checked').value;
   const update = () => {
     const n = boxes();
-    const total = UNIT * n;
+    const total = tierTotal(n);
     $('[data-cta-price]').textContent = fmtA(total);
     $('[data-bar-sum]').textContent = `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(total)} pre-sale`;
   };
@@ -108,8 +109,8 @@
   const go = () => {
     if (!onSale) return;
     const n = boxes();
-    const items = [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: UNIT, quantity: n }];
-    const value = UNIT * n;
+    const items = [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: tierTotal(n) / n, quantity: n }];
+    const value = tierTotal(n);
     track('add_to_cart', { currency: 'AUD', value, items });
     track('begin_checkout', { currency: 'AUD', value, items });
     const url = checkoutUrl(n);
