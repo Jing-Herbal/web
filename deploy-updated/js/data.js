@@ -1,7 +1,7 @@
 /* aura — shared product data for index.html and science.html.
    Doses: 01-Products/Aura/formulation.md (CMO spec RC2026057 V0D7). Change there first.
    Prices: set on the site 2026-09-28 at Tommy's instruction; see README (Prices). */
-const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // subscription discount: TBC. presale / presale2 (2 boxes): ad page only (aura.html), Tommy 2026-12-10 / 2026-12-11
+const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // subscription discount: TBC. presale / presale2 (2 boxes): ad page (aura.html) and home page shop section, Tommy 2026-12-10 / 2026-12-11
 
 // Shopify checkout (Option A: this site plus Shopify's hosted checkout). Fill these in from
 // Shopify admin once the store exists. While domain is empty, Checkout shows the draft notice.
@@ -10,6 +10,20 @@ const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59, 
 //   handle:   the product's URL handle, used by tools/check-price.py
 //   sellingPlan: the subscription plan ID, once Shopify Subscriptions is set up
 //   open:     false switches off Add to cart and Checkout site-wide (not on sale yet)
+// Pre-sale start: 21 December 2026, 11 am Melbourne time (AEDT, UTC+11) = 00:00 UTC (Tommy, 2026-12-11).
+// Until then Add to cart and Checkout are off and read "Pre-sale starts in 9d 19h 27m 14s", ticking;
+// at this moment they switch on by themselves. SHOP.open = true opens them early.
+// The alerts bar countdown (js/announce.js) keeps its own copy of this time: change both together.
+const PRESALE = { start: Date.UTC(2026, 11, 21, 0, 0, 0) };
+// Time left as "9d 19h 27m 14s", or '' once the pre-sale has started
+const presaleIn = () => {
+  const ms = PRESALE.start - Date.now();
+  if (ms <= 0) return '';
+  const s = Math.floor(ms / 1000), pad = (n) => String(n).padStart(2, '0');
+  return `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`;
+};
+// Price of n boxes at the pre-sale price: 1 box PRICE.presale, 2 boxes PRICE.presale2 (A$115)
+const presaleTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : (PRICE.presale || PRICE.single) * n;
 const SHOP = { domain: 'zymt0d-az.myshopify.com', handle: 'aura', variants: { single: '56071784792232', sub: '' }, sellingPlan: '', open: false };
 
 // Herb descriptions: claims register rows 14-19 (accepted 2026-09-28).

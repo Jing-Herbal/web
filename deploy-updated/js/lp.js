@@ -65,8 +65,7 @@
   // Offer: pre-sale price per tier (2 boxes A$115, Tommy 2026-12-11), list price struck through.
   // Shipping is free from PRICE.freeShipOver, so 2 boxes ship free and 1 does not.
   // ---------------------------------------------------------------------------
-  const UNIT = PRICE.presale || PRICE.single;
-  const tierTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : UNIT * n;
+  const tierTotal = presaleTotal; // js/data.js
   const perDay = (n) => fmtA(Math.round((tierTotal(n) / (PRICE.sticks * n)) * 100) / 100) + ' a day';
   [1, 2].forEach((n) => {
     $(`[data-tier-price="${n}"]`).innerHTML = (tierTotal(n) < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(tierTotal(n));
@@ -84,7 +83,7 @@
   update();
 
   // ---------------------------------------------------------------------------
-  // Checkout. Same rules as js/site.js: SHOP.open in data.js switches sales on, and
+  // Checkout. Same rules as js/site.js: PRESALE.start (or SHOP.open) in data.js switches sales on, and
   // ?cart=test switches them on for this browser tab only (2026-12-09).
   // ---------------------------------------------------------------------------
   let cartTest = false;
@@ -92,12 +91,21 @@
     if (params.get('cart') === 'test') sessionStorage.setItem('aura-cart-test', '1');
     cartTest = sessionStorage.getItem('aura-cart-test') === '1';
   } catch { /* storage unavailable */ }
-  const onSale = !!(SHOP && (SHOP.open || cartTest));
+  const onSale = !!(SHOP && (SHOP.open || !presaleIn() || cartTest));
   const cta = $('#lpCta');
   if (!onSale) {
+    // Countdown on both buttons; the page reloads when it reaches zero, and the buttons come on
+    const barCta = $('[data-bar-cta]');
     cta.disabled = true;
-    cta.textContent = 'Not yet on sale';
-    $('[data-bar-cta]').disabled = true;
+    barCta.disabled = true;
+    const tick = () => {
+      const left = presaleIn();
+      if (!left) { location.reload(); return; }
+      cta.textContent = `Pre-sale starts in ${left}`;
+      barCta.textContent = `Starts in ${left.replace(/ \d+s$/, "")}`; // no seconds: room on a phone
+    };
+    tick();
+    setInterval(tick, 1000);
   }
   const checkoutUrl = (n) => {
     if (!SHOP || !SHOP.domain || !SHOP.variants.single) return null;

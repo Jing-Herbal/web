@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
-<link rel="stylesheet" href="css/site.css?v=92">
+<link rel="stylesheet" href="css/site.css?v=94">
 <!-- meta:share -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -27,7 +27,7 @@
 <!-- Announcement -->
 <div class="announce label">
   <div class="announce__track" id="announce">
-    <div class="announce__item" data-countdown>aura launches 9 December, 1 pm AEDT</div>
+    <div class="announce__item" data-countdown>aura pre-sale opens 21 December, 11 am AEDT</div>
     <div class="announce__item">Every dose printed on the box, to the milligram</div>
     <div class="announce__item">Free AU shipping over A$70</div>
   </div>
@@ -78,7 +78,7 @@
       </h1>
       <p class="lede" data-reveal style="--d:420ms">Six botanicals and 60 mg of vitamin C, in one unflavoured 5 g stick. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
       <div class="hero__ctas" data-reveal style="--d:520ms">
-        <a href="#shop" class="btn btn--light">Shop aura · <span data-price="single"></span> <span class="arr">→</span></a>
+        <a href="#shop" class="btn btn--light">Shop aura <span class="arr">→</span></a>
         <a href="science.html" class="btn btn--ghost-light">Read the science <span class="arr">→</span></a>
       </div>
     </div>
@@ -360,39 +360,61 @@
     <div class="pdp">
       <div class="gallery">
         <div class="gallery__thumbs" id="thumbs" role="tablist" aria-label="Product images"></div>
-        <div class="gallery__main" id="galleryMain"></div>
+        <div class="gallery__frame">
+          <div class="gallery__main" id="galleryMain"></div>
+          <span class="lp-new" aria-label="New">New</span>
+        </div>
       </div>
 
       <form class="buy" id="buy" novalidate>
         <div class="buy__head">
-          <span class="label" style="color:var(--ink-600)">AU–01 · Botanical Daily Blend</span>
-          <div class="buy__title"><span class="wordmark">aura</span><span class="label">30 sticks · 150 g</span></div>
-          <p class="body" style="margin:0">Six botanicals and 60 mg of vitamin C from acerola, in an unflavoured 5 g stick. One a day, in at least 250 mL of liquid.</p>
+          <p class="lp-hook" style="margin:0">A daily ritual, built for your skin.</p>
+          <div class="buy__title"><span class="wordmark">aura</span><span class="label">AU–01 · Botanical Daily Blend</span></div>
+          <!-- Claims register rows 5 (eyebrow) and 35 (description), same as the ad page (aura.html) -->
+          <p class="body" style="margin:0">Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
         </div>
 
-        <fieldset class="plans" style="border:0;padding:0;margin:0">
-          <legend class="sr-only">Purchase option</legend>
-          <label class="plan">
-            <input type="radio" name="plan" value="single" checked>
-            <span class="plan__radio"></span>
-            <span><span class="plan__name">One box</span><span class="plan__sub" style="display:block">30 days. No account needed, nothing recurring.</span></span>
-            <span class="plan__price" data-price="single"></span>
-          </label>
-          <label class="plan plan--soon" aria-disabled="true">
-            <input type="radio" name="plan" value="sub" disabled>
-            <span class="plan__radio"></span>
-            <span><span class="plan__name">Every 4 weeks</span><span class="plan__sub" style="display:block">Skip, pause or cancel from your account. No minimum.</span></span>
-            <span class="plan__soon pill pill--line">Coming soon</span>
-          </label>
-        </fieldset>
+        <!-- Pre-sale offer: the ad page's tiers and gift (aura.html). Styles in site.css, logic in js/site.js -->
+        <div class="buy__offer lp-offer">
+          <fieldset class="lp-freq">
+            <legend class="label">How often</legend>
+            <label class="lp-freq__opt"><input type="radio" name="plan" value="single" checked><span>One-time</span></label>
+            <label class="lp-freq__opt is-soon" aria-disabled="true"><input type="radio" name="plan" value="sub" disabled><span>Every 4 weeks <small>Coming soon</small></span></label>
+          </fieldset>
 
-        <div class="buy__row">
-          <div class="stepper" aria-label="Quantity">
-            <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
-            <output id="qty" aria-live="polite">1</output>
-            <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+          <fieldset class="lp-tiers">
+            <legend class="label">How many boxes</legend>
+            <p class="lp-presale"><span class="lp-presale__tag">Pre-sale price</span><span class="lp-presale__tag lp-presale__tag--line">Limited to the first 200 orders</span></p>
+            <p class="lp-presale__note">A$59 a box, 2 for A$115. A$69 a box after launch.</p>
+            <!-- Tier prices: presaleTotal() in js/data.js (PRICE.presale, PRICE.presale2), PRICE.single × n struck through. -->
+            <label class="lp-tier">
+              <input type="radio" name="tier" value="1">
+              <span class="lp-tier__radio"></span>
+              <span class="lp-tier__main">
+                <span class="lp-tier__name">1 box <span class="lp-tier__days">30 days</span></span>
+                <span class="lp-tier__perks"><span>Shipping at checkout</span></span>
+              </span>
+              <span class="lp-tier__price"><strong data-tier-price="1"></strong><small data-tier-day="1"></small></span>
+            </label>
+            <label class="lp-tier">
+              <input type="radio" name="tier" value="2" checked>
+              <span class="lp-tier__tag">Ships free</span>
+              <span class="lp-tier__radio"></span>
+              <span class="lp-tier__main">
+                <span class="lp-tier__name">2 boxes <span class="lp-tier__days">60 days</span></span>
+                <span class="lp-tier__perks"><span class="is-yes">Free AU shipping</span></span>
+              </span>
+              <span class="lp-tier__price"><strong data-tier-price="2"></strong><small data-tier-day="2"></small></span>
+            </label>
+          </fieldset>
+
+          <div class="lp-gift">
+            <img src="img/gift-gua-sha.png?v=2" alt="A gua sha, engraved with the Jing J." width="96" height="96" loading="lazy">
+            <p><strong>Pre-sale bonus:</strong> A gua sha, on us. Packed inside your order.</p>
           </div>
-          <button type="submit" class="btn btn--block" id="addBtn">Add to cart · <span id="addPrice"></span> <span class="arr">→</span></button>
+
+          <button type="submit" class="btn btn--block lp-cta" id="addBtn">Add to cart · <span id="addPrice"></span> <span class="arr">→</span></button>
+          <p class="lp-ships">Ships late Jan 2027</p>
         </div>
 
         <div class="buy__assure label">
@@ -626,18 +648,18 @@
 </div>
 
 <div class="buybar" id="buybar">
-  <div class="buybar__meta"><span class="wordmark">aura</span><span class="label">30 sticks · from <span data-price="sub"></span></span></div>
+  <div class="buybar__meta"><span class="wordmark">aura</span><span class="label">Pre-sale limited offer · <s data-price="single"></s> <span data-presale-price></span></span></div>
   <a href="#shop" class="btn">Shop <span class="arr">→</span></a>
 </div>
 
 <div class="toast label" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/data.js?v=11"></script>
+<script src="js/data.js?v=13"></script>
 <script src="js/signup.js?v=1"></script>
-<script src="js/site.js?v=60"></script>
+<script src="js/site.js?v=63"></script>
 <script src="js/analytics.js?v=8"></script>
 <script src="js/menu.js?v=2"></script>
-<script src="js/announce.js?v=1"></script>
+<script src="js/announce.js?v=2"></script>
 </body>
 </html>

@@ -1767,3 +1767,65 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
   .story-stats__row { grid-template-columns: 1fr; gap: 22px; }
   .story-stat { grid-template-columns: 112px 1fr; align-items: baseline; }
 }
+
+/* ---------- Pre-sale offer: eyebrow, frequency, box tiers, gift, New sticker ----------
+   Shared by the home page shop section and the ad page (aura.html). Moved from lp.css 2026-12-11. */
+.lp-hook { margin: 6px 0 4px; font: 400 15px/1.35 var(--font-serif); font-style: italic; color: var(--clay-600); }
+/* Frequency toggle */
+.lp-offer fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.lp-offer legend { padding: 0; margin: 0 0 10px; color: var(--ink-900); }
+.lp-freq { margin-top: 26px !important; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lp-freq legend { grid-column: 1 / -1; }
+.lp-freq__opt { position: relative; display: block; cursor: pointer; }
+.lp-freq__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.lp-freq__opt > span { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 8px 14px; text-align: center; border: .5px solid var(--line-strong); border-radius: var(--radius-md); font-weight: 600; font-size: 15px; line-height: 1.2; }
+.lp-freq__opt small { display: block; font: 400 10px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-600); margin-top: 4px; }
+.lp-freq__opt:has(input:checked) > span { border-color: var(--clay-500); background: var(--cream-100); box-shadow: inset 0 0 0 1px var(--clay-500); }
+.lp-freq__opt.is-soon { cursor: not-allowed; }
+.lp-freq__opt.is-soon > span { color: var(--ink-600); background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,.025) 6px 12px); }
+
+/* Tiers */
+.lp-tiers { margin-top: 22px !important; display: grid; gap: 10px; }
+.lp-tier { position: relative; display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: start; padding: 16px; border: .5px solid var(--line-strong); border-radius: var(--radius-lg); cursor: pointer; transition: border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease); }
+.lp-tier input { position: absolute; opacity: 0; pointer-events: none; }
+.lp-tier:has(input:checked) { border-color: var(--clay-500); background: var(--cream-100); box-shadow: inset 0 0 0 1px var(--clay-500); }
+.lp-tier:has(input:focus-visible) { outline: 3px solid rgba(181, 92, 55, .45); outline-offset: 2px; }
+.lp-tier__radio { width: 20px; height: 20px; border-radius: 50%; border: .5px solid var(--line-strong); display: grid; place-items: center; margin-top: 1px; }
+.lp-tier__radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--clay-500); transform: scale(0); transition: transform var(--dur-base) var(--ease); }
+.lp-tier:has(input:checked) .lp-tier__radio { border-color: var(--clay-500); }
+.lp-tier:has(input:checked) .lp-tier__radio::after { transform: scale(1); }
+.lp-tier__name { display: block; font-weight: 600; font-size: 17px; line-height: 1.2; }
+.lp-tier__days { font: 400 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-600); margin-left: 6px; }
+.lp-tier__perks { display: grid; gap: 4px; margin-top: 8px; font-size: 13.5px; line-height: 1.4; color: var(--ink-600); }
+.lp-tier__perks .is-yes { position: relative; padding-left: 18px; color: var(--ink-900); }
+.lp-tier__perks .is-yes::before { content: ''; position: absolute; left: 1px; top: 4px; width: 9px; height: 5px; border-left: 1.5px solid var(--clay-500); border-bottom: 1.5px solid var(--clay-500); transform: rotate(-45deg); }
+.lp-tier__price { text-align: right; white-space: nowrap; }
+.lp-tier__price strong { display: block; font: 400 26px/1 var(--font-serif); letter-spacing: -.02em; }
+.lp-tier__price s { font-size: .6em; color: var(--ink-600); text-decoration-thickness: 1px; margin-right: 4px; }
+.lp-tier__price small { display: block; margin-top: 6px; font: 400 11px/1.2 var(--font-mono); color: var(--ink-600); letter-spacing: .04em; }
+.lp-tier__tag { position: absolute; top: -10px; right: 14px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--clay-500); color: var(--cream-50); font: 400 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.lp-gift { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 10px 14px 10px 10px; border-radius: var(--radius-lg); background: var(--cream-200); }
+.lp-gift[hidden] { display: none; }
+.lp-gift img { width: 56px; height: 56px; object-fit: contain; flex: none; }
+.lp-gift p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-600); }
+.lp-gift strong { color: var(--ink-900); }
+
+.lp-cta { margin-top: 18px; padding: 20px 24px; font-size: 13px; }
+.lp-cta:disabled { opacity: .5; cursor: not-allowed; }
+.lp-under { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--ink-600); }
+.lp-presale { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; font-size: 14px; color: var(--ink-900); }
+.lp-presale__tag { padding: 5px 10px; border-radius: var(--radius-pill); background: var(--clay-500); color: var(--cream-50); font: 500 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.lp-presale { margin-bottom: 6px; gap: 8px; }
+.lp-presale__tag--line { background: transparent; color: var(--clay-500); box-shadow: inset 0 0 0 1px var(--clay-500); }
+.lp-presale__note { margin: 0 0 12px; font-size: 14px; color: var(--ink-900); }
+.lp-new { position: absolute; top: 14px; left: 14px; z-index: 2; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--clay-500); color: var(--cream-50); font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; transform: rotate(-12deg); box-shadow: 0 2px 8px rgba(33,28,21,.18); pointer-events: none; }
+.lp-ships, .lp-ships + .lp-under { display: block; width: 100%; margin: 12px 0 0; text-align: center; font: 500 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-900); }
+.lp-ships + .lp-under { margin-top: 6px; }
+/* Home page: the offer sits inside .buy, whose gap already spaces it */
+.buy__offer > .lp-freq, .buy__offer > .lp-tiers { margin-top: 0 !important; }
+.buy__offer { display: flex; flex-direction: column; gap: 22px; }
+.buy__offer .lp-gift { margin-top: -8px; }
+.buy__offer .lp-cta { margin-top: 0; }
+.buy__offer .lp-ships { margin-top: -10px; }
+.gallery__frame { position: relative; }
+.buybar__meta s { color: var(--ink-600); text-decoration-thickness: 1px; }

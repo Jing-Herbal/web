@@ -28,6 +28,7 @@
   // ---------------------------------------------------------------------------
   $$('[data-price="single"]').forEach((el) => (el.textContent = fmtA(PRICE.single)));
   $$('[data-price="sub"]').forEach((el) => (el.textContent = fmtA(PRICE.sub)));
+  $$('[data-presale-price]').forEach((el) => (el.textContent = fmtA(presaleTotal(1)))); // 1 box at the pre-sale price (js/data.js)
   $$('[data-price-was]').forEach((el) => (el.textContent = fmtA(PRICE.single)));
   const saving = PRICE.single - PRICE.sub;
   $$('[data-price-save]').forEach((el) => { el.textContent = 'Saves ' + fmtA(saving); el.hidden = saving <= 0; });
@@ -593,42 +594,54 @@
   // ---------------------------------------------------------------------------
   // Buy box
   // ---------------------------------------------------------------------------
+  // Pre-sale offer, as on the ad page (js/lp.js): 1 or 2 boxes at presaleTotal() (js/data.js),
+  // list price struck through. A cart holds at most 2 boxes, the largest tier.
   const buy = $('#buy');
-  let qty = 1;
+  const MAX_BOXES = 2;
   const plan = () => buy.querySelector('input[name="plan"]:checked').value;
-  const updateBuy = () => {
-    const p = PRICE[plan()];
-    $('#qty').textContent = qty;
-    $('#addPrice').textContent = fmtA(p * qty);
-    const ps = $('#perStick');
-    if (ps) ps.textContent = `${fmtA(Math.round((p / PRICE.sticks) * 100) / 100)} per stick`;
-  };
+  const boxes = () => +buy.querySelector('input[name="tier"]:checked').value;
+  const lineTotal = (l) => (l.plan === 'single' ? presaleTotal(l.qty) : PRICE[l.plan] * l.qty);
+  [1, 2].forEach((n) => {
+    const t = presaleTotal(n);
+    $(`[data-tier-price="${n}"]`, buy).innerHTML = (t < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(t);
+    $(`[data-tier-day="${n}"]`, buy).textContent = fmtA(Math.round((t / (PRICE.sticks * n)) * 100) / 100) + ' a day';
+  });
+  const updateBuy = () => { $('#addPrice').textContent = fmtA(presaleTotal(boxes())); };
   buy.addEventListener('change', updateBuy);
-  $$('[data-qty]', buy).forEach((b) => b.addEventListener('click', () => { qty = clamp(qty + +b.dataset.qty, 1, 6); updateBuy(); }));
   updateBuy();
-  // Not on sale yet (SHOP.open in data.js): the product reads as normal, nothing can be bought
+  // Not on sale yet: the product reads as normal, nothing can be bought. Sales open at
+  // PRESALE.start (data.js, 21 Dec 2026 11 am AEDT), or earlier if SHOP.open is set true.
   // Test switch (2026-12-09): ?cart=test turns the cart on in this browser tab only, so checkout
-  // and the Meta pixel can be tested before launch. Everyone else still sees "Not yet on sale".
+  // and the Meta pixel can be tested before launch. Everyone else sees the countdown until PRESALE.start.
   // Remove once SHOP.open is true.
   let cartTest = false;
   try {
     if (new URLSearchParams(location.search).get('cart') === 'test') sessionStorage.setItem('aura-cart-test', '1');
     cartTest = sessionStorage.getItem('aura-cart-test') === '1';
   } catch { /* storage unavailable */ }
-  const onSale = !!(SHOP && (SHOP.open || cartTest));
+  const onSale = !!(SHOP && (SHOP.open || !presaleIn() || cartTest));
   if (!onSale) {
-    $$('button', buy).forEach((b) => { b.disabled = true; b.style.opacity = 0.5; b.style.cursor = 'not-allowed'; });
-    $('#addBtn').textContent = 'Not yet on sale';
+    // Countdown on Add to cart and Checkout; the page reloads when it reaches zero, and they come on
+    $$('button', buy).forEach((b) => { b.disabled = true; b.style.cursor = 'not-allowed'; });
+    const tick = () => {
+      const left = presaleIn();
+      if (!left) { location.reload(); return; }
+      $('#addBtn').textContent = `Pre-sale starts in ${left}`;
+      $('#checkout').textContent = `Pre-sale starts in ${left}`;
+    };
+    tick();
+    setInterval(tick, 1000);
   }
 
   // ---------------------------------------------------------------------------
   // Cart (per-browser convenience only)
   // ---------------------------------------------------------------------------
-  let cart = store.get('aura-cart', []);
+  // Carts saved before the 2-box limit (2026-12-11) are trimmed to it
+  let cart = store.get('aura-cart', []).map((l) => ({ ...l, qty: Math.min(l.qty, MAX_BOXES) }));
   const cartCount = $$('[data-cart-count]');
   const renderCart = () => {
     const n = cart.reduce((s, l) => s + l.qty, 0);
-    const total = cart.reduce((s, l) => s + l.qty * PRICE[l.plan], 0);
+    const total = cart.reduce((s, l) => s + lineTotal(l), 0);
     cartCount.forEach((c) => (c.textContent = n));
     $('#cartTotal').textContent = fmtA(total);
     const left = PRICE.freeShipOver - total;
@@ -642,7 +655,7 @@
           <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 4 weeks' : 'One box'} · Qty ${l.qty}</div>
           <button class="line__rm" data-rm="${i}">Remove</button>
         </div>
-        <div class="mono">${fmtA(l.qty * PRICE[l.plan])}</div>
+        <div class="mono">${fmtA(lineTotal(l))}</div>
       </div>`).join('') : '<p class="drawer__empty">Nothing here yet.</p>';
     $('#checkout').disabled = !onSale || !cart.length;
     $('#checkout').style.opacity = onSale && cart.length ? 1 : 0.5;
@@ -659,9 +672,14 @@
     if (!onSale) return;
     const p = plan();
     const line = cart.find((l) => l.plan === p);
-    if (line) line.qty = Math.min(line.qty + qty, 6); else cart.push({ plan: p, qty });
+    const before = line ? line.qty : 0;
+    const after = Math.min(before + boxes(), MAX_BOXES);
+    if (line) line.qty = after; else cart.push({ plan: p, qty: after });
+    if (before + boxes() > MAX_BOXES) toast('Up to 2 boxes per order');
     renderCart();
-    auraTrack('add_to_cart', { currency: 'AUD', value: qty * PRICE[p], items: [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: p === 'sub' ? 'Every 4 weeks' : 'One box', price: PRICE[p], quantity: qty }] });
+    const added = after - before;
+    const value = presaleTotal(after) - (before ? presaleTotal(before) : 0);
+    if (added) auraTrack('add_to_cart', { currency: 'AUD', value, items: [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: value / added, quantity: added }] });
     cartCount.forEach((c) => { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
     setTimeout(openCart, 250);
   });
@@ -677,13 +695,12 @@
     new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_/.test(k)) u.searchParams.set(k, v); });
     return u.toString();
   };
-  if (!onSale) $('#checkout').textContent = 'Not yet on sale';
   $('#checkout').addEventListener('click', () => {
     if (!onSale) return;
     auraTrack('begin_checkout', {
       currency: 'AUD',
-      value: cart.reduce((s, l) => s + l.qty * PRICE[l.plan], 0),
-      items: cart.map((l) => ({ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 4 weeks' : 'One box', price: PRICE[l.plan], quantity: l.qty })),
+      value: cart.reduce((s, l) => s + lineTotal(l), 0),
+      items: cart.map((l) => ({ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 4 weeks' : 'One box', price: lineTotal(l) / l.qty, quantity: l.qty })),
     });
     const url = checkoutUrl();
     if (!url) { toast('Checkout is not connected in this draft'); return; }
