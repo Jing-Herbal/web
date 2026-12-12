@@ -132,6 +132,8 @@
     // Checkout query: campaign tags (so Shopify credits the sale to the ad) and a referral code from
     // a ?ref= link (js/account.js), which Shopify applies as a discount code
     const q = new URLSearchParams();
+    const utm = window.auraUtm ? window.auraUtm() : {};
+    Object.keys(utm).forEach((k) => q.set(k, utm[k]));
     params.forEach((v, k) => { if (/^utm_/.test(k)) q.set(k, v); });
     const ref = window.auraRef ? window.auraRef() : '';
     if (ref) q.set('discount', ref);

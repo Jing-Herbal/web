@@ -20,6 +20,18 @@
   const HOSTS = ['jingherbal.com', 'www.jingherbal.com'];
   const KEY = 'aura-consent';               // 'granted' | 'denied', kept in this browser only
 
+  // Campaign tags: kept for the visit, so a sale is still credited to the ad after the visitor
+  // browses other pages first. Last touch wins. Read by js/site.js and js/lp.js at checkout.
+  const UTM_KEY = 'aura-utm';
+  try {
+    const t = {};
+    new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_/.test(k) && v) t[k] = v; });
+    if (Object.keys(t).length) sessionStorage.setItem(UTM_KEY, JSON.stringify(t));
+  } catch { /* storage unavailable */ }
+  window.auraUtm = () => {
+    try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}'); } catch { return {}; }
+  };
+
   const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL);
   const META_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'Lead' };
   let consent = null;

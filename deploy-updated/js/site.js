@@ -721,7 +721,8 @@
     if (!lines.length || lines.includes(null)) return null;
     // Campaign tags and a ?ref= code (js/account.js) ride along to checkout
     const extra = new URLSearchParams();
-    new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_/.test(k)) extra.set(k, v); });
+    const utm = window.auraUtm ? window.auraUtm() : {};
+    Object.keys(utm).forEach((k) => extra.set(k, utm[k]));
     const ref = window.auraRef ? window.auraRef() : '';
     if (ref) extra.set('discount', ref);
     const sub = cart.find((l) => l.plan === 'sub');

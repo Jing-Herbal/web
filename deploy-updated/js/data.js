@@ -25,7 +25,7 @@ const presaleIn = () => {
 };
 // Price of n boxes at the pre-sale price: 1 box PRICE.presale, 2 boxes PRICE.presale2 (A$115)
 const presaleTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : (PRICE.presale || PRICE.single) * n;
-const SHOP = { domain: 'zymt0d-az.myshopify.com', handle: 'aura', variants: { single: '56071784792232', sub: '56071784792232' }, sellingPlan: '6796083368', gift: '68276667154600', open: false };
+const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single: '56071784792232', sub: '56071784792232' }, sellingPlan: '6796083368', gift: '68276667154600', open: false };
 // gift: the free gua sha (Shopify product "gua sha (gift)", SKU GS-01, A$0, stock not tracked), one per pre-sale
 // order, added by the checkout links in js/site.js and js/lp.js (Tommy 2026-12-12). Set to '' when the pre-sale ends.
 
