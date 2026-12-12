@@ -599,14 +599,42 @@
   const buy = $('#buy');
   const MAX_BOXES = 2;
   const plan = () => buy.querySelector('input[name="plan"]:checked').value;
-  const boxes = () => +buy.querySelector('input[name="tier"]:checked').value;
-  const lineTotal = (l) => (l.plan === 'single' ? presaleTotal(l.qty) : PRICE[l.plan] * l.qty);
-  [1, 2].forEach((n) => {
-    const t = presaleTotal(n);
-    $(`[data-tier-price="${n}"]`, buy).innerHTML = (t < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(t);
-    $(`[data-tier-day="${n}"]`, buy).textContent = fmtA(Math.round((t / (PRICE.sticks * n)) * 100) / 100) + ' a day';
+  // A subscription is one box every 30 days (Tommy, 2026-12-12): no box count to choose
+  const boxes = () => (plan() === 'sub' ? 1 : +buy.querySelector('input[name="tier"]:checked').value);
+  const maxBoxes = (p) => (p === 'sub' ? 1 : MAX_BOXES);
+  // Subscriptions (2026-12-12): the "Every 30 days" option comes on by itself once Shopify has the plan,
+  // that is once SHOP.sellingPlan and SHOP.variants.sub are filled in (js/data.js). Price: PRICE.sub, A$55 a
+  // box during the pre-sale (unit-economics.md); the Shopify plan must charge the same.
+  // ?sub=test previews the option in this browser tab only: checkout stops with a note.
+  const subLive = !!(SHOP && SHOP.sellingPlan && SHOP.variants.sub);
+  let subTest = false;
+  try {
+    if (new URLSearchParams(location.search).get('sub') === 'test') sessionStorage.setItem('aura-sub-test', '1');
+    subTest = sessionStorage.getItem('aura-sub-test') === '1';
+  } catch { /* storage unavailable */ }
+  if (subLive || subTest) {
+    const opt = buy.querySelector('input[name="plan"][value="sub"]');
+    const lab = opt.closest('label');
+    opt.disabled = false;
+    lab.classList.remove('is-soon');
+    lab.removeAttribute('aria-disabled');
+    lab.querySelector('small').textContent = 'Skip, pause or cancel any time';
+  }
+  // A subscription is PRICE.sub a box; NaN (shown as Price TBC) if no price is set
+  const lineTotal = (l) => (l.plan === 'single' ? presaleTotal(l.qty) : PRICE.sub ? PRICE.sub * l.qty : NaN);
+  const money = (v) => (Number.isFinite(v) ? fmtA(v) : 'Price TBC');
+  // Tier prices follow the chosen plan: one-time pre-sale, or the subscription price
+  const renderTiers = () => [1, 2].forEach((n) => {
+    const t = lineTotal({ plan: plan(), qty: n });
+    $(`[data-tier-price="${n}"]`, buy).innerHTML = Number.isFinite(t) ? (t < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(t) : 'Price TBC';
+    $(`[data-tier-day="${n}"]`, buy).textContent = Number.isFinite(t) ? fmtA(Math.round((t / (PRICE.sticks * n)) * 100) / 100) + ' a day' : '';
   });
-  const updateBuy = () => { $('#addPrice').textContent = fmtA(presaleTotal(boxes())); };
+  // The pre-sale note under the tiers follows the plan too
+  const note = $('.lp-presale__note', buy);
+  const noteOneTime = note ? note.textContent : '';
+  const updateNote = () => { if (note) note.textContent = plan() === 'sub' && PRICE.sub ? `${fmtA(PRICE.sub)} a box, every 30 days, during the pre-sale.` : noteOneTime; };
+  const tiers = $('.lp-tiers', buy);
+  const updateBuy = () => { tiers.classList.toggle('is-sub', plan() === 'sub'); renderTiers(); updateNote(); const ap = $('#addPrice'); if (ap) ap.textContent = money(lineTotal({ plan: plan(), qty: boxes() })); }; // gone while the button counts down
   buy.addEventListener('change', updateBuy);
   updateBuy();
   // Not on sale yet: the product reads as normal, nothing can be bought. Sales open at
@@ -637,25 +665,25 @@
   // Cart (per-browser convenience only)
   // ---------------------------------------------------------------------------
   // Carts saved before the 2-box limit (2026-12-11) are trimmed to it
-  let cart = store.get('aura-cart', []).map((l) => ({ ...l, qty: Math.min(l.qty, MAX_BOXES) }));
+  let cart = store.get('aura-cart', []).map((l) => ({ ...l, qty: Math.min(l.qty, maxBoxes(l.plan)) }));
   const cartCount = $$('[data-cart-count]');
   const renderCart = () => {
     const n = cart.reduce((s, l) => s + l.qty, 0);
     const total = cart.reduce((s, l) => s + lineTotal(l), 0);
     cartCount.forEach((c) => (c.textContent = n));
-    $('#cartTotal').textContent = fmtA(total);
+    $('#cartTotal').textContent = money(total);
     const left = PRICE.freeShipOver - total;
-    $('#shipMsg').textContent = total === 0 ? `Free AU shipping over ${fmtA(PRICE.freeShipOver)}` : left > 0 ? `${fmtA(left)} from free shipping` : 'Free AU shipping on this order';
-    $('#shipBar').style.setProperty('--p', `${clamp(total / PRICE.freeShipOver) * 100}%`);
+    $('#shipMsg').textContent = !Number.isFinite(total) ? 'Shipping at checkout' : total === 0 ? `Free AU shipping over ${fmtA(PRICE.freeShipOver)}` : left > 0 ? `${fmtA(left)} from free shipping` : 'Free AU shipping on this order';
+    $('#shipBar').style.setProperty('--p', `${Number.isFinite(total) ? clamp(total / PRICE.freeShipOver) * 100 : 0}%`);
     $('#cartLines').innerHTML = cart.length ? cart.map((l, i) => `
       <div class="line" style="padding:16px 0;border-bottom:.5px solid var(--line)">
         <div class="line__img"><img src="img/studio-clay.jpg" alt=""></div>
         <div>
           <div style="font-weight:600">aura · 30 sticks</div>
-          <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 4 weeks' : 'One box'} · Qty ${l.qty}</div>
+          <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 30 days' : 'One box'} · Qty ${l.qty}</div>
           <button class="line__rm" data-rm="${i}">Remove</button>
         </div>
-        <div class="mono">${fmtA(lineTotal(l))}</div>
+        <div class="mono">${money(lineTotal(l))}</div>
       </div>`).join('') : '<p class="drawer__empty">Nothing here yet.</p>';
     $('#checkout').disabled = !onSale || !cart.length;
     $('#checkout').style.opacity = onSale && cart.length ? 1 : 0.5;
@@ -671,15 +699,17 @@
     e.preventDefault();
     if (!onSale) return;
     const p = plan();
+    // One plan per order: Shopify's cart link applies the subscription plan to every line in it
+    if (cart.some((l) => l.plan !== p)) { cart = cart.filter((l) => l.plan === p); toast(p === 'sub' ? 'Switched your cart to a subscription' : 'Switched your cart to one-time'); }
     const line = cart.find((l) => l.plan === p);
     const before = line ? line.qty : 0;
-    const after = Math.min(before + boxes(), MAX_BOXES);
+    const after = Math.min(before + boxes(), maxBoxes(p));
     if (line) line.qty = after; else cart.push({ plan: p, qty: after });
-    if (before + boxes() > MAX_BOXES) toast('Up to 2 boxes per order');
+    if (before + boxes() > maxBoxes(p)) toast(p === 'sub' ? 'One box per subscription' : 'Up to 2 boxes per order');
     renderCart();
     const added = after - before;
-    const value = presaleTotal(after) - (before ? presaleTotal(before) : 0);
-    if (added) auraTrack('add_to_cart', { currency: 'AUD', value, items: [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: value / added, quantity: added }] });
+    const value = (lineTotal({ plan: p, qty: after }) - (before ? lineTotal({ plan: p, qty: before }) : 0)) || 0;
+    if (added) auraTrack('add_to_cart', { currency: 'AUD', value, items: [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: p === 'sub' ? 'Every 30 days' : 'One box', price: value / added, quantity: added }] });
     cartCount.forEach((c) => { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); });
     setTimeout(openCart, 250);
   });
@@ -689,18 +719,36 @@
     if (!SHOP || !SHOP.domain) return null;
     const lines = cart.map((l) => (SHOP.variants[l.plan] ? `${SHOP.variants[l.plan]}:${l.qty}` : null));
     if (!lines.length || lines.includes(null)) return null;
+    // Campaign tags and a ?ref= code (js/account.js) ride along to checkout
+    const extra = new URLSearchParams();
+    new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_/.test(k)) extra.set(k, v); });
+    const ref = window.auraRef ? window.auraRef() : '';
+    if (ref) extra.set('discount', ref);
+    const sub = cart.find((l) => l.plan === 'sub');
+    if (sub) {
+      // Subscriptions: Shopify's cart permalink ignores selling_plan (checked 2026-12-12: it charged A$69
+      // one-time), so a subscription goes through /cart/add, which takes the plan, then on to checkout.
+      // The cart holds one plan at a time, so this is the only line.
+      if (!SHOP.sellingPlan) return null;
+      const u = new URL(`https://${SHOP.domain}/cart/add`);
+      u.searchParams.set('id', SHOP.variants.sub);
+      u.searchParams.set('quantity', sub.qty);
+      u.searchParams.set('selling_plan', SHOP.sellingPlan);
+      u.searchParams.set('return_to', `/checkout${extra.toString() ? `?${extra}` : ''}`);
+      return u.toString();
+    }
     const u = new URL(`https://${SHOP.domain}/cart/${lines.join(',')}`);
-    if (cart.some((l) => l.plan === 'sub') && SHOP.sellingPlan) u.searchParams.set('selling_plan', SHOP.sellingPlan);
-    // Carry campaign tags through so checkout sales are credited to the right source
-    new URLSearchParams(location.search).forEach((v, k) => { if (/^utm_/.test(k)) u.searchParams.set(k, v); });
+    extra.forEach((v, k) => u.searchParams.set(k, v));
     return u.toString();
   };
+
   $('#checkout').addEventListener('click', () => {
     if (!onSale) return;
+    if (cart.some((l) => l.plan === 'sub') && !subLive) { toast('Subscriptions aren\u2019t set up in Shopify yet'); return; }
     auraTrack('begin_checkout', {
       currency: 'AUD',
-      value: cart.reduce((s, l) => s + lineTotal(l), 0),
-      items: cart.map((l) => ({ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 4 weeks' : 'One box', price: lineTotal(l) / l.qty, quantity: l.qty })),
+      value: cart.reduce((s, l) => s + lineTotal(l), 0) || 0,
+      items: cart.map((l) => ({ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 30 days' : 'One box', price: lineTotal(l) / l.qty, quantity: l.qty })),
     });
     const url = checkoutUrl();
     if (!url) { toast('Checkout is not connected in this draft'); return; }

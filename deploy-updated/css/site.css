@@ -185,7 +185,7 @@ a:hover { color: var(--clay-800); }
 .nav.is-stuck .nav__bar { background: rgba(122, 59, 40, .72); border-color: var(--line-on-clay-soft); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .nav.is-light .nav__bar { background: rgba(250, 249, 245, .92); color: var(--ink-900); border-color: var(--line); box-shadow: 0 8px 30px -18px rgba(60, 40, 30, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .nav__links { display: flex; gap: 28px; align-items: center; }
-.nav__links a, .nav__cart {
+.nav__links a, .nav__cart, .nav__account {
   color: inherit; text-decoration: none; background: none; border: 0; cursor: pointer; padding: 6px 0;
   font: 400 11px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
   position: relative;
@@ -205,6 +205,10 @@ a:hover { color: var(--clay-800); }
 .nav .nav__cta:hover { --bg: var(--cream-200); --fg: var(--clay-800); }
 .nav.is-light .nav__cta { --bg: var(--clay-500); --fg: var(--cream-50); }
 .nav.is-light .nav__cta:hover { --bg: var(--clay-600); }
+/* Account and Cart: both centred on one line, so their text sits level beside the cart-count circle */
+.nav__cart, .nav__account { display: inline-flex; align-items: center; }
+/* Account link (js/account.js): hidden until sales open */
+.nav__account[hidden] { display: none; }
 .cart-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; margin-left: 4px; border: .5px solid currentColor; font-size: 10px; letter-spacing: 0; transition: transform var(--dur-base) var(--ease); }
 .cart-count.bump { animation: bump var(--dur-slow) var(--ease); }
 @keyframes bump { 40% { transform: scale(1.35); } }
@@ -214,6 +218,7 @@ a:hover { color: var(--clay-800); }
   .nav__links { display: none; }
   .nav__bar { grid-template-columns: auto 1fr; padding-left: 20px; }
   .nav__right { gap: 14px; }
+  .nav__account { display: none; } /* phones: Account is in the menu */
   .wordmark { font-size: 30px; }
 }
 
@@ -1782,6 +1787,8 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .lp-freq__opt small { display: block; font: 400 10px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-600); margin-top: 4px; }
 .lp-freq__opt:has(input:checked) > span { border-color: var(--clay-500); background: var(--cream-100); box-shadow: inset 0 0 0 1px var(--clay-500); }
 .lp-freq__opt.is-soon { cursor: not-allowed; }
+/* Subscription chosen: one box every 30 days, so the box count is hidden (js/site.js) */
+.lp-tiers.is-sub > legend, .lp-tiers.is-sub > .lp-tier { display: none; }
 .lp-freq__opt.is-soon > span { color: var(--ink-600); background: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(0,0,0,.025) 6px 12px); }
 
 /* Tiers */

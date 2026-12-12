@@ -112,6 +112,9 @@
     const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}`);
     // Campaign tags ride along so Shopify credits the sale to the ad
     params.forEach((v, k) => { if (/^utm_/.test(k)) u.searchParams.set(k, v); });
+    // Referral code from a ?ref= link (js/account.js): Shopify applies it as a discount code
+    const ref = window.auraRef ? window.auraRef() : '';
+    if (ref) u.searchParams.set('discount', ref);
     return u.toString();
   };
   const go = () => {

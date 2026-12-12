@@ -1,14 +1,15 @@
 /* aura — shared product data for index.html and science.html.
    Doses: 01-Products/Aura/formulation.md (CMO spec RC2026057 V0D7). Change there first.
    Prices: set on the site 2026-09-28 at Tommy's instruction; see README (Prices). */
-const PRICE = { single: 69, sub: 69, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // subscription discount: TBC. presale / presale2 (2 boxes): ad page (aura.html) and home page shop section, Tommy 2026-12-10 / 2026-12-11
+const PRICE = { single: 69, sub: 55, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // sub: A$55 a box every 30 days, pre-sale only (Tommy 2026-12-12); after the pre-sale TBC, see 06-Business/unit-economics.md. presale / presale2 (2 boxes): ad page (aura.html) and home page shop section, Tommy 2026-12-10 / 2026-12-11
 
 // Shopify checkout (Option A: this site plus Shopify's hosted checkout). Fill these in from
 // Shopify admin once the store exists. While domain is empty, Checkout shows the draft notice.
 //   domain:   the checkout address, e.g. 'shop.jingherbal.com' (or 'jing.myshopify.com')
 //   variants: the variant ID for each plan, from Products > aura > the variant's URL
 //   handle:   the product's URL handle, used by tools/check-price.py
-//   sellingPlan: the subscription plan ID, once Shopify Subscriptions is set up
+//   sellingPlan: the subscription plan ID. 6796083368 = "Deliver every 30 days, A$55.00" (Shopify Subscriptions,
+//                fixed price A$55), read from shop.jingherbal.com/products/aura.js on 2026-12-12. Same variant as one-time.
 //   open:     false switches off Add to cart and Checkout site-wide (not on sale yet)
 // Pre-sale start: 21 December 2026, 11 am Melbourne time (AEDT, UTC+11) = 00:00 UTC (Tommy, 2026-12-11).
 // Until then Add to cart and Checkout are off and read "Pre-sale starts in 9d 19h 27m 14s", ticking;
@@ -24,7 +25,7 @@ const presaleIn = () => {
 };
 // Price of n boxes at the pre-sale price: 1 box PRICE.presale, 2 boxes PRICE.presale2 (A$115)
 const presaleTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : (PRICE.presale || PRICE.single) * n;
-const SHOP = { domain: 'zymt0d-az.myshopify.com', handle: 'aura', variants: { single: '56071784792232', sub: '' }, sellingPlan: '', open: false };
+const SHOP = { domain: 'zymt0d-az.myshopify.com', handle: 'aura', variants: { single: '56071784792232', sub: '56071784792232' }, sellingPlan: '6796083368', open: false };
 
 // Herb descriptions: claims register rows 14-19 (accepted 2026-09-28).
 // constituents: the formula table's dropdown, claims register rows 25-30 (accepted 2026-11-02). Named, never
