@@ -1,13 +1,13 @@
 /* aura: customer account link and referral codes. Loaded on every page (2026-12-12).
 
-   Account: Shopify runs customer accounts (sign-in by emailed code, orders, subscriptions, and Smile.io's
-   Loyalty Hub, which needs a paid Smile plan). This site only links to it: [data-account] links in the
+   Account: Shopify runs customer accounts (sign-in by emailed code, orders, subscriptions, and
+   ReferralCandy's "Referral details" page with the customer's referral link). This site only links to it: [data-account] links in the
    nav and phone menu, at https://account.jingherbal.com (Shopify's sign-in on our own address).
    Shown from 2026-12-12 (Tommy), before sales open; it was first held back to 21 Dec.
 
-   Customer referrals run on Smile.io (decided 2026-12-12). Smile uses its own links and a popup on
-   the Shopify store, and emails the friend a one-time code, so they don't pass through this.
-   This is for the ambassador programme's shared codes, which is a separate programme.
+   Customer referrals run on ReferralCandy (2026-12-12, replacing Smile.io). Its friend codes are
+   ordinary Shopify discount codes, so ?ref=FRIEND-XXXX works here too (tested 2026-12-12). The same
+   capture also serves the ambassador programme's codes, which is a separate programme.
    Discount codes in links: a link like jingherbal.com/?ref=SAM10 saves SAM10 in this browser. Checkout
    (js/site.js, js/lp.js) adds it to the Shopify cart link as ?discount=SAM10, so Shopify applies the
    code and credits whoever owns it. The code must exist in Shopify as a discount code;
