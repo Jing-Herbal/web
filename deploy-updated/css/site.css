@@ -1861,3 +1861,5 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .post-body .contact__done p { margin: 0; }
 .post-body .contact__alt { font-size: 15px; color: var(--ink-600); }
 @media (max-width: 720px) { .contact__row { grid-template-columns: 1fr; } }
+
+#bloom { scroll-margin-top: 96px; }
