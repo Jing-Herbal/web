@@ -207,8 +207,6 @@ a:hover { color: var(--clay-800); }
 .nav.is-light .nav__cta:hover { --bg: var(--clay-600); }
 /* Account and Cart: both centred on one line, so their text sits level beside the cart-count circle */
 .nav__cart, .nav__account { display: inline-flex; align-items: center; }
-/* Account link (js/account.js): hidden until sales open */
-.nav__account[hidden] { display: none; }
 .cart-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; margin-left: 4px; border: .5px solid currentColor; font-size: 10px; letter-spacing: 0; transition: transform var(--dur-base) var(--ease); }
 .cart-count.bump { animation: bump var(--dur-slow) var(--ease); }
 @keyframes bump { 40% { transform: scale(1.35); } }

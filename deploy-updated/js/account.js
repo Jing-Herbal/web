@@ -1,12 +1,9 @@
 /* aura: customer account link and referral codes. Loaded on every page (2026-12-12).
 
    Account: Shopify runs customer accounts (sign-in by emailed code, orders, subscriptions, and Smile.io's
-   Loyalty Hub, which needs a paid Smile plan). This site only links to it. The links are in
-   the nav and phone menu as [data-account] with `hidden`, and show once sales open: the same moment
-   as PRESALE.start in js/data.js (and js/announce.js keeps a copy too). Change all three together.
-   account.jingherbal.com is Shopify's sign-in on our own address (checked 2026-12-12). It works
-   while the store is still password-protected; the link is held back only so it launches with sales.
-   ?cart=test (this browser tab only) shows them early, as it does the cart.
+   Loyalty Hub, which needs a paid Smile plan). This site only links to it: [data-account] links in the
+   nav and phone menu, at https://account.jingherbal.com (Shopify's sign-in on our own address).
+   Shown from 2026-12-12 (Tommy), before sales open; it was first held back to 21 Dec.
 
    Customer referrals run on Smile.io (decided 2026-12-12). Smile uses its own links and a popup on
    the Shopify store, and emails the friend a one-time code, so they don't pass through this.
@@ -19,7 +16,6 @@
 (() => {
   'use strict';
   const ACCOUNT_URL = 'https://account.jingherbal.com';
-  const OPENS = Date.UTC(2026, 11, 21, 0, 0, 0); // 21 Dec 2026, 11 am AEDT; same as PRESALE.start
   const REF_KEY = 'aura-ref';
   const REF_DAYS = 30; // TBC
   const params = new URLSearchParams(location.search);
@@ -39,16 +35,6 @@
     return '';
   };
 
-  // Account links
-  let test = false;
-  try {
-    if (params.get('cart') === 'test') sessionStorage.setItem('aura-cart-test', '1');
-    test = sessionStorage.getItem('aura-cart-test') === '1';
-  } catch { /* storage unavailable */ }
-  const shop = window.AURA_DATA && window.AURA_DATA.SHOP;
-  const open = Date.now() >= OPENS || test || !!(shop && shop.open);
-  document.querySelectorAll('[data-account]').forEach((a) => {
-    a.href = ACCOUNT_URL;
-    a.hidden = !open;
-  });
+  // Account links: the address is set here too, so it changes in one place
+  document.querySelectorAll('[data-account]').forEach((a) => { a.href = ACCOUNT_URL; });
 })();
