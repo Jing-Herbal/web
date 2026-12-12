@@ -10,7 +10,12 @@
     "directory": "deploy-updated",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/img/*"]
+    "run_worker_first": ["/img/*", "/api/*"]
+  },
+  // Contact form: RESEND_API_KEY (and TURNSTILE_SECRET, if used) are secrets, not set here
+  "vars": {
+    "CONTACT_TO": "hello@jingherbal.com",
+    "CONTACT_FROM": "Jing website <hello@jingherbal.com>"
   },
   "compatibility_flags": [
     "nodejs_compat"

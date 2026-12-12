@@ -1834,3 +1834,30 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .buy__offer .lp-ships { margin-top: -10px; }
 .gallery__frame { position: relative; }
 .buybar__meta s { color: var(--ink-600); text-decoration-thickness: 1px; }
+
+/* Contact page (contact.html, js/contact.js), 2026-12-12 */
+.contact { display: grid; gap: 22px; margin: 8px 0 28px; }
+.contact__row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.contact__field { display: grid; gap: 8px; }
+.contact__field .label em { font-style: normal; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-size: 13px; line-height: 1; color: var(--ink-600); margin-left: 6px; }
+.contact input, .contact select, .contact textarea {
+  width: 100%; min-width: 0; padding: 13px 16px; border: .5px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--cream-50); color: var(--ink-900); font: 400 16px/1.5 var(--font-sans);
+  transition: border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease);
+}
+.contact select { appearance: none; padding-right: 40px; cursor: pointer;
+  background: var(--cream-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231a1a14' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 16px center; }
+.contact textarea { resize: vertical; min-height: 160px; }
+.contact input:hover, .contact select:hover, .contact textarea:hover { border-color: var(--ink-600); }
+.contact input:focus, .contact select:focus, .contact textarea:focus { outline: none; border-color: var(--clay-500); background-color: #fff; box-shadow: 0 0 0 3px rgba(181, 92, 55, .15); }
+.contact__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact__captcha:empty { display: none; }
+.contact__foot { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.contact__foot .btn[disabled] { opacity: .6; cursor: progress; }
+.post-body .contact__note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-600); }
+.post-body .contact__msg { margin: 0; color: var(--clay-600); }
+.contact__done { padding: 32px; border: .5px solid var(--line-strong); border-radius: var(--radius-md); background: var(--cream-100); margin: 8px 0 28px; }
+.post-body .contact__done h2 { margin-top: 0; }
+.post-body .contact__done p { margin: 0; }
+.post-body .contact__alt { font-size: 15px; color: var(--ink-600); }
+@media (max-width: 720px) { .contact__row { grid-template-columns: 1fr; } }
