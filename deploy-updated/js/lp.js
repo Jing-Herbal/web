@@ -72,12 +72,32 @@
     $(`[data-tier-day="${n}"]`).textContent = perDay(n);
   });
   const form = $('#lpOffer');
-  const boxes = () => +form.querySelector('input[name="tier"]:checked').value;
+  // Subscription (2026-12-12), as on the home page (js/site.js): live once SHOP.sellingPlan is set in
+  // js/data.js. One box every 30 days at PRICE.sub; the box count is hidden while it is chosen.
+  const subLive = !!(SHOP && SHOP.sellingPlan && SHOP.variants.sub && PRICE.sub);
+  if (subLive) {
+    const opt = form.querySelector('input[name="freq"][value="sub"]');
+    const lab = opt.closest('label');
+    opt.disabled = false;
+    lab.classList.remove('is-soon');
+    lab.removeAttribute('aria-disabled');
+    lab.querySelector('small').textContent = 'Skip, pause or cancel any time';
+  }
+  const isSub = () => subLive && form.querySelector('input[name="freq"]:checked').value === 'sub';
+  const boxes = () => (isSub() ? 1 : +form.querySelector('input[name="tier"]:checked').value);
+  const total = () => (isSub() ? PRICE.sub : tierTotal(boxes()));
+  const note = $('.lp-presale__note', form);
+  const noteOneTime = note ? note.textContent : '';
+  const under = $('.lp-under');
+  const underOneTime = under ? under.textContent : '';
   const update = () => {
     const n = boxes();
-    const total = tierTotal(n);
-    $('[data-cta-price]').textContent = fmtA(total);
-    $('[data-bar-sum]').textContent = `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(total)} pre-sale`;
+    const sub = isSub();
+    $('.lp-tiers', form).classList.toggle('is-sub', sub);
+    if (note) note.textContent = sub ? `${fmtA(PRICE.sub)} a box, every 30 days, during the pre-sale.` : noteOneTime;
+    if (under) under.textContent = sub ? `Renews every 30 days at ${fmtA(PRICE.sub)}. Skip, pause or cancel any time from your account.` : underOneTime;
+    $('[data-cta-price]').textContent = fmtA(total());
+    $('[data-bar-sum]').textContent = sub ? `1 box every 30 days · ${fmtA(total())}` : `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(total())} pre-sale`;
   };
   form.addEventListener('change', update);
   update();
@@ -107,24 +127,37 @@
     tick();
     setInterval(tick, 1000);
   }
-  const checkoutUrl = (n) => {
+  const checkoutUrl = (n, sub) => {
     if (!SHOP || !SHOP.domain || !SHOP.variants.single) return null;
-    const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}`);
-    // Campaign tags ride along so Shopify credits the sale to the ad
-    params.forEach((v, k) => { if (/^utm_/.test(k)) u.searchParams.set(k, v); });
-    // Referral code from a ?ref= link (js/account.js): Shopify applies it as a discount code
+    // Checkout query: campaign tags (so Shopify credits the sale to the ad) and a referral code from
+    // a ?ref= link (js/account.js), which Shopify applies as a discount code
+    const q = new URLSearchParams();
+    params.forEach((v, k) => { if (/^utm_/.test(k)) q.set(k, v); });
     const ref = window.auraRef ? window.auraRef() : '';
-    if (ref) u.searchParams.set('discount', ref);
+    if (ref) q.set('discount', ref);
+    if (sub) {
+      // The cart permalink drops the selling plan (tested 2026-12-12), so a subscription goes
+      // through /cart/add and on to checkout, as js/site.js does
+      const u = new URL(`https://${SHOP.domain}/cart/add`);
+      u.searchParams.set('id', SHOP.variants.sub);
+      u.searchParams.set('quantity', '1');
+      u.searchParams.set('selling_plan', SHOP.sellingPlan);
+      u.searchParams.set('return_to', '/checkout' + (q.toString() ? '?' + q : ''));
+      return u.toString();
+    }
+    const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}`);
+    q.forEach((v, k) => u.searchParams.set(k, v));
     return u.toString();
   };
   const go = () => {
     if (!onSale) return;
     const n = boxes();
-    const items = [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: 'One box', price: tierTotal(n) / n, quantity: n }];
-    const value = tierTotal(n);
+    const sub = isSub();
+    const value = total();
+    const items = [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: sub ? 'Every 30 days' : 'One box', price: value / n, quantity: n }];
     track('add_to_cart', { currency: 'AUD', value, items });
     track('begin_checkout', { currency: 'AUD', value, items });
-    const url = checkoutUrl(n);
+    const url = checkoutUrl(n, sub);
     if (!url) { toast('Checkout is not connected in this draft'); return; }
     // A short pause lets the pixel send before the page unloads
     setTimeout(() => { location.href = url; }, 150);
