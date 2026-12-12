@@ -138,14 +138,17 @@
     if (sub) {
       // The cart permalink drops the selling plan (tested 2026-12-12), so a subscription goes
       // through /cart/add and on to checkout, as js/site.js does
+      // items[] form so the gift (SHOP.gift, one-time, A$0) rides along without joining the renewals
       const u = new URL(`https://${SHOP.domain}/cart/add`);
-      u.searchParams.set('id', SHOP.variants.sub);
-      u.searchParams.set('quantity', '1');
-      u.searchParams.set('selling_plan', SHOP.sellingPlan);
+      u.searchParams.append('items[][id]', SHOP.variants.sub);
+      u.searchParams.append('items[][quantity]', '1');
+      u.searchParams.append('items[][selling_plan]', SHOP.sellingPlan);
+      if (SHOP.gift) { u.searchParams.append('items[][id]', SHOP.gift); u.searchParams.append('items[][quantity]', '1'); }
       u.searchParams.set('return_to', '/checkout' + (q.toString() ? '?' + q : ''));
       return u.toString();
     }
-    const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}`);
+    const gift = SHOP.gift ? `,${SHOP.gift}:1` : ''; // one free gua sha per pre-sale order
+    const u = new URL(`https://${SHOP.domain}/cart/${SHOP.variants.single}:${n}${gift}`);
     q.forEach((v, k) => u.searchParams.set(k, v));
     return u.toString();
   };

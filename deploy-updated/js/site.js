@@ -730,13 +730,16 @@
       // one-time), so a subscription goes through /cart/add, which takes the plan, then on to checkout.
       // The cart holds one plan at a time, so this is the only line.
       if (!SHOP.sellingPlan) return null;
+      // items[] form so the gift (SHOP.gift, one-time, A$0) rides along without joining the renewals
       const u = new URL(`https://${SHOP.domain}/cart/add`);
-      u.searchParams.set('id', SHOP.variants.sub);
-      u.searchParams.set('quantity', sub.qty);
-      u.searchParams.set('selling_plan', SHOP.sellingPlan);
+      u.searchParams.append('items[][id]', SHOP.variants.sub);
+      u.searchParams.append('items[][quantity]', sub.qty);
+      u.searchParams.append('items[][selling_plan]', SHOP.sellingPlan);
+      if (SHOP.gift) { u.searchParams.append('items[][id]', SHOP.gift); u.searchParams.append('items[][quantity]', '1'); }
       u.searchParams.set('return_to', `/checkout${extra.toString() ? `?${extra}` : ''}`);
       return u.toString();
     }
+    if (SHOP.gift) lines.push(`${SHOP.gift}:1`); // one free gua sha per pre-sale order
     const u = new URL(`https://${SHOP.domain}/cart/${lines.join(',')}`);
     extra.forEach((v, k) => u.searchParams.set(k, v));
     return u.toString();
