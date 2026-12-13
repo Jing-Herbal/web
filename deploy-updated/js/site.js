@@ -563,7 +563,7 @@
   // ---------------------------------------------------------------------------
   // Gallery
   // ---------------------------------------------------------------------------
-  // The first shot is the X-ray: the box on white, with three registered layers under it
+  // The first shot is the swirl film; the second is the X-ray: the box on white, with three registered layers under it
   // (inner box, see-through, structure) revealed in bands left of a handle. Source: 01-Products/Aura/Assets/web/white-hover/.
   const XRAY = [
     { key: 'lines', src: 'img/xray-lines.jpg', tag: 'Structure' },
@@ -571,11 +571,12 @@
     { key: 'carton', src: 'img/xray-carton.jpg', tag: 'Inner box' },
   ];
   const SHOTS = [
-    { xray: true, src: 'img/pack-white.jpg', alt: 'The aura box on white. Hover or drag to see the inner box, the 30 sticks inside, and its structure.' },
-    { src: 'img/pack-white-open.jpg', alt: 'The aura box opened: sleeve off, lid off, the sticks standing in the cream neck band.' },
     // The swirl (Tommy, 2026-12-13): the box spins in through a ring of water and lands among the
     // ingredients. From 05-Growth/Campaigns/2026-12-presale-story/spin-v1.mp4; it replaces the plinth shot.
+    // First in the gallery (Tommy, 2026-12-13, later the same day); the X-ray box follows it.
     { video: 'img/swirl.mp4', src: 'img/swirl-poster.jpg', alt: 'The aura box spins in through a ring of water and lands among tremella, goji, longan, acerola and schisandra, with a stick beside it.' },
+    { xray: true, src: 'img/pack-white.jpg', alt: 'The aura box on white. Hover or drag to see the inner box, the 30 sticks inside, and its structure.' },
+    { src: 'img/pack-white-open.jpg', alt: 'The aura box opened: sleeve off, lid off, the sticks standing in the cream neck band.' },
     // The routine graphic (Tommy, 2026-12-13), in place of the box-in-powder photo: slide 6 of the
     // "How to take aura" carousel, 05-Growth/Campaigns/2026-11-how-to-take-aura/. Shown whole, never cropped.
     { src: 'img/routine.jpg', graphic: true, alt: 'Your typical skincare routine: cleanser, toner, serum, moisturiser and sunscreen in order, with aura, one stick, alongside any step. A step added, not a step replaced.' },
@@ -608,6 +609,11 @@
     playSwirl(main);
   };
   thumbs.addEventListener('click', (e) => { const t = e.target.closest('.thumb'); if (t) showShot($$('.thumb', thumbs).indexOf(t)); });
+  // The gallery opens on a film, so it plays once when the gallery first comes into view
+  if (SHOTS[0].video && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); playSwirl(main); } }, { threshold: 0.5 });
+    io.observe(main);
+  }
   let sx = null;
   main.addEventListener('pointerdown', (e) => (sx = e.clientX));
   main.addEventListener('pointerup', (e) => {

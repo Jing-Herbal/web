@@ -1,6 +1,6 @@
 /* aura — routine quiz: "How would aura fit into your current skin routine?" Tommy, 2026-12-13.
    Home shop section (index.html) and the ad page (aura.html). A card in the buy box ([data-quiz-entry])
-   opens a full-screen quiz: four questions, an email step, then the visitor's own routine with aura beside it and the
+   opens a full-screen quiz: five questions, an email step, then the visitor's own routine with aura beside it and the
    code QUIZ.code (js/data.js). Nothing is priced here: the amounts come from QUIZ, PRICE and
    oneTimeTotal() in js/data.js. Load after data.js and offer.js.
 
@@ -31,12 +31,17 @@
       { v: 'both', label: 'Morning and evening', icon: icon('<circle cx="8" cy="12" r="3"/><path d="M8 5v1.5M8 17.5V19M2.5 12H1M4 8l-1-1M4 16l-1 1"/><path d="M21.5 14.5a5 5 0 0 1-6-6 5 5 0 1 0 6 6Z"/>') },
       { v: 'none', label: 'I don’t have one yet', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
     ] },
-    { id: 'steps', title: 'What is in it?', sub: 'Choose every step you use.', multi: true, none: 'none', options: [
+    { id: 'steps', title: 'What is in your topical skin routine?', sub: 'Choose every step you use.', multi: true, none: 'none', options: [
       { v: 'cleanser', label: 'Cleanser', icon: icon('<rect x="7" y="9" width="8" height="12" rx="2"/><path d="M11 9V5h4M9 5h4"/><path d="M18.5 12.5c.8 1 1.2 1.7 1.2 2.3a1.2 1.2 0 0 1-2.4 0c0-.6.4-1.3 1.2-2.3Z"/>') },
+      { v: 'exfoliant', label: 'Exfoliant', icon: icon('<rect x="6" y="8" width="12" height="13" rx="2"/><path d="M9 8V5h6v3"/><circle cx="10" cy="13" r=".6"/><circle cx="14" cy="12" r=".6"/><circle cx="12" cy="16" r=".6"/><circle cx="15" cy="17" r=".6"/><circle cx="9" cy="17.5" r=".6"/>') },
       { v: 'toner', label: 'Toner', icon: icon('<rect x="6" y="9" width="8" height="12" rx="1.5"/><path d="M8 9V5h4v4M6 14h8"/><circle cx="18.5" cy="14" r="2.5"/>') },
+      { v: 'essence', label: 'Essence', icon: icon('<path d="M9 3h6v4l2 3v10a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V10l2-3Z"/><path d="M7 14h10"/>') },
       { v: 'serum', label: 'Serum', icon: icon('<rect x="7" y="12" width="8" height="9" rx="1.5"/><path d="M11 12V8M9.5 8h3V4.5a1.5 1.5 0 0 0-3 0Z"/><path d="M19 7c.7.9 1 1.5 1 2a1 1 0 0 1-2 0c0-.5.3-1.1 1-2Z"/>') },
+      { v: 'eye', label: 'Eye cream', icon: icon('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>') },
       { v: 'moisturiser', label: 'Moisturiser', icon: icon('<rect x="4" y="12" width="14" height="8" rx="1.5"/><path d="M5 12V9.5h12V12"/><path d="M19 4a3 3 0 0 1 0 5"/>') },
+      { v: 'oil', label: 'Face oil', icon: icon('<path d="M12 3c3.5 4.2 5.5 7.3 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.3 8.5 7.2 12 3Z"/><path d="M9.5 14a2.5 2.5 0 0 0 2.5 2.5"/>') },
       { v: 'sunscreen', label: 'Sunscreen', icon: icon('<path d="M6 4h6l-1 13H7Z"/><rect x="7" y="17" width="4" height="3.5" rx=".8"/><circle cx="18" cy="11" r="2"/><path d="M18 6.5V8M18 14v1.5M13.5 11H15M21 11h1.5"/>') },
+      { v: 'mask', label: 'Face mask', icon: icon('<path d="M5 6c2.3-1.3 4.6-2 7-2s4.7.7 7 2v6c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5Z"/><path d="M8.5 10.5h2M13.5 10.5h2M10 15c1.3.7 2.7.7 4 0"/>') },
       { v: 'none', label: 'Nothing yet', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
     ] },
     { id: 'drink', title: 'What do you drink most days?', sub: 'One stick stirs into at least 250 mL of it.', options: [
@@ -45,14 +50,28 @@
       { v: 'smoothie', label: 'Smoothie or juice', icon: icon('<path d="M6 8h12l-1.5 13h-9Z"/><path d="M5 8h14M14 8l2-6"/>') },
       { v: 'milk', label: 'Milk or a milk alternative', icon: icon('<path d="M8 3h8v3l2 4v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l2-4Z"/><path d="M6 13h12"/>') },
     ] },
+    // Tools and treatments (Tommy, 2026-12-13). Named as the visitor names them; the result lists them and says nothing about what they do.
+    { id: 'tools', title: 'Anything else in your routine?', sub: 'Tools and treatments. Choose all that apply.', multi: true, none: 'none', options: [
+      { v: 'guasha', label: 'Gua sha', icon: icon('<path d="M5 15c-1.5-4 1-9 6-10 4-.8 8 1.5 8.5 5 .4 2.5-1.5 4-3.5 3.5-1.8-.5-3 .5-4 2.5-1.2 2.4-5.8 2.5-7-1Z"/>') },
+      { v: 'roller', label: 'Face roller', icon: icon('<rect x="5" y="3" width="14" height="6" rx="3"/><path d="M12 9v4M10.5 13h3v8h-3Z"/>') },
+      { v: 'tape', label: 'Face tape', icon: icon('<circle cx="10" cy="11" r="7"/><circle cx="10" cy="11" r="2.5"/><path d="M10 18h11v-4h-4.6"/>') },
+      { v: 'redlight', label: 'Red light therapy', icon: icon('<path d="M9 18h6M10 21h4"/><path d="M8.5 15a6 6 0 1 1 7 0c-.6.5-1 1.2-1 2v1h-5v-1c0-.8-.4-1.5-1-2Z"/>') },
+      { v: 'microcurrent', label: 'Microcurrent device', icon: icon('<path d="M13 2 5 13h6l-1 9 8-11h-6Z"/>') },
+      { v: 'massage', label: 'Facial massage', icon: icon('<path d="M7 20v-7.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0V16c0 2.5-2 5-5 5h-3c-1.6 0-3-.4-4-1Z"/>') },
+      { v: 'none', label: 'None of these', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
+    ] },
     { id: 'habit', title: 'How do daily habits go for you?', sub: 'Be honest. It changes the advice, not the offer.', options: [
       { v: 'easy', label: 'Once it starts, it sticks', icon: icon('<path d="M4 12.5l5 5L20 6.5"/>') },
       { v: 'most', label: 'Most days', icon: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>') },
       { v: 'stop', label: 'I start, then stop', icon: icon('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>') },
     ] },
   ];
-  const TOPICAL = ['cleanser', 'toner', 'serum', 'moisturiser', 'sunscreen']; // thinnest to thickest, as on img/routine.jpg
-  const NAME = { cleanser: 'Cleanser', toner: 'Toner', serum: 'Serum', moisturiser: 'Moisturiser', sunscreen: 'Sunscreen' };
+  const COUNT = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][STEPS.length] || String(STEPS.length);
+  // Thinnest to thickest, the order on img/routine.jpg, with the added steps slotted in
+  const TOPICAL = ['cleanser', 'exfoliant', 'toner', 'essence', 'serum', 'eye', 'moisturiser', 'oil', 'sunscreen', 'mask'];
+  const NAME = { cleanser: 'Cleanser', exfoliant: 'Exfoliant', toner: 'Toner', essence: 'Essence', serum: 'Serum', eye: 'Eye cream', moisturiser: 'Moisturiser', oil: 'Face oil', sunscreen: 'Sunscreen', mask: 'Face mask' };
+  const TOOLS = ['guasha', 'roller', 'tape', 'redlight', 'microcurrent', 'massage'];
+  const TOOL = { guasha: 'Gua sha', roller: 'Face roller', tape: 'Face tape', redlight: 'Red light therapy', microcurrent: 'Microcurrent device', massage: 'Facial massage' };
   const DRINK = { water: 'water', hot: 'coffee or tea', smoothie: 'smoothie or juice', milk: 'milk' };
   const HABIT = {
     easy: 'Tie it to that drink and the habit is already there.',
@@ -70,7 +89,7 @@
       el.innerHTML = done
         ? `<span class="quiz-entry__text"><strong>Your quiz code: ${QUIZ.code}</strong><span>${fmtA(QUIZ.off)} off your first box. Applied at checkout on one box.</span></span>
            <button type="button" class="quiz-entry__btn" data-quiz-open>See my routine ${ARR}</button>`
-        : `<span class="quiz-entry__text"><strong>How would aura fit into your current skin routine?</strong><span>Four questions and your email, about a minute. ${fmtA(QUIZ.off)} off your first box at the end.</span></span>
+        : `<span class="quiz-entry__text"><strong>How would aura fit into your current skin routine?</strong><span>${COUNT} questions and your email, about a minute. ${fmtA(QUIZ.off)} off your first box at the end.</span></span>
            <button type="button" class="quiz-entry__btn" data-quiz-open>Take the quiz ${ARR}</button>`;
     });
   };
@@ -165,9 +184,12 @@
       : a.when === 'pm' ? `Evening, in your ${drink}.`
       : a.when === 'both' ? `Morning or evening, in your ${drink}.`
       : `One step, in your ${drink}.`;
-    const lede = n
-      ? `Your routine has ${n} topical ${n === 1 ? 'step' : 'steps'}, in order. aura is ingested, so it can sit alongside any step, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
-      : 'No topical routine yet. aura is ingested, so it does not need one: one stick, once a day.';
+    const tools = TOOLS.filter((t) => (a.tools || []).includes(t));
+    const m = tools.length;
+    const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
+    const lede = has
+      ? `Your routine has ${has}. aura is ingested, so it can sit alongside any of them, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
+      : 'No routine yet. aura is ingested, so it does not need one: one stick, once a day.';
     const num = (i) => String(i).padStart(2, '0');
     const price = oneTimeTotal(1);
     body.innerHTML = `
@@ -179,9 +201,10 @@
       <p class="quiz__sub">${lede}</p>
       <ol class="quiz__routine">
         ${topical.map((t, i) => `<li><span class="quiz__num">${num(i + 1)} · Topical</span><span class="quiz__name">${NAME[t]}</span></li>`).join('')}
-        <li class="is-aura"><span class="quiz__num">${num(n + 1)} · Ingested · Any time</span><span class="quiz__name"><span class="wordmark">aura</span></span><span class="quiz__how">One stick, stirred into at least 250 mL of ${drink}. About a minute.</span></li>
+        ${tools.map((t, i) => `<li><span class="quiz__num">${num(n + i + 1)} · Tool</span><span class="quiz__name">${TOOL[t]}</span></li>`).join('')}
+        <li class="is-aura"><span class="quiz__num">${num(n + m + 1)} · Ingested · Any time</span><span class="quiz__name"><span class="wordmark">aura</span></span><span class="quiz__how">One stick, stirred into at least 250 mL of ${drink}. About a minute.</span></li>
       </ol>
-      ${n ? '<p class="quiz__motto">A step added, not a step replaced.</p>' : ''}
+      ${n + m ? '<p class="quiz__motto">A step added, not a step replaced.</p>' : ''}
       <ul class="quiz__notes">
         <li><strong>Keeping it up.</strong> ${HABIT[a.habit]}</li>
         <li><strong>What is in a stick.</strong> Each stick has 60 mg of vitamin C. Vitamin C contributes to normal collagen formation for the normal function of skin.</li>
@@ -225,7 +248,7 @@
     const first = !quizEarned();
     quizEarn();
     save();
-    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), drink: answers.drink, habit: answers.habit });
+    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), drink: answers.drink, tools: (answers.tools || []).join(','), habit: answers.habit });
     renderEntries();
     document.dispatchEvent(new CustomEvent('aura:quiz'));
     show(true);
