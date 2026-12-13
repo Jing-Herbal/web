@@ -339,13 +339,13 @@ async function handleQuizResult(request, env) {
   if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
 
   // Two jobs, neither waiting on the other: the email (Brevo) and the copy kept on the Shopify customer
-  const [mailed, saved, tagged] = await Promise.all([
+  const [mailed, saved, brevo] = await Promise.all([
     sendQuizEmail(request, env, email, a),
     saveQuizToShopify(env, email, a).catch((e) => { console.error('quiz-result: shopify save failed', e); return false; }),
-    tagBrevoContact(env, email, a).catch((e) => { console.error('quiz-result: brevo contact failed', e); return false; }),
+    tagBrevoContact(env, email, a).catch((e) => { console.error('quiz-result: brevo contact failed', e); return { tagged: false, listed: false }; }),
   ]);
   // `ok` is the email, which is what the page tells the visitor about; `saved` is the Shopify copy
-  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved, tagged });
+  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved, tagged: brevo.tagged, listed: brevo.listed });
 }
 
 // Sends the email. true when sent, otherwise the HTTP status to answer with.
@@ -384,10 +384,39 @@ async function sendQuizEmail(request, env, email, a) {
 // (text: what they take at least once a week, as the quiz's own keys, or "none"). The contact is updated, or made if
 // the sign-up form has not landed yet; it is put on no list here (js/signup.js does that, with the opt-in).
 // If Brevo answers 400 the attributes are probably not there yet: they are made once and the save retried.
+// The Brevo list every quiz completer goes on (Tommy, 2026-12-13: a new list called "aura quiz"). Found by
+// name, and made the first time in the account's first folder; the id is remembered while the worker is warm.
+// Only people who ticked the opt-in reach this worker, so nobody is listed without it.
+const QUIZ_LIST = 'aura quiz';
+let quizListId = null;
+async function findQuizList(headers) {
+  if (quizListId) return quizListId;
+  const get = async (path) => { const r = await fetch(`https://api.brevo.com/v3/contacts/${path}`, { headers }); return r.ok ? r.json() : null; };
+  for (let offset = 0; offset < 500; offset += 50) {
+    const page = await get(`lists?limit=50&offset=${offset}`);
+    const lists = (page && page.lists) || [];
+    const hit = lists.find((l) => String(l.name).trim().toLowerCase() === QUIZ_LIST);
+    if (hit) return (quizListId = hit.id);
+    if (lists.length < 50) break;
+  }
+  const folders = await get('folders?limit=10&offset=0');
+  let folderId = folders && folders.folders && folders.folders[0] && folders.folders[0].id;
+  if (!folderId) {
+    const f = await fetch('https://api.brevo.com/v3/contacts/folders', { method: 'POST', headers, body: JSON.stringify({ name: 'Jing' }) });
+    folderId = f.ok ? (await f.json()).id : null;
+  }
+  if (!folderId) return null;
+  const made = await fetch('https://api.brevo.com/v3/contacts/lists', { method: 'POST', headers, body: JSON.stringify({ name: QUIZ_LIST, folderId }) });
+  if (!made.ok) { console.error('quiz-result: brevo list not made', made.status, await made.text().catch(() => '')); return null; }
+  return (quizListId = (await made.json()).id);
+}
+
 async function tagBrevoContact(env, email, a) {
   const sc = quizScore(a);
-  if (!env.BREVO_API_KEY || !sc) return false;
+  if (!env.BREVO_API_KEY || !sc) return { tagged: false, listed: false };
   const headers = { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  // A list that cannot be found or made never holds up the score and answers
+  const listId = await findQuizList(headers).catch((e) => { console.error('quiz-result: brevo list lookup failed', e); return null; });
   // Every answer (Tommy, 2026-12-13: "yes add the answers to brevo"), as the quiz's own keys; lists are joined
   // with ", " and an empty list is "none"
   const many = (v) => (v && v.length ? v.join(', ') : 'none');
@@ -397,7 +426,7 @@ async function tagBrevoContact(env, email, a) {
   };
   const save = () => fetch('https://api.brevo.com/v3/contacts', {
     method: 'POST', headers,
-    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), ...answers } }),
+    body: JSON.stringify({ email, updateEnabled: true, ...(listId ? { listIds: [listId] } : {}), attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), ...answers } }),
   });
   let r = await save();
   if (r.status === 400) {
@@ -405,8 +434,8 @@ async function tagBrevoContact(env, email, a) {
       fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).catch(() => null)));
     r = await save();
   }
-  if (!r.ok) { console.error('quiz-result: brevo contact error', r.status, await r.text().catch(() => '')); return false; }
-  return true;
+  if (!r.ok) { console.error('quiz-result: brevo contact error', r.status, await r.text().catch(() => '')); return { tagged: false, listed: false }; }
+  return { tagged: true, listed: !!listId };
 }
 
 // ---------------------------------------------------------------------------------------------
