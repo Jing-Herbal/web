@@ -678,8 +678,8 @@
   // ---------------------------------------------------------------------------
   // Buy box
   // ---------------------------------------------------------------------------
-  // Pre-sale offer, as on the ad page (js/lp.js): 1 or 2 boxes at presaleTotal() (js/data.js),
-  // list price struck through. A cart holds at most 2 boxes, the largest tier.
+  // Pre-sale offer, as on the ad page (js/lp.js): 1 or 2 boxes shown at the list price; the pre-sale
+  // code (PRESALE.code, js/offer.js) takes them to presaleTotal() at checkout (Tommy, 2026-12-13). A cart holds at most 2 boxes, the largest tier.
   const buy = $('#buy');
   const MAX_BOXES = 2;
   const plan = () => buy.querySelector('input[name="plan"]:checked').value;
@@ -705,20 +705,24 @@
     lab.querySelector('small').textContent = 'Skip, pause or cancel any time';
   }
   // A subscription is PRICE.sub a box; NaN (shown as Price TBC) if no price is set
-  const lineTotal = (l) => (l.plan === 'single' ? presaleTotal(l.qty) : PRICE.sub ? PRICE.sub * l.qty : NaN);
+  // lineTotal: what Shopify charges (pre-sale price after the code), for analytics and free shipping.
+  // shownTotal: what the page shows (list price; the code comes off at checkout).
+  const lineTotal = (l) => (l.plan === 'single' ? oneTimeTotal(l.qty) : PRICE.sub ? PRICE.sub * l.qty : NaN);
+  // A subscription shows subShown() (A$69 while PRE30 is on); the code takes it to PRICE.sub at checkout.
+  const shownTotal = (l) => (l.plan === 'single' && PRESALE.code ? PRICE.single * l.qty : l.plan === 'sub' && subOff() > 0 ? subShown() * l.qty : lineTotal(l));
   const money = (v) => (Number.isFinite(v) ? fmtA(v) : 'Price TBC');
   // Tier prices follow the chosen plan: one-time pre-sale, or the subscription price
   const renderTiers = () => [1, 2].forEach((n) => {
-    const t = lineTotal({ plan: plan(), qty: n });
+    const t = shownTotal({ plan: plan(), qty: n });
     $(`[data-tier-price="${n}"]`, buy).innerHTML = Number.isFinite(t) ? (t < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(t) : 'Price TBC';
     $(`[data-tier-day="${n}"]`, buy).textContent = Number.isFinite(t) ? fmtA(Math.round((t / (PRICE.sticks * n)) * 100) / 100) + ' a day' : '';
   });
   // The pre-sale note under the tiers follows the plan too
   const note = $('.lp-presale__note', buy);
   const noteOneTime = note ? note.textContent : '';
-  const updateNote = () => { if (note) note.textContent = plan() === 'sub' && PRICE.sub ? `${fmtA(PRICE.sub)} a box, every 30 days, during the pre-sale.` : noteOneTime; };
+  const updateNote = () => { if (note) note.textContent = plan() === 'sub' && PRICE.sub ? `${fmtA(PRICE.sub)} a box${subOff() > 0 ? ` with code ${PRESALE.subCode}` : ''}, every 30 days, during the pre-sale.` : noteOneTime; };
   const tiers = $('.lp-tiers', buy);
-  const updateBuy = () => { tiers.classList.toggle('is-sub', plan() === 'sub'); renderTiers(); updateNote(); const ap = $('#addPrice'); if (ap) ap.textContent = money(lineTotal({ plan: plan(), qty: boxes() })); }; // gone while the button counts down
+  const updateBuy = () => { tiers.classList.toggle('is-sub', plan() === 'sub'); renderTiers(); updateNote(); const ap = $('#addPrice'); if (ap) ap.textContent = money(shownTotal({ plan: plan(), qty: boxes() })); }; // gone while the button counts down
   buy.addEventListener('change', updateBuy);
   updateBuy();
   // Not on sale yet: the product reads as normal, nothing can be bought. Sales open at
@@ -734,7 +738,7 @@
   const onSale = !!(SHOP && (SHOP.open || !presaleIn() || cartTest));
   if (!onSale) {
     // Countdown on Add to cart and Checkout; the page reloads when it reaches zero, and they come on
-    $$('button', buy).forEach((b) => { b.disabled = true; b.style.cursor = 'not-allowed'; });
+    $$('button:not([data-quiz-open])', buy).forEach((b) => { b.disabled = true; b.style.cursor = 'not-allowed'; }); // the routine quiz (js/quiz.js) stays open before sales do
     const tick = () => {
       const left = presaleIn();
       if (!left) { location.reload(); return; }
@@ -755,7 +759,7 @@
     const n = cart.reduce((s, l) => s + l.qty, 0);
     const total = cart.reduce((s, l) => s + lineTotal(l), 0);
     cartCount.forEach((c) => (c.textContent = n));
-    $('#cartTotal').textContent = money(total);
+    $('#cartTotal').textContent = money(cart.reduce((s, l) => s + shownTotal(l), 0));
     const left = PRICE.freeShipOver - total;
     $('#shipMsg').textContent = !Number.isFinite(total) ? 'Shipping at checkout' : total === 0 ? `Free AU shipping over ${fmtA(PRICE.freeShipOver)}` : left > 0 ? `${fmtA(left)} from free shipping` : 'Free AU shipping on this order';
     $('#shipBar').style.setProperty('--p', `${Number.isFinite(total) ? clamp(total / PRICE.freeShipOver) * 100 : 0}%`);
@@ -767,7 +771,7 @@
           <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 30 days' : 'One box'} · Qty ${l.qty}</div>
           <button class="line__rm" data-rm="${i}">Remove</button>
         </div>
-        <div class="mono">${money(lineTotal(l))}</div>
+        <div class="mono">${money(shownTotal(l))}</div>
       </div>`).join('') : '<p class="drawer__empty">Nothing here yet.</p>';
     $('#checkout').disabled = !onSale || !cart.length;
     $('#checkout').style.opacity = onSale && cart.length ? 1 : 0.5;
@@ -808,8 +812,13 @@
     const utm = window.auraUtm ? window.auraUtm() : {};
     Object.keys(utm).forEach((k) => extra.set(k, utm[k]));
     const ref = window.auraRef ? window.auraRef() : '';
-    if (ref) extra.set('discount', ref);
     const sub = cart.find((l) => l.plan === 'sub');
+    // The pre-sale code rides along: PRESALE.code on one-time orders, PRESALE.subCode on a subscription,
+    // with any ?ref= code (comma-separated)
+    // One-time: oneTimeCode() (js/data.js) is PRESALE.code, or the quiz code on 1 box once the quiz is done
+    const one = cart.find((l) => l.plan === 'single');
+    const codes = [sub ? PRESALE.subCode : oneTimeCode(one ? one.qty : 1), ref].filter(Boolean);
+    if (codes.length) extra.set('discount', codes.join(','));
     if (sub) {
       // Subscriptions: Shopify's cart permalink ignores selling_plan (checked 2026-12-12: it charged A$69
       // one-time), so a subscription goes through /cart/add, which takes the plan, then on to checkout.

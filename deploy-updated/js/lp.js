@@ -78,13 +78,16 @@
   });
 
   // ---------------------------------------------------------------------------
-  // Offer: pre-sale price per tier (2 boxes A$115, Tommy 2026-12-11), list price struck through.
+  // Offer: list price per tier; the pre-sale code (PRESALE.code, js/offer.js) takes it to presaleTotal()
+  // at checkout (2 boxes A$115, Tommy 2026-12-11; code, 2026-12-13). tierTotal is what Shopify charges,
+  // for analytics; shown is what the page shows.
   // Shipping is free from PRICE.freeShipOver, so 2 boxes ship free and 1 does not.
   // ---------------------------------------------------------------------------
   const tierTotal = presaleTotal; // js/data.js
-  const perDay = (n) => fmtA(Math.round((tierTotal(n) / (PRICE.sticks * n)) * 100) / 100) + ' a day';
+  const shown = (n) => (PRESALE.code ? PRICE.single * n : tierTotal(n));
+  const perDay = (n) => fmtA(Math.round((shown(n) / (PRICE.sticks * n)) * 100) / 100) + ' a day';
   [1, 2].forEach((n) => {
-    $(`[data-tier-price="${n}"]`).innerHTML = (tierTotal(n) < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(tierTotal(n));
+    $(`[data-tier-price="${n}"]`).innerHTML = (shown(n) < PRICE.single * n ? `<s>${fmtA(PRICE.single * n)}</s> ` : '') + fmtA(shown(n));
     $(`[data-tier-day="${n}"]`).textContent = perDay(n);
   });
   const form = $('#lpOffer');
@@ -101,7 +104,9 @@
   }
   const isSub = () => subLive && form.querySelector('input[name="freq"]:checked').value === 'sub';
   const boxes = () => (isSub() ? 1 : +form.querySelector('input[name="tier"]:checked').value);
-  const total = () => (isSub() ? PRICE.sub : tierTotal(boxes()));
+  const total = () => (isSub() ? PRICE.sub : oneTimeTotal(boxes())); // charged: quiz code on 1 box (js/data.js)
+  // Shown for a subscription: A$69 while PRE30 is on (js/data.js subShown); the code takes it to PRICE.sub
+  const subPrice = () => subShown();
   const note = $('.lp-presale__note', form);
   const noteOneTime = note ? note.textContent : '';
   const under = $('.lp-under');
@@ -110,12 +115,17 @@
     const n = boxes();
     const sub = isSub();
     $('.lp-tiers', form).classList.toggle('is-sub', sub);
-    if (note) note.textContent = sub ? `${fmtA(PRICE.sub)} a box, every 30 days, during the pre-sale.` : noteOneTime;
-    if (under) under.textContent = sub ? `Renews every 30 days at ${fmtA(PRICE.sub)}. Skip, pause or cancel any time from your account.` : underOneTime;
-    $('[data-cta-price]').textContent = fmtA(total());
-    $('[data-bar-sum]').textContent = sub ? `1 box every 30 days · ${fmtA(total())}` : `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(total())} pre-sale`;
+    const withCode = sub && subOff() > 0 ? ` with code ${PRESALE.subCode}` : '';
+    if (note) note.textContent = sub ? `${fmtA(PRICE.sub)} a box${withCode}, every 30 days, during the pre-sale.` : noteOneTime;
+    if (under) under.textContent = sub ? `Renews every 30 days at ${fmtA(PRICE.sub)}${withCode}. Skip, pause or cancel any time from your account.` : underOneTime;
+    const price = sub ? subPrice() : shown(n);
+    // The countdown rewrites the button's text, which removes this price span: skip it then
+    const ctaPrice = $('[data-cta-price]');
+    if (ctaPrice) ctaPrice.textContent = fmtA(price);
+    $('[data-bar-sum]').textContent = sub ? `1 box every 30 days · ${fmtA(price)}${withCode ? ` · code ${PRESALE.subCode}` : ''}` : `${n} ${n > 1 ? 'boxes' : 'box'} · ${fmtA(price)}${PRESALE.code ? ` · code ${oneTimeCode(n)}` : ' pre-sale'}`;
   };
   form.addEventListener('change', update);
+  document.addEventListener('aura:quiz', update); // the quiz code just arrived (js/quiz.js)
   update();
 
   // ---------------------------------------------------------------------------
@@ -152,7 +162,11 @@
     Object.keys(utm).forEach((k) => q.set(k, utm[k]));
     params.forEach((v, k) => { if (/^utm_/.test(k)) q.set(k, v); });
     const ref = window.auraRef ? window.auraRef() : '';
-    if (ref) q.set('discount', ref);
+    // The pre-sale code rides along: PRESALE.code on one-time orders, PRESALE.subCode on a subscription,
+    // with any ?ref= code (comma-separated)
+    // One-time: oneTimeCode() (js/data.js) is PRESALE.code, or the quiz code on 1 box once the quiz is done
+    const codes = [sub ? PRESALE.subCode : oneTimeCode(n), ref].filter(Boolean);
+    if (codes.length) q.set('discount', codes.join(','));
     if (sub) {
       // The cart permalink drops the selling plan (tested 2026-12-12), so a subscription goes
       // through /cart/add and on to checkout, as js/site.js does

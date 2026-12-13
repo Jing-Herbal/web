@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
-<link rel="stylesheet" href="css/site.css?v=104">
+<link rel="stylesheet" href="css/site.css?v=105">
 <!-- meta:share -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -376,6 +376,9 @@
           <p class="body" style="margin:0">Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
         </div>
 
+        <!-- Routine quiz (js/quiz.js): four questions, then code QUIZ.code from js/data.js. Removed by the script when QUIZ.code is '' -->
+        <div class="quiz-entry" data-quiz-entry></div>
+
         <!-- Pre-sale offer: the ad page's tiers and gift (aura.html). Styles in site.css, logic in js/site.js -->
         <div class="buy__offer lp-offer">
           <fieldset class="lp-freq">
@@ -386,9 +389,10 @@
 
           <fieldset class="lp-tiers">
             <legend class="label">How many boxes</legend>
-            <p class="lp-presale"><span class="lp-presale__tag">Pre-sale price</span><span class="lp-presale__tag lp-presale__tag--line">Limited to the first 200 orders</span></p>
-            <p class="lp-presale__note">A$59 a box, 2 for A$115. A$69 a box after launch.</p>
-            <!-- Tier prices: presaleTotal() in js/data.js (PRICE.presale, PRICE.presale2), PRICE.single × n struck through. -->
+            <p class="lp-presale"><span class="lp-presale__tag">Pre-sale</span><span class="lp-presale__tag lp-presale__tag--line">Limited to the first 200 orders</span></p>
+            <!-- Pre-sale code box and delivery timeline: js/offer.js, from PRESALE.code and SHIP_STEPS in js/data.js -->
+            <div class="lp-code" data-code-box></div>
+            <!-- Tier prices: list price, PRICE.single × n (js/data.js). The code takes them to presaleTotal() at checkout. -->
             <label class="lp-tier">
               <input type="radio" name="tier" value="1">
               <span class="lp-tier__radio"></span>
@@ -416,7 +420,7 @@
           </div>
 
           <button type="submit" class="btn btn--block lp-cta" id="addBtn">Add to cart · <span id="addPrice"></span> <span class="arr">→</span></button>
-          <p class="lp-ships">Ships late Jan 2027</p>
+          <div class="lp-ship" data-ship-timeline aria-label="Delivery timeline"></div>
         </div>
 
         <div class="buy__assure label">
@@ -652,16 +656,18 @@
 </div>
 
 <div class="buybar" id="buybar">
-  <div class="buybar__meta"><span class="wordmark">aura</span><span class="label">Pre-sale limited offer · <s data-price="single"></s> <span data-presale-price></span></span></div>
+  <div class="buybar__meta"><span class="wordmark">aura</span><span class="label">Pre-sale · <span data-price="single"></span><span data-presale-code-wrap> · Code <span data-presale-code></span></span></span></div>
   <a href="#shop" class="btn">Shop <span class="arr">→</span></a>
 </div>
 
 <div class="toast label" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/data.js?v=19"></script>
+<script src="js/data.js?v=22"></script>
 <script src="js/signup.js?v=1"></script>
-<script src="js/site.js?v=77"></script>
+<script src="js/offer.js?v=3"></script>
+<script src="js/quiz.js?v=2"></script>
+<script src="js/site.js?v=78"></script>
 <script src="js/analytics.js?v=9"></script>
 <script src="js/menu.js?v=2"></script>
 <script src="js/account.js?v=6"></script>

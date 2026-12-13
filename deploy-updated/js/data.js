@@ -1,7 +1,7 @@
 /* aura — shared product data for index.html and science.html.
    Doses: 01-Products/Aura/formulation.md (CMO spec RC2026057 V0D7). Change there first.
    Prices: set on the site 2026-09-28 at Tommy's instruction; see README (Prices). */
-const PRICE = { single: 69, sub: 55, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // sub: A$55 a box every 30 days, pre-sale only (Tommy 2026-12-12); after the pre-sale TBC, see 06-Business/unit-economics.md. presale / presale2 (2 boxes): ad page (aura.html) and home page shop section, Tommy 2026-12-10 / 2026-12-11
+const PRICE = { single: 69, sub: 55, subList: 69, freeShipOver: 70, sticks: 30, presale: 59, presale2: 115 }; // sub: A$55 a box every 30 days, pre-sale only (Tommy 2026-12-12); after the pre-sale TBC, see 06-Business/unit-economics.md. presale / presale2 (2 boxes): ad page (aura.html) and home page shop section, Tommy 2026-12-10 / 2026-12-11
 
 // Shopify checkout (Option A: this site plus Shopify's hosted checkout). Fill these in from
 // Shopify admin once the store exists. While domain is empty, Checkout shows the draft notice.
@@ -15,7 +15,27 @@ const PRICE = { single: 69, sub: 55, freeShipOver: 70, sticks: 30, presale: 59, 
 // Until then Add to cart and Checkout are off and read "Pre-sale starts in 9d 19h 27m 14s", ticking;
 // at this moment they switch on by themselves. SHOP.open = true opens them early.
 // The alerts bar countdown (js/announce.js) keeps its own copy of this time: change both together.
-const PRESALE = { start: Date.UTC(2026, 11, 21, 0, 0, 0) };
+// code: the pre-sale discount code (Tommy, 2026-12-13). The site shows the list price (PRICE.single) and a box
+// with this code; checkout links add it as ?discount=. Shopify must hold: variant at PRICE.single, code PRESALE
+// = A$10 off each box (one-time only), combinable with the automatic "2 boxes for A$115" A$3 off, so the
+// charged prices stay presaleTotal(). Set code to '' when the pre-sale ends and the box disappears.
+// subCode: the subscription code (Tommy, 2026-12-13). "Every 30 days" shows PRICE.subList (A$69) and this
+// code takes subOff() (A$14) off every box, renewals included, so subscribers pay PRICE.sub (A$55).
+// Shopify must hold: selling plan 6796083368 at A$69 (it was a fixed A$55), and code PRE30 = A$14 off,
+// subscriptions only, applied to all recurring payments. Set subCode to '' to go back to a plain A$55.
+const PRESALE = { start: Date.UTC(2026, 11, 21, 0, 0, 0), code: 'PRESALE', subCode: 'PRE30' };
+// What the subscription code takes off each box: A$69 less A$55 = A$14 (0 when there is no code)
+const subOff = () => (PRESALE.subCode && PRICE.subList ? PRICE.subList - PRICE.sub : 0);
+// The subscription price the page shows: the plan price before the code, or PRICE.sub without one
+const subShown = () => (subOff() > 0 ? PRICE.subList : PRICE.sub);
+// Delivery timeline under Add to cart (js/offer.js), Tommy 2026-12-13. Static during the pre-sale: orders ship
+// late Jan 2027 (README, Offer); Standard is 3 to 5 business days after dispatch (shipping-returns.html), so
+// delivery reads early Feb. Becomes an "order within" countdown only once dispatch times are set (TBC).
+const SHIP_STEPS = [
+  { label: 'Ordered', when: 'Today' },
+  { label: 'Ships', when: 'Late Jan 2027' },
+  { label: 'Delivered', when: 'Early Feb 2027' },
+];
 // Time left as "9d 19h 27m 14s", or '' once the pre-sale has started
 const presaleIn = () => {
   const ms = PRESALE.start - Date.now();
@@ -25,6 +45,26 @@ const presaleIn = () => {
 };
 // Price of n boxes at the pre-sale price: 1 box PRICE.presale, 2 boxes PRICE.presale2 (A$115)
 const presaleTotal = (n) => (n === 2 && PRICE.presale2) ? PRICE.presale2 : (PRICE.presale || PRICE.single) * n;
+// What the pre-sale code takes off n boxes at checkout: list price less the pre-sale price (A$10 for 1, A$23 for 2)
+const presaleOff = (n) => PRICE.single * n - presaleTotal(n);
+// Routine quiz (js/quiz.js), Tommy 2026-12-13: "How would aura fit into your current skin routine?" Finishing it
+// gives the code PRESALEQUIZ, A$11 off the first box. Tommy's rulings the same day: it REPLACES PRESALE (it does
+// not stack), and it is for one-time orders only. So it is used on 1 box (A$69 less A$11 = A$58, A$1 under the
+// pre-sale price); 2 boxes stay on PRESALE (A$115) and subscriptions stay on PRE30. Shopify must hold: code
+// PRESALEQUIZ = A$11 off the order, one-time purchases only, once per customer, NOT combinable with PRESALE.
+// Set code to '' when the pre-sale ends: the quiz entry disappears and checkout goes back to PRESALE alone.
+const QUIZ = { code: 'PRESALEQUIZ', off: 11, key: 'aura-quiz' };
+let quizDone = false; // kept in memory too, for browsers with storage switched off
+const quizEarned = () => {
+  if (!QUIZ.code) return false;
+  try { return quizDone || localStorage.getItem(QUIZ.key) === '1'; } catch { return quizDone; }
+};
+const quizEarn = () => { quizDone = true; try { localStorage.setItem(QUIZ.key, '1'); } catch { /* storage unavailable */ } };
+// One-time orders: which code goes to checkout for n boxes, what it takes off, and what Shopify charges.
+// The quiz code wins only where it beats the pre-sale code (1 box).
+const oneTimeCode = (n) => (quizEarned() && QUIZ.off > presaleOff(n) ? QUIZ.code : PRESALE.code);
+const oneTimeOff = (n) => (oneTimeCode(n) === QUIZ.code && QUIZ.code ? QUIZ.off : presaleOff(n));
+const oneTimeTotal = (n) => PRICE.single * n - oneTimeOff(n);
 const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single: '56071784792232', sub: '56071784792232' }, sellingPlan: '6796083368', gift: '68276667154600', open: false };
 // gift: the free gua sha (Shopify product "gua sha (gift)", SKU GS-01, A$0, stock not tracked), one per pre-sale
 // order, added by the checkout links in js/site.js and js/lp.js (Tommy 2026-12-12). Set to '' when the pre-sale ends.
