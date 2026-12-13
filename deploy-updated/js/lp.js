@@ -35,9 +35,19 @@
   // ---------------------------------------------------------------------------
   // Gallery: swipe or tap. The first image is preloaded; the rest load lazily.
   // ---------------------------------------------------------------------------
+  // See-through layers, registered to img/pack-white.jpg (as in js/site.js)
+  const XRAY = [
+    { key: 'lines', src: 'img/xray-lines.jpg', tag: 'Structure' },
+    { key: 'glass', src: 'img/xray-glass.jpg', tag: '30 sticks' },
+    { key: 'carton', src: 'img/xray-carton.jpg', tag: 'Inner box' },
+  ];
   const SHOTS = [
     // The swirl (Tommy, 2026-12-13), in place of the plinth shot: see js/site.js
     { video: 'img/swirl.mp4', src: 'img/swirl-poster.jpg', alt: 'The aura box spins in through a ring of water and lands among tremella, goji, longan, acerola and schisandra, with a stick beside it.' },
+    // The see-through slider and the opened box, second and third (Tommy, 2026-12-13), as on the home
+    // page. The slider's layers and behaviour mirror js/site.js; keep the two in step.
+    { xray: true, src: 'img/pack-white.jpg', alt: 'The aura box on white. Hover or drag to see the inner box, the 30 sticks inside, and its structure.' },
+    { src: 'img/pack-white-open.jpg', alt: 'The aura box opened: sleeve off, lid off, the sticks standing in the cream neck band.' },
     // The routine graphic (Tommy, 2026-12-13), in place of the box-in-powder photo: slide 6 of the
     // "How to take aura" carousel, 05-Growth/Campaigns/2026-11-how-to-take-aura/. Shown whole, never cropped.
     { src: 'img/routine.jpg', graphic: true, alt: 'Your typical skincare routine: cleanser, toner, serum, moisturiser and sunscreen in order, with aura, one stick, alongside any step. A step added, not a step replaced.' },
@@ -49,7 +59,9 @@
   ];
   const main = $('#lpMain');
   const thumbs = $('#lpThumbs');
-  main.innerHTML = SHOTS.map((s, i) => s.video
+  main.innerHTML = SHOTS.map((s, i) => s.xray
+    ? `<div class="xray${i ? '' : ' is-active'}"><img src="${s.src}" alt="${s.alt}" loading="lazy">${XRAY.map((l) => `<img class="xray__l" data-l="${l.key}" src="${l.src}" alt="" loading="lazy">`).join('')}${XRAY.map((l) => `<span class="xray__tag label" data-l="${l.key}">${l.tag}</span>`).join('')}<span class="xray__chip label">${matchMedia('(hover: hover)').matches ? 'Hover' : 'Drag'} to look inside</span><span class="xray__handle" aria-hidden="true"><span class="xray__knob"></span></span></div>`
+    : s.video
     ? `<video src="${s.video}" poster="${s.src}" muted playsinline preload="${i ? 'none' : 'auto'}" aria-label="${s.alt}"${i ? '' : ' class="is-active"'}></video>`
     : `<img src="${s.src}" alt="${s.alt}"${s.graphic ? ' data-graphic' : ''}${i ? ' loading="lazy"' : ' fetchpriority="high" class="is-active"'}>`).join('');
   // A gallery video plays once from the start each time its slide is shown, then holds on its last
@@ -70,7 +82,56 @@
   playVideos();
   thumbs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show([...thumbs.children].indexOf(b)); });
   let sx = null;
-  main.addEventListener('pointerdown', (e) => (sx = e.clientX));
+  // A drag that starts on the see-through slider moves its handle, not the gallery
+  main.addEventListener('pointerdown', (e) => (sx = e.target.closest('.xray') ? null : e.clientX));
+
+  // See-through slider: h is the handle's position, 0 to 100 % of the frame. Right of it, the box as
+  // sold; left of it, bands of fixed width (BAND %) for the inner box and the see-through layer, and
+  // the structure layer in whatever is left. Mirrors js/site.js.
+  const xr = $('.xray', main);
+  if (xr) {
+    const BAND = 18;
+    const layer = (k) => $(`.xray__l[data-l="${k}"]`, xr);
+    const tag = (k) => $(`.xray__tag[data-l="${k}"]`, xr);
+    let h = 0, anim = 0;
+    const draw = (v) => {
+      h = Math.max(0, Math.min(100, v));
+      const b = Math.max(0, h - BAND), a = Math.max(0, h - 2 * BAND);
+      const spans = { lines: [0, a], glass: [a, b], carton: [b, h] };
+      Object.entries(spans).forEach(([k, [l, r]]) => {
+        layer(k).style.clipPath = `inset(0 ${100 - r}% 0 ${l}%)`;
+        const t = tag(k);
+        t.style.left = `${(l + r) / 2}%`;
+        t.style.opacity = r - l > 12 ? 1 : 0;
+      });
+      xr.style.setProperty('--h', `${h}%`);
+      xr.classList.toggle('is-on', h > 0.5);
+    };
+    const tween = (to, ms = 600) => {
+      cancelAnimationFrame(anim);
+      const from = h, t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        draw(from + (to - from) * e);
+        if (p < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    const at = (e) => { const r = xr.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+    let dragging = false;
+    xr.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || dragging) { cancelAnimationFrame(anim); draw(at(e)); }
+    });
+    xr.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') tween(0); });
+    xr.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      dragging = true; xr.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); draw(at(e));
+    });
+    const end = () => { dragging = false; };
+    xr.addEventListener('pointerup', end);
+    xr.addEventListener('pointercancel', end);
+    draw(0);
+  }
   main.addEventListener('pointerup', (e) => {
     if (sx === null) return;
     const dx = e.clientX - sx; sx = null;

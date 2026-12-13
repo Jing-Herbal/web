@@ -17,6 +17,13 @@
 .lp-gallery__main video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-base) var(--ease); }
 .lp-gallery__main video.is-active { opacity: 1; }
 .lp-gallery__main video[src*="swirl"] { object-position: 50% 62%; }
+/* See-through slider and opened box (slides 2 and 3). Both are 4:5 shots on white and fill the frame like the photos.
+   The slider's parts (.xray__tag, __chip, __handle, __knob) are styled in site.css. */
+.lp-gallery__main .xray { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity var(--dur-base) var(--ease); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.lp-gallery__main .xray.is-active { opacity: 1; }
+.lp-gallery__main > :not(.is-active) { pointer-events: none; }
+.lp-gallery__main .xray img { opacity: 1; transition: none; pointer-events: none; -webkit-user-drag: none; }
+.lp-gallery__main .xray .xray__l { clip-path: inset(0 100% 0 0); }
 .lp-gallery__thumbs { display: flex; gap: 8px; padding: 10px 20px 0; overflow-x: auto; scrollbar-width: none; }
 .lp-gallery__thumbs::-webkit-scrollbar { display: none; }
 .lp-gallery__thumbs button { flex: none; width: 46px; height: 46px; padding: 0; border: .5px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--cream-200); cursor: pointer; }
