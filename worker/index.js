@@ -1,5 +1,6 @@
 // Serves the site's static files, adding HTTP range support for media under /img/, and
-// handles the contact form (POST /api/contact): see handleContact below.
+// handles the contact form (POST /api/contact, handleContact) and the routine quiz's result email
+// (POST /api/quiz-result, handleQuizResult), both below.
 // iPhone browsers (Safari and Chrome, both WebKit) only play <video> from a server that answers
 // Range requests with 206 Partial Content; the static asset server was replying 200 with the
 // whole file, so no video played on iPhone. Everything else passes straight through.
@@ -7,6 +8,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return handleContact(request, env);
+    if (url.pathname === '/api/quiz-result') return handleQuizResult(request, env);
     const res = await env.ASSETS.fetch(request);
     try {
       const range = request.headers.get('Range');
@@ -118,4 +120,249 @@ async function handleContact(request, env) {
     return json(502, { ok: false, error: 'send' });
   }
   return json(200, { ok: true });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Routine quiz result email (js/quiz.js). After the visitor ticks the marketing opt-in and gives an
+// address, the quiz posts { email, consent: true, answers } here and Brevo sends them their routine and
+// the quiz code. The list sign-up itself is separate (js/signup.js posts to the Brevo form).
+//   Secret (wrangler secret put):  BREVO_API_KEY (a Brevo API key; transactional email must be active)
+//   Vars (wrangler.jsonc):         QUIZ_FROM_NAME, QUIZ_FROM_EMAIL (a sender verified in Brevo)
+// Nothing free-text is accepted: every answer must be one of the quiz's own values, so the endpoint
+// can only ever send this one email. The code and the amounts are read from /js/data.js, the one
+// place they are kept. The wording mirrors the quiz's result screen and is held to the claims
+// register the same way (see the header of js/quiz.js): no botanical named, vitamin C verbatim.
+const QZ = {
+  when: ['am', 'pm', 'both', 'none'],
+  steps: ['cleanser', 'exfoliant', 'toner', 'essence', 'serum', 'eye', 'moisturiser', 'oil', 'sunscreen', 'mask'],
+  stepName: { cleanser: 'Cleanser', exfoliant: 'Exfoliant', toner: 'Toner', essence: 'Essence', serum: 'Serum', eye: 'Eye cream', moisturiser: 'Moisturiser', oil: 'Face oil', sunscreen: 'Sunscreen', mask: 'Face mask' },
+  tools: ['guasha', 'roller', 'tape', 'redlight', 'microcurrent', 'massage'],
+  toolName: { guasha: 'Gua sha', roller: 'Face roller', tape: 'Face tape', redlight: 'Red light therapy', microcurrent: 'Microcurrent device', massage: 'Facial massage' },
+  drink: { water: 'water', hot: 'coffee or tea', smoothie: 'smoothie or juice', milk: 'milk' },
+  habit: {
+    easy: 'Tie it to that drink and the habit is already there.',
+    most: 'Take it at the same time each day, so it becomes a habit rather than a decision.',
+    stop: 'Keep the box in sight, where you make the drink. Take it at the same time each day, so it becomes a habit rather than a decision.',
+  },
+};
+const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
+
+// QUIZ.code, QUIZ.off and PRICE.single from the site's own js/data.js
+async function quizOffer(request, env) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/js/data.js', request.url)));
+  if (!res.ok) return null;
+  const src = await res.text();
+  const q = /const QUIZ\s*=\s*\{\s*code:\s*'([^']*)',\s*off:\s*([\d.]+)/.exec(src);
+  const p = /const PRICE\s*=\s*\{\s*single:\s*([\d.]+)/.exec(src);
+  if (!q || !p || !q[1]) return null;
+  const off = Number(q[2]), single = Number(p[1]);
+  if (!(off > 0) || !(single > off)) return null;
+  return { code: q[1], off, single, total: single - off };
+}
+
+function quizEmail(a, offer, site) {
+  const topical = a.when === 'none' ? [] : QZ.steps.filter((t) => a.steps.includes(t));
+  const tools = QZ.tools.filter((t) => a.tools.includes(t));
+  const drink = QZ.drink[a.drink];
+  const n = topical.length, m = tools.length;
+  const title = a.when === 'am' ? `Morning, in your ${drink}.`
+    : a.when === 'pm' ? `Evening, in your ${drink}.`
+    : a.when === 'both' ? `Morning or evening, in your ${drink}.`
+    : `One step, in your ${drink}.`;
+  const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
+  const lede = has
+    ? `Your routine has ${has}. aura is ingested, so it can sit alongside any of them, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
+    : 'No routine yet. aura is ingested, so it does not need one: one stick, once a day.';
+  const num = (i) => String(i).padStart(2, '0');
+  const rows = [
+    ...topical.map((t, i) => [`${num(i + 1)} · Topical`, QZ.stepName[t]]),
+    ...tools.map((t, i) => [`${num(n + i + 1)} · Tool`, QZ.toolName[t]]),
+  ];
+  const auraNum = `${num(n + m + 1)} · Ingested · Any time`;
+  const how = `One stick, stirred into at least 250 mL of ${drink}. About a minute.`;
+  const notes = [
+    ['Keeping it up', QZ.habit[a.habit]],
+    ['What is in a stick', 'Each stick has 60 mg of vitamin C. Vitamin C contributes to normal collagen formation for the normal function of skin.'],
+    ['When to judge it', 'Take it daily and assess at 8–12 weeks. That is when to judge it, not a promise of what you’ll see.'],
+  ];
+  const offerLine = `${fmtA(offer.single)} less ${fmtA(offer.off)}: ${fmtA(offer.total)} for one box.`;
+  const terms = 'One-time orders of one box, once per customer, during the pre-sale. It does not add to other codes. Not for Every 30 days.';
+  const why = 'You are getting this because you took the routine quiz at jingherbal.com and asked for the Jing letter. To stop hearing from us, reply to this email with “unsubscribe”.';
+  const link = `${site}/aura?utm_source=brevo&utm_medium=email&utm_campaign=quiz-result`;
+  const subject = `Your routine, and ${fmtA(offer.off)} off your first box`;
+
+  const text = [
+    title, '', lede, '',
+    ...rows.map(([k, v]) => `${k}: ${v}`),
+    `${auraNum}: aura. ${how}`,
+    ...(n + m ? ['', 'A step added, not a step replaced.'] : []),
+    '', ...notes.map(([k, v]) => `${k}. ${v}`),
+    '', `Your code: ${offer.code}`, `${fmtA(offer.off)} off your first box. ${offerLine}`, link,
+    '', terms, '', why, '', 'Jing · jingherbal.com',
+  ].join('\n');
+
+  const sans = "font-family:Helvetica,Arial,sans-serif", serif = "font-family:Georgia,'Times New Roman',serif", mono = "font-family:'Courier New',Courier,monospace";
+  const label = `${mono};font-size:11px;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f3f1ea;color:#1a1a14">
+<div style="display:none;max-height:0;overflow:hidden">${esc(lede)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#faf9f5">
+<tr><td><a href="${link}"><img src="${site}/img/email/aura-email-banner-tradition-1200.jpg" width="600" alt="aura, by Jing. Trusted by tradition. Backed by modern science." style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+<tr><td style="padding:32px 28px 8px">
+<p style="margin:0;${label};color:#4a4a3a">Your routine</p>
+<h1 style="margin:12px 0 0;${serif};font-weight:400;font-size:30px;line-height:1.15;color:#1a1a14">${esc(title)}</h1>
+<p style="margin:14px 0 0;${sans};font-size:16px;line-height:1.5;color:#4a4a3a">${esc(lede)}</p>
+</td></tr>
+<tr><td style="padding:16px 28px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5c9;background:#ffffff">
+${rows.map(([k, v]) => `<tr><td style="padding:12px 16px;border-bottom:1px solid #e6e2d7;${serif};font-size:19px;line-height:1.2">${esc(v)}</td><td align="right" style="padding:12px 16px;border-bottom:1px solid #e6e2d7;${label};color:#4a4a3a;white-space:nowrap">${esc(k)}</td></tr>`).join('\n')}
+<tr><td colspan="2" style="padding:16px;background:#A3512F;color:#faf9f5">
+<p style="margin:0;${label};color:#faf9f5">${esc(auraNum)}</p>
+<p style="margin:6px 0 0;${sans};font-weight:700;font-size:24px;line-height:1.1;color:#faf9f5">aura</p>
+<p style="margin:6px 0 0;${sans};font-size:15px;line-height:1.45;color:#faf9f5">${esc(how)}</p>
+</td></tr></table>
+${n + m ? `<p style="margin:14px 0 0;${serif};font-style:italic;font-size:16px;line-height:1.35;color:#8A4530">A step added, not a step replaced.</p>` : ''}
+</td></tr>
+<tr><td style="padding:10px 28px 0">
+${notes.map(([k, v]) => `<p style="margin:14px 0 0;${label};color:#1a1a14">${esc(k)}</p><p style="margin:3px 0 0;${sans};font-size:15px;line-height:1.5;color:#4a4a3a">${esc(v)}</p>`).join('\n')}
+</td></tr>
+<tr><td style="padding:26px 28px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px dashed #A3512F;background:#ffffff"><tr>
+<td style="padding:14px 16px;${sans}"><p style="margin:0;font-size:15px;font-weight:700;color:#1a1a14">${fmtA(offer.off)} off your first box</p><p style="margin:3px 0 0;font-size:13px;color:#4a4a3a">${esc(offerLine)}</p></td>
+<td align="right" style="padding:14px 16px;${mono};font-size:17px;letter-spacing:1.5px;color:#8A4530;white-space:nowrap">${esc(offer.code)}</td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:14px 28px 0">
+<a href="${link}" style="display:block;padding:18px 20px;background:#A3512F;color:#faf9f5;text-align:center;text-decoration:none;${label};font-size:13px">Use my code · ${fmtA(offer.total)} &rarr;</a>
+<p style="margin:12px 0 0;${sans};font-size:12.5px;line-height:1.5;color:#4a4a3a;text-align:center">Enter ${esc(offer.code)} at checkout. ${esc(terms)}</p>
+</td></tr>
+<tr><td style="padding:28px 28px 32px">
+<p style="margin:0;padding-top:18px;border-top:1px solid #e6e2d7;${sans};font-size:12px;line-height:1.5;color:#4a4a3a">${esc(why)}</p>
+<p style="margin:8px 0 0;${sans};font-size:12px;line-height:1.5;color:#4a4a3a">Jing · <a href="${site}" style="color:#4a4a3a">jingherbal.com</a> · <a href="${site}/privacy" style="color:#4a4a3a">Privacy</a></p>
+</td></tr>
+</table></td></tr></table></body></html>`;
+  return { subject, text, html };
+}
+
+async function handleQuizResult(request, env) {
+  if (request.method !== 'POST') return json(405, { ok: false, error: 'method' });
+  const origin = request.headers.get('Origin');
+  let sameSite = true;
+  try { if (origin) sameSite = new URL(origin).host === new URL(request.url).host; } catch { sameSite = false; }
+  if (!sameSite) return json(403, { ok: false, error: 'origin' });
+
+  let d;
+  try { d = await request.json(); } catch { return json(400, { ok: false, error: 'body' }); }
+  const email = String(d?.email ?? '').trim();
+  if (!EMAIL.test(email) || email.length > 200) return json(400, { ok: false, error: 'email' });
+  // No opt-in, no email
+  if (d.consent !== true) return json(400, { ok: false, error: 'consent' });
+
+  const src = d.answers && typeof d.answers === 'object' ? d.answers : {};
+  const list = (v, allowed) => [...new Set(Array.isArray(v) ? v.filter((x) => allowed.includes(x)) : [])];
+  const a = { when: src.when, drink: src.drink, habit: src.habit, steps: list(src.steps, QZ.steps), tools: list(src.tools, QZ.tools) };
+  if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.drink, a.drink) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
+
+  // Two jobs, neither waiting on the other: the email (Brevo) and the copy kept on the Shopify customer
+  const [mailed, saved] = await Promise.all([
+    sendQuizEmail(request, env, email, a),
+    saveQuizToShopify(env, email, a).catch((e) => { console.error('quiz-result: shopify save failed', e); return false; }),
+  ]);
+  // `ok` is the email, which is what the page tells the visitor about; `saved` is the Shopify copy
+  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved });
+}
+
+// Sends the email. true when sent, otherwise the HTTP status to answer with.
+async function sendQuizEmail(request, env, email, a) {
+  if (!env.BREVO_API_KEY || !env.QUIZ_FROM_EMAIL) {
+    console.error('quiz-result: BREVO_API_KEY or QUIZ_FROM_EMAIL not set');
+    return 503;
+  }
+  const offer = await quizOffer(request, env).catch(() => null);
+  if (!offer) { console.error('quiz-result: no QUIZ code or PRICE in js/data.js'); return 503; }
+
+  const mail = quizEmail(a, offer, new URL(request.url).origin);
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: env.QUIZ_FROM_NAME || 'Jing', email: env.QUIZ_FROM_EMAIL },
+      replyTo: { email: env.QUIZ_FROM_EMAIL },
+      to: [{ email }],
+      subject: mail.subject,
+      htmlContent: mail.html,
+      textContent: mail.text,
+      tags: ['quiz-result'],
+    }),
+  }).catch((e) => { console.error('quiz-result: brevo fetch failed', e); return null; });
+
+  if (!r || !r.ok) {
+    console.error('quiz-result: brevo error', r && r.status, r && await r.text().catch(() => ''));
+    return 502;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Quiz result on the Shopify customer, for the "Quiz" page in the customer account
+// (05-Growth/Web/shop-app/extensions/quiz). The answers are written to the customer metafield
+// jing.quiz_result (JSON) on the customer with that email. If there is no such customer, one is
+// made with the email and the tag "quiz" and nothing else: no name, and Shopify's own marketing
+// consent is left unset (the opt-in is for the Brevo letter, and setting it here could start
+// Shopify's own marketing emails). A later quiz replaces the earlier result.
+//   Secret (wrangler secret put):  SHOPIFY_CLIENT_SECRET (the "Jing account" app's secret)
+//   Vars (wrangler.jsonc):         SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_API_VERSION
+// The app needs the Admin scopes read_customers and write_customers, and protected customer data
+// access that covers email. With any of these missing the save is skipped and the email still goes.
+let shopToken = { value: '', until: 0 };
+
+async function shopifyToken(env) {
+  if (shopToken.value && Date.now() < shopToken.until) return shopToken.value;
+  const r = await fetch(`https://${env.SHOPIFY_SHOP}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: env.SHOPIFY_CLIENT_ID, client_secret: env.SHOPIFY_CLIENT_SECRET }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(`token ${r.status}`);
+  // Tokens last about a day; refresh well before that
+  shopToken = { value: j.access_token, until: Date.now() + Math.min((j.expires_in || 3600) - 300, 6 * 3600) * 1000 };
+  return shopToken.value;
+}
+
+async function shopifyGql(env, query, variables) {
+  const r = await fetch(`https://${env.SHOPIFY_SHOP}/admin/api/${env.SHOPIFY_API_VERSION || '2026-10'}/graphql.json`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': await shopifyToken(env) },
+    body: JSON.stringify({ query, variables }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.errors) throw new Error(`graphql ${r.status} ${JSON.stringify(j.errors || '').slice(0, 300)}`);
+  return j.data;
+}
+
+async function saveQuizToShopify(env, email, a) {
+  if (!env.SHOPIFY_SHOP || !env.SHOPIFY_CLIENT_ID || !env.SHOPIFY_CLIENT_SECRET) return false;
+  // The address goes into a search string, so only plainly safe ones are looked up
+  if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(email)) return false;
+  const value = JSON.stringify({ v: 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit });
+  const field = { namespace: 'jing', key: 'quiz_result', type: 'json', value };
+
+  const found = await shopifyGql(env, 'query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }', { q: `email:"${email}"` });
+  const id = found?.customers?.nodes?.[0]?.id;
+  if (id) {
+    const d = await shopifyGql(env,
+      'mutation($m: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $m) { userErrors { field message } } }',
+      { m: [{ ownerId: id, ...field }] });
+    const errs = d?.metafieldsSet?.userErrors || [];
+    if (errs.length) throw new Error(`metafieldsSet ${JSON.stringify(errs).slice(0, 300)}`);
+    return true;
+  }
+  const d = await shopifyGql(env,
+    'mutation($input: CustomerInput!) { customerCreate(input: $input) { customer { id } userErrors { field message } } }',
+    { input: { email, tags: ['quiz'], metafields: [field] } });
+  const errs = d?.customerCreate?.userErrors || [];
+  if (errs.length) throw new Error(`customerCreate ${JSON.stringify(errs).slice(0, 300)}`);
+  return true;
 }

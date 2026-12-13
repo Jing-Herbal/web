@@ -18,6 +18,7 @@
   const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
   const track = (n, p) => { if (window.auraTrack) window.auraTrack(n, p); };
   const ARR = '<span class="arr">→</span>';
+  const esc = (t) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
   const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
@@ -157,6 +158,19 @@
   // Email step (Tommy, 2026-12-13: "yes" to asking for an email before the code). Shown once, after the last
   // question and before the result. The address goes to the Brevo list through js/signup.js, the same as every
   // other email field on the site. If Brevo cannot be reached the visitor still gets their routine and code.
+  // Marketing opt-in (Tommy, 2026-12-13): a tick box, not ticked for them, that must be ticked along with a valid
+  // address before the routine and code show. Nothing is sent to Brevo without it.
+  // Result email (Tommy, 2026-12-13): once they opt in, Brevo also emails them the routine and the code. The site's
+  // worker sends it (POST /api/quiz-result, worker/index.js in Jing-Herbal/web) since the Brevo key cannot sit in a
+  // page. It is sent once, with the answers as they stood at the email step; a failure never blocks the result.
+  let mailedTo = '';
+  const sendResult = async (email) => {
+    try {
+      const r = await fetch('/api/quiz-result', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, consent: true, answers }) });
+      const j = await r.json().catch(() => ({}));
+      return r.ok && j.ok === true;
+    } catch { return false; }
+  };
   const renderEmail = () => {
     body.innerHTML = `
       <div class="quiz__top">
@@ -166,12 +180,17 @@
       <div class="quiz__progress" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS.length}" aria-valuenow="${STEPS.length}" aria-label="Quiz progress"><span style="width:100%"></span></div>
       <form class="quiz__email" data-quiz-email novalidate>
         <h2 class="display d-md">Your routine is ready.</h2>
-        <p class="quiz__sub">Enter your email to see it, with your code for ${fmtA(QUIZ.off)} off your first box.</p>
+        <p class="quiz__sub">Join the Jing letter to see it, with your code for ${fmtA(QUIZ.off)} off your first box.</p>
         <label for="quizEmail" class="sr-only">Email address</label>
         <input id="quizEmail" type="email" required placeholder="Email address" autocomplete="email" inputmode="email">
+        <label class="quiz__consent">
+          <input id="quizConsent" type="checkbox" required>
+          <span class="quiz__tick" aria-hidden="true"></span>
+          <span>Yes, send me the Jing letter by email: launches, recipes and research notes, occasionally.</span>
+        </label>
         <p class="quiz__msg label" role="status" hidden></p>
         <button type="submit" class="btn btn--block quiz__next">See my routine ${ARR}</button>
-        <p class="quiz__fine">This adds you to the Jing letter: launches and research notes, occasionally. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
+        <p class="quiz__fine">Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
       </form>`;
   };
 
@@ -215,6 +234,7 @@
         <button type="button" class="lp-code__chip" data-quiz-copy aria-label="Copy code ${QUIZ.code}"><span class="lp-code__val">${QUIZ.code}</span><span class="lp-code__copy">${COPY}<em>Copy</em></span></button>
       </div>
       <button type="button" class="btn btn--block quiz__next" data-quiz-use>Use my code · ${fmtA(price)} ${ARR}</button>
+      ${mailedTo ? `<p class="quiz__fine quiz__sent">We’ve emailed your routine and code to ${esc(mailedTo)}.</p>` : ''}
       <p class="quiz__fine">One-time orders of one box, once per customer, during the pre-sale. It takes the place of ${PRESALE.code}; the two do not add up. Two boxes stay ${fmtA(presaleTotal(2))} with ${PRESALE.code}. Not for Every 30 days.</p>`;
   };
 
@@ -322,10 +342,23 @@
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]');
     const msg = form.querySelector('.quiz__msg');
+    const say = (t) => { msg.textContent = t; msg.hidden = false; };
+    const email = form.querySelector('#quizEmail');
+    const consent = form.querySelector('#quizConsent');
+    // Both are needed before anything is sent: a valid address, then the opt-in
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('That email doesn’t look right.'); email.focus(); return; }
+    if (!consent.checked) { say('Tick the box to join the letter and see your code.'); consent.focus(); return; }
+    msg.hidden = true;
     btn.disabled = true; btn.setAttribute('aria-busy', 'true');
-    const res = window.auraSubscribe ? await window.auraSubscribe(form.querySelector('#quizEmail').value, 'quiz') : 'error';
+    const address = email.value.trim();
+    const [res, mailed] = await Promise.all([
+      window.auraSubscribe ? window.auraSubscribe(address, 'quiz') : 'error',
+      sendResult(address),
+    ]);
+    if (mailed) mailedTo = address;
+    track('quiz_result_email', { quiz: 'routine', sent: mailed ? 'yes' : 'no' });
     btn.disabled = false; btn.removeAttribute('aria-busy');
-    if (res === 'invalid') { msg.textContent = 'That email doesn’t look right.'; msg.hidden = false; return; }
+    if (res === 'invalid') { say('That email doesn’t look right.'); return; }
     // 'error' (Brevo unreachable) does not keep the visitor from their routine
     finish();
   });

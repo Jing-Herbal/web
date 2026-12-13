@@ -15,7 +15,15 @@
   // Contact form: RESEND_API_KEY (and TURNSTILE_SECRET, if used) are secrets, not set here
   "vars": {
     "CONTACT_TO": "hello@jingherbal.com",
-    "CONTACT_FROM": "Jing website <hello@jingherbal.com>"
+    "CONTACT_FROM": "Jing website <hello@jingherbal.com>",
+    // Quiz result email (POST /api/quiz-result), sent through Brevo: BREVO_API_KEY is a secret, not set here
+    "QUIZ_FROM_NAME": "Jing",
+    "QUIZ_FROM_EMAIL": "hello@jingherbal.com",
+    // Quiz result kept on the Shopify customer (jing.quiz_result), for the account's Quiz page.
+    // SHOPIFY_CLIENT_SECRET is a secret, not set here; the id is the "Jing account" app's, as in shop-app/shopify.app.toml
+    "SHOPIFY_SHOP": "zymt0d-az.myshopify.com",
+    "SHOPIFY_CLIENT_ID": "6dc034d2c868ea35cea176ecbefdd91c",
+    "SHOPIFY_API_VERSION": "2026-10"
   },
   "compatibility_flags": [
     "nodejs_compat"
