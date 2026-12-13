@@ -521,10 +521,12 @@
         <button type="button" class="quiz__back label" data-quiz-edit>Edit answers</button>
       </div>
       <div class="quiz__hero">
-        <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
+        <div class="quiz__hero-text">
+          <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
+          <p class="quiz__rank"><span class="label">Rank ${rank.level} of ${RANKS.length}</span><strong>${rank.name}</strong><span class="quiz__rank-next">${rank.next ? `${rank.next.name} starts at ${rank.next.min}.` : 'The top rank.'}</span></p>
+        </div>
         <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(rank.level)}</div>
       </div>
-      <p class="quiz__rank"><span class="label">Rank ${rank.level} of ${RANKS.length}</span><strong>${rank.name}</strong><span class="quiz__rank-next">${rank.next ? `${rank.next.name} starts at ${rank.next.min}.` : 'The top rank.'}</span></p>
       ${radarSVG(parts)}
       <ul class="sr-only">${parts.map((p) => `<li>${p.name}: ${p.got} out of ${p.max}</li>`).join('')}</ul>
       ${rank.next ? `<div class="quiz__path">

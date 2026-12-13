@@ -2008,9 +2008,11 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz__score strong { font-variant-numeric: tabular-nums; }
 .quiz__confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 /* The rank's koala (koalaSVG in js/quiz.js), Tommy 2026-12-13. Five states; lengths in transform-origin are viewBox units */
+/* The koala stands beside the score and rank as one block: its feet on the rank's last line, its head near the top of the number */
 .quiz__hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.quiz__hero-text { min-width: 0; }
 .quiz__hero .quiz__score { margin: 0; }
-.quiz__mascot { flex: none; width: clamp(120px, 30vw, 172px); }
+.quiz__mascot { flex: none; width: clamp(124px, 32vw, 188px); margin-bottom: -4px; }
 .quiz__mascot.is-pop { animation: koa-pop .35s var(--ease); }
 .koa { display: block; width: 100%; height: auto; transform-origin: 50% 96%; }
 .koa--1 { animation: koa-tired 4s ease-in-out infinite; }
