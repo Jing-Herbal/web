@@ -388,13 +388,20 @@ async function tagBrevoContact(env, email, a) {
   const sc = quizScore(a);
   if (!env.BREVO_API_KEY || !sc) return false;
   const headers = { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  // Every answer (Tommy, 2026-12-13: "yes add the answers to brevo"), as the quiz's own keys; lists are joined
+  // with ", " and an empty list is "none"
+  const many = (v) => (v && v.length ? v.join(', ') : 'none');
+  const answers = {
+    QUIZ_WHEN: a.when, QUIZ_STEPS: many(a.when === 'none' ? [] : a.steps), QUIZ_TAKES: many(a.take), QUIZ_WATER: a.water,
+    QUIZ_TOOLS: many(a.tools), QUIZ_MOVE: a.move, QUIZ_SLEEP: a.sleep, QUIZ_SUN: a.sun, QUIZ_HABIT: a.habit,
+  };
   const save = () => fetch('https://api.brevo.com/v3/contacts', {
     method: 'POST', headers,
-    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), QUIZ_TAKES: a.take.length ? a.take.join(', ') : 'none' } }),
+    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), ...answers } }),
   });
   let r = await save();
   if (r.status === 400) {
-    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date'], ['QUIZ_TAKES', 'text']].map(([name, type]) =>
+    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date'], ...Object.keys(answers).map((k) => [k, 'text'])].map(([name, type]) =>
       fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).catch(() => null)));
     r = await save();
   }
