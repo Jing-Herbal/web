@@ -2057,6 +2057,12 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz__share-text { display: grid; gap: 8px; justify-items: start; min-width: 0; }
 .quiz__share-text strong { font: 400 22px/1.15 var(--font-serif); letter-spacing: -.01em; }
 .quiz__share-text > span { font-size: 14px; line-height: 1.45; color: var(--ink-600); }
+.quiz__follow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; margin-top: 12px; padding: 16px; border-radius: var(--radius-lg); background: var(--cream-100); }
+.quiz__follow strong { font: 400 22px/1.15 var(--font-serif); letter-spacing: -.01em; }
+.quiz__follow-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.quiz__follow-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; font-size: 12px; }
+.quiz__follow-btn svg { flex: none; }
+.quiz__follow + .quiz__title { margin-top: 32px; padding-top: 28px; border-top: .5px solid var(--line); }
 .quiz__share-btn { margin-top: 4px; padding: 13px 18px; font-size: 12px; }
 .quiz__share-btn[hidden] { display: none; }
 .quiz__share-text > .quiz__share-how { font-size: 12.5px; }
