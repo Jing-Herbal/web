@@ -345,7 +345,7 @@ async function handleQuizResult(request, env) {
     tagBrevoContact(env, email, a).catch((e) => { console.error('quiz-result: brevo contact failed', e); return { tagged: false, listed: false }; }),
   ]);
   // `ok` is the email, which is what the page tells the visitor about; `saved` is the Shopify copy
-  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved, tagged: brevo.tagged, listed: brevo.listed });
+  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved, tagged: brevo.tagged, listed: brevo.listed, fields: brevo.fields });
 }
 
 // Sends the email. true when sent, otherwise the HTTP status to answer with.
@@ -389,6 +389,7 @@ async function sendQuizEmail(request, env, email, a) {
 // Only people who ticked the opt-in reach this worker, so nobody is listed without it.
 const QUIZ_LIST = 'aura quiz';
 let quizListId = null;
+let quizFieldsReady = false;
 async function findQuizList(headers) {
   if (quizListId) return quizListId;
   const get = async (path) => { const r = await fetch(`https://api.brevo.com/v3/contacts/${path}`, { headers }); return r.ok ? r.json() : null; };
@@ -428,14 +429,28 @@ async function tagBrevoContact(env, email, a) {
     method: 'POST', headers,
     body: JSON.stringify({ email, updateEnabled: true, ...(listId ? { listIds: [listId] } : {}), attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), ...answers } }),
   });
-  let r = await save();
-  if (r.status === 400) {
-    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date'], ...Object.keys(answers).map((k) => [k, 'text'])].map(([name, type]) =>
-      fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).catch(() => null)));
-    r = await save();
+  // Make sure every field exists before saving (2026-12-13): Brevo does not reliably refuse a field it does not
+  // know, so the old "save, and make the fields on a 400" could drop answers without saying so. The account's
+  // fields are read once while the worker is warm and only the missing ones are made.
+  const wanted = [['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date'], ...Object.keys(answers).map((k) => [k, 'text'])];
+  let fields = quizFieldsReady;
+  if (!fields) {
+    const have = await fetch('https://api.brevo.com/v3/contacts/attributes', { headers }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const names = new Set(((have && have.attributes) || []).map((x) => String(x.name).toUpperCase()));
+    const made = await Promise.all(wanted.filter(([name]) => !names.has(name)).map(([name, type]) =>
+      fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).then((x) => x.ok).catch(() => false)));
+    fields = quizFieldsReady = !!have && made.every(Boolean);
+  }
+  const r = await save();
+  // Read the contact back so the reply can say how many of the fields Brevo actually holds
+  let kept = 0;
+  if (r.ok) {
+    const back = await fetch(`https://api.brevo.com/v3/contacts/${encodeURIComponent(email)}`, { headers }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const at = (back && back.attributes) || {};
+    kept = wanted.filter(([name]) => at[name] !== undefined && at[name] !== null && at[name] !== '').length;
   }
   if (!r.ok) { console.error('quiz-result: brevo contact error', r.status, await r.text().catch(() => '')); return { tagged: false, listed: false }; }
-  return { tagged: true, listed: !!listId };
+  return { tagged: true, listed: !!listId, fields: `${kept}/${wanted.length}` };
 }
 
 // ---------------------------------------------------------------------------------------------
