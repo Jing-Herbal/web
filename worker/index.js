@@ -147,6 +147,38 @@ const QZ = {
 };
 const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
+// Score out of 100, rank and the rank's bunny (Tommy, 2026-12-13). The same weights as PARTS and RANKS in the
+// site's js/quiz.js: change one, change the other. It scores the habits the visitor reported, never their
+// skin, and aura earns no points (claims register row 40). The disclaimer is that row's wording, verbatim,
+// and goes wherever the number goes. A result sent by an older copy of the quiz has no water or exercise
+// answer: it gets no score, and the email and the saved result go without one.
+const QS = {
+  core: { sunscreen: 10, cleanser: 6, moisturiser: 6 },
+  water: { low: 5, some: 11, good: 16, full: 20 },
+  move: { rare: 0, few: 8, some: 14, most: 20 },
+  habit: { stop: 4, most: 10, easy: 15 },
+  when: { none: 0, am: 7, pm: 7, both: 10 },
+  ranks: [[90, 'Grand master'], [75, 'Master'], [55, 'Practitioner'], [35, 'Apprentice'], [0, 'Skin care beginner']],
+  disclaimer: 'This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.',
+};
+function quizScore(a) {
+  if (!Object.hasOwn(QS.water, a.water) || !Object.hasOwn(QS.move, a.move)) return null;
+  const steps = a.when === 'none' ? [] : a.steps;
+  const core = steps.reduce((n, t) => n + (QS.core[t] || 0), 0);
+  const tools = a.tools.length;
+  const parts = [
+    { id: 'steps', name: 'Topical routine', max: 30, got: core + Math.min(8, steps.filter((t) => !QS.core[t]).length * 2) },
+    { id: 'water', name: 'Water', max: 20, got: QS.water[a.water] },
+    { id: 'move', name: 'Exercise', max: 20, got: QS.move[a.move] },
+    { id: 'habit', name: 'Consistency', max: 15, got: QS.habit[a.habit] },
+    { id: 'when', name: 'Morning and evening', max: 10, got: QS.when[a.when] },
+    { id: 'tools', name: 'Tools', max: 5, got: tools > 1 ? 5 : tools ? 3 : 0 },
+  ];
+  const total = parts.reduce((n, p) => n + p.got, 0);
+  const i = QS.ranks.findIndex(([min]) => total >= min);
+  return { total, parts, rank: QS.ranks[i][1], level: QS.ranks.length - i, levels: QS.ranks.length };
+}
+
 // QUIZ.code, QUIZ.off and PRICE.single from the site's own js/data.js
 async function quizOffer(request, env) {
   const res = await env.ASSETS.fetch(new Request(new URL('/js/data.js', request.url)));
@@ -189,9 +221,17 @@ function quizEmail(a, offer, site) {
   const terms = 'One-time orders of one box, once per customer, during the pre-sale. It does not add to other codes. Not for Every 30 days.';
   const why = 'You are getting this because you took the routine quiz at jingherbal.com and asked for the Jing letter. To stop hearing from us, reply to this email with “unsubscribe”.';
   const link = `${site}/aura?utm_source=brevo&utm_medium=email&utm_campaign=quiz-result`;
-  const subject = `Your routine, and ${fmtA(offer.off)} off your first box`;
+  const sc = quizScore(a);
+  const subject = sc
+    ? `Your skin routine score: ${sc.total} out of 100, and ${fmtA(offer.off)} off your first box`
+    : `Your routine, and ${fmtA(offer.off)} off your first box`;
+  const pre = sc ? `${sc.total} out of 100. Rank ${sc.level} of ${sc.levels}: ${sc.rank}. ${lede}` : lede;
 
   const text = [
+    ...(sc ? [
+      `Your skin routine score: ${sc.total} out of 100`, `Rank ${sc.level} of ${sc.levels}: ${sc.rank}`, '',
+      ...sc.parts.map((p) => `${p.name}: ${p.got} / ${p.max}`), '', QS.disclaimer, '',
+    ] : []),
     title, '', lede, '',
     ...rows.map(([k, v]) => `${k}: ${v}`),
     `${auraNum}: aura. ${how}`,
@@ -205,10 +245,29 @@ function quizEmail(a, offer, site) {
   const label = `${mono};font-size:11px;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase`;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3f1ea;color:#1a1a14">
-<div style="display:none;max-height:0;overflow:hidden">${esc(lede)}</div>
+<div style="display:none;max-height:0;overflow:hidden">${esc(pre)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#faf9f5">
 <tr><td><a href="${link}"><img src="${site}/img/email/aura-email-banner-tradition-1200.jpg" width="600" alt="aura, by Jing. Trusted by tradition. Backed by modern science." style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+${sc ? `<tr><td style="padding:32px 28px 0">
+<p style="margin:0;${label};color:#4a4a3a">Your skin routine score</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td valign="bottom" style="padding:10px 0 0">
+<p style="margin:0;${serif};font-size:84px;line-height:1;color:#A3512F">${sc.total}<span style="${mono};font-size:14px;letter-spacing:1.3px;color:#4a4a3a"> / 100</span></p>
+<p style="margin:14px 0 0;${label};color:#4a4a3a">Rank ${sc.level} of ${sc.levels}</p>
+<p style="margin:4px 0 0;${serif};font-size:30px;line-height:1.1;color:#1a1a14">${esc(sc.rank)}</p>
+</td>
+<td valign="bottom" align="right" width="132"><img src="${site}/img/email/quiz-bunny-${sc.level}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
+</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px">
+${sc.parts.map((p) => { const pct = Math.round((p.got / p.max) * 100); return `<tr>
+<td width="38%" style="padding:6px 0;${sans};font-size:14.5px;line-height:1.3;color:#1a1a14">${esc(p.name)}</td>
+<td style="padding:6px 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6e2d7"><tr>${pct ? `<td width="${pct}%" style="height:6px;background:#A3512F;font-size:0;line-height:0">&nbsp;</td>` : ''}${pct < 100 ? '<td style="height:6px;font-size:0;line-height:0">&nbsp;</td>' : ''}</tr></table></td>
+<td width="62" align="right" style="padding:6px 0;${mono};font-size:12px;color:#4a4a3a;white-space:nowrap">${p.got} / ${p.max}</td>
+</tr>`; }).join('\n')}
+</table>
+<p style="margin:14px 0 0;${sans};font-size:12.5px;line-height:1.5;color:#4a4a3a">${esc(QS.disclaimer)}</p>
+</td></tr>` : ''}
 <tr><td style="padding:32px 28px 8px">
 <p style="margin:0;${label};color:#4a4a3a">Your routine</p>
 <h1 style="margin:12px 0 0;${serif};font-weight:400;font-size:30px;line-height:1.15;color:#1a1a14">${esc(title)}</h1>
@@ -262,6 +321,8 @@ async function handleQuizResult(request, env) {
   const src = d.answers && typeof d.answers === 'object' ? d.answers : {};
   const list = (v, allowed) => [...new Set(Array.isArray(v) ? v.filter((x) => allowed.includes(x)) : [])];
   const a = { when: src.when, drink: src.drink, habit: src.habit, steps: list(src.steps, QZ.steps), tools: list(src.tools, QZ.tools) };
+  // Water and exercise (the score): kept only when they are the quiz's own values
+  if (Object.hasOwn(QS.water, src.water) && Object.hasOwn(QS.move, src.move)) { a.water = src.water; a.move = src.move; }
   if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.drink, a.drink) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
 
   // Two jobs, neither waiting on the other: the email (Brevo) and the copy kept on the Shopify customer
@@ -346,7 +407,13 @@ async function saveQuizToShopify(env, email, a) {
   if (!env.SHOPIFY_SHOP || !env.SHOPIFY_CLIENT_ID || !env.SHOPIFY_CLIENT_SECRET) return false;
   // The address goes into a search string, so only plainly safe ones are looked up
   if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(email)) return false;
-  const value = JSON.stringify({ v: 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit });
+  // v 2 adds the score: water, move, score, level (1 to 5) and the points per part. The account page shows
+  // what is saved here, so a result keeps the score it was given even if the weights change later.
+  const sc = quizScore(a);
+  const value = JSON.stringify({
+    v: sc ? 2 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit,
+    ...(sc ? { water: a.water, move: a.move, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])) } : {}),
+  });
   const field = { namespace: 'jing', key: 'quiz_result', type: 'json', value };
 
   const found = await shopifyGql(env, 'query($q: String!) { customers(first: 1, query: $q) { nodes { id } } }', { q: `email:"${email}"` });

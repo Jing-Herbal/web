@@ -1,7 +1,10 @@
 /* aura — routine quiz: "How would aura fit into your current skin routine?" Tommy, 2026-12-13.
    Home shop section (index.html) and the ad page (aura.html). A card in the buy box ([data-quiz-entry])
-   opens a full-screen quiz: five questions, an email step, then the visitor's own routine with aura beside it and the
-   code QUIZ.code (js/data.js). Nothing is priced here: the amounts come from QUIZ, PRICE and
+   opens a full-screen quiz: seven questions, an email step, then a score out of 100 for the habits they reported
+   (PARTS below; it scores habits, not skin, and aura earns no points) that counts up, with a rank (RANKS), a bunny
+   for each rank (bunnySVG) and a
+   picture of the score to save or share to an Instagram story, the visitor's own routine with aura beside it
+   and the code QUIZ.code (js/data.js). Nothing is priced here: the amounts come from QUIZ, PRICE and
    oneTimeTotal() in js/data.js. Load after data.js and offer.js.
 
    Claims (03-Compliance/claims-register.md). The quiz asks about habits, never about skin concerns, and
@@ -51,6 +54,13 @@
       { v: 'smoothie', label: 'Smoothie or juice', icon: icon('<path d="M6 8h12l-1.5 13h-9Z"/><path d="M5 8h14M14 8l2-6"/>') },
       { v: 'milk', label: 'Milk or a milk alternative', icon: icon('<path d="M8 3h8v3l2 4v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l2-4Z"/><path d="M6 13h12"/>') },
     ] },
+    // Water and exercise (Tommy, 2026-12-13, for the score out of 100). Asked as habits; the result says nothing about what they do for skin.
+    { id: 'water', title: 'How much water do you drink a day?', sub: 'Plain water, on most days. A glass is about 250 mL.', options: [
+      { v: 'low', label: 'Less than 1 litre', icon: icon('<path d="M6 3h12l-1.5 18h-9Z"/><path d="M7.2 17h9.6"/>') },
+      { v: 'some', label: '1 to 1.5 litres', icon: icon('<path d="M6 3h12l-1.5 18h-9Z"/><path d="M6.9 13h10.2"/>') },
+      { v: 'good', label: '1.5 to 2 litres', icon: icon('<path d="M6 3h12l-1.5 18h-9Z"/><path d="M6.5 9h11"/>') },
+      { v: 'full', label: '2 litres or more', icon: icon('<path d="M6 3h12l-1.5 18h-9Z"/><path d="M6.2 6h11.6"/>') },
+    ] },
     // Tools and treatments (Tommy, 2026-12-13). Named as the visitor names them; the result lists them and says nothing about what they do.
     { id: 'tools', title: 'Anything else in your routine?', sub: 'Tools and treatments. Choose all that apply.', multi: true, none: 'none', options: [
       { v: 'guasha', label: 'Gua sha', icon: icon('<path d="M5 15c-1.5-4 1-9 6-10 4-.8 8 1.5 8.5 5 .4 2.5-1.5 4-3.5 3.5-1.8-.5-3 .5-4 2.5-1.2 2.4-5.8 2.5-7-1Z"/>') },
@@ -60,6 +70,12 @@
       { v: 'microcurrent', label: 'Microcurrent device', icon: icon('<path d="M13 2 5 13h6l-1 9 8-11h-6Z"/>') },
       { v: 'massage', label: 'Facial massage', icon: icon('<path d="M7 20v-7.5a1.5 1.5 0 0 1 3 0V6a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1 3 0v1a1.5 1.5 0 0 1 3 0V16c0 2.5-2 5-5 5h-3c-1.6 0-3-.4-4-1Z"/>') },
       { v: 'none', label: 'None of these', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
+    ] },
+    { id: 'move', title: 'How often do you exercise?', sub: 'Count anything of 30 minutes or more that raises your heart rate.', options: [
+      { v: 'most', label: '5 or more days a week', icon: icon('<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>') },
+      { v: 'some', label: '3 or 4 days a week', icon: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 15h3M13.5 15h3"/>') },
+      { v: 'few', label: '1 or 2 days a week', icon: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10.5 15h3"/>') },
+      { v: 'rare', label: 'Rarely', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
     ] },
     { id: 'habit', title: 'How do daily habits go for you?', sub: 'Be honest. It changes the advice, not the offer.', options: [
       { v: 'easy', label: 'Once it starts, it sticks', icon: icon('<path d="M4 12.5l5 5L20 6.5"/>') },
@@ -81,6 +97,283 @@
   };
 
   // ---------------------------------------------------------------------------
+  // Score out of 100 (Tommy, 2026-12-13; claims register row 40, which holds the conditions). It scores the habits the visitor reports, never their skin, and
+  // aura earns no points: a score that rose with aura would be a skin claim made by arithmetic. The weights
+  // are Jing's own and the result says so. `full` is what earns every point in a part, stated as a fact
+  // about the scoring, not as advice. The maxima add up to 100.
+  // ---------------------------------------------------------------------------
+  const CORE = { sunscreen: 10, cleanser: 6, moisturiser: 6 }; // every other topical step is 2, to 8 in all
+  const PARTS = [
+    { id: 'steps', name: 'Topical routine', max: 30, full: 'Sunscreen is 10, cleanser and moisturiser 6 each, and other steps 2 each up to 8.',
+      get: (a) => {
+        if (a.when === 'none') return 0;
+        const s = (a.steps || []).filter((t) => TOPICAL.includes(t));
+        const core = s.reduce((n, t) => n + (CORE[t] || 0), 0);
+        return core + Math.min(8, s.filter((t) => !CORE[t]).length * 2);
+      } },
+    { id: 'water', name: 'Water', max: 20, full: '2 litres or more a day is the full 20.',
+      get: (a) => ({ low: 5, some: 11, good: 16, full: 20 }[a.water] || 0) },
+    { id: 'move', name: 'Exercise', max: 20, full: '5 or more days a week is the full 20.',
+      get: (a) => ({ rare: 0, few: 8, some: 14, most: 20 }[a.move] || 0) },
+    { id: 'habit', name: 'Consistency', max: 15, full: 'A habit that sticks once started is the full 15.',
+      get: (a) => ({ stop: 4, most: 10, easy: 15 }[a.habit] || 0) },
+    { id: 'when', name: 'Morning and evening', max: 10, full: 'A routine both morning and evening is the full 10.',
+      get: (a) => ({ none: 0, am: 7, pm: 7, both: 10 }[a.when] || 0) },
+    { id: 'tools', name: 'Tools', max: 5, full: 'One tool is 3, two or more the full 5.',
+      get: (a) => { const n = (a.tools || []).filter((t) => TOOLS.includes(t)).length; return n > 1 ? 5 : n ? 3 : 0; } },
+  ];
+  const scoreOf = (a) => {
+    const parts = PARTS.map((p) => ({ ...p, got: p.get(a) }));
+    return { parts, total: parts.reduce((n, p) => n + p.got, 0) };
+  };
+
+  // Radar chart (Tommy, 2026-12-13: "not as a bar graph, but a radar chart"). One spoke per part, clockwise
+  // from the top, each drawn to got / max of its own length. The same geometry draws the page's SVG and the
+  // story picture's canvas. The numbers stay beside every spoke, and a hidden list repeats them for screen readers.
+  const spokes = (parts, cx, cy, r) => parts.map((p, i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / parts.length, k = p.got / p.max;
+    return { ...p, ax: Math.cos(a), ay: Math.sin(a), x: cx + Math.cos(a) * r * k, y: cy + Math.sin(a) * r * k };
+  });
+  const radarSVG = (parts) => {
+    const cx = 200, cy = 158, R = 92, f = (n) => n.toFixed(1);
+    const sp = spokes(parts, cx, cy, R);
+    const ring = (k) => sp.map((p) => `${f(cx + p.ax * R * k)},${f(cy + p.ay * R * k)}`).join(' ');
+    const labels = sp.map((p) => {
+      const anchor = p.ax > .3 ? 'start' : p.ax < -.3 ? 'end' : 'middle';
+      const name = p.name.length > 14 && p.name.includes(' and ') ? [p.name.split(' and ')[0] + ' and', p.name.split(' and ')[1]] : [p.name];
+      const lines = [...name, `${p.got} / ${p.max}`];
+      const lx = cx + p.ax * (R + 14), ly = cy + p.ay * (R + 14), h = lines.length * 17;
+      const y0 = anchor !== 'middle' ? ly - h / 2 + 13 : p.ay < 0 ? ly - h + 12 : ly + 14;
+      return lines.map((t, i) => `<text x="${f(lx)}" y="${f(y0 + i * 17)}" text-anchor="${anchor}" class="${i === lines.length - 1 ? 'quiz__radar-pts' : 'quiz__radar-name'}">${t}</text>`).join('');
+    }).join('');
+    return `<svg class="quiz__radar" viewBox="0 0 400 316" aria-hidden="true">
+      ${[1, 2 / 3, 1 / 3].map((k) => `<polygon points="${ring(k)}" class="quiz__radar-ring"/>`).join('')}
+      ${sp.map((p) => `<line x1="${cx}" y1="${cy}" x2="${f(cx + p.ax * R)}" y2="${f(cy + p.ay * R)}" class="quiz__radar-ring"/>`).join('')}
+      <g class="quiz__radar-shape"><polygon points="${sp.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}"/>${sp.map((p) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5"/>`).join('')}</g>
+      ${labels}
+    </svg>`;
+  };
+
+  // Rank (Tommy, 2026-12-13): a name for the band the score falls in, each with its own bunny (bunnySVG below). Bottom and top names are Tommy's; the three between are Jing's. Like the score, it names the routine
+  // (how much of it there is, how settled), never the skin. Band names and edges are Jing's own.
+  const RANKS = [
+    { min: 90, name: 'Grand master' },
+    { min: 75, name: 'Master' },
+    { min: 55, name: 'Practitioner' },
+    { min: 35, name: 'Apprentice' },
+    { min: 0, name: 'Skin care beginner' },
+  ];
+  const rankOf = (total) => {
+    const i = RANKS.findIndex((r) => total >= r.min);
+    return { ...RANKS[i], level: RANKS.length - i, next: RANKS[i - 1] || null };
+  };
+
+  // The bunny (Tommy, 2026-12-13; it was a dog for an hour): one drawing, five states, one per rank. 1 studying
+  // (glasses, an open book), 2 a training headband, 3 a white jacket and belt, 4 a master's robe, 5 cross-legged
+  // in robes, eyes closed, with a halo. Every colour is an attribute, not a class, so the same markup can be
+  // drawn into the story picture and the email's pictures; the movement is CSS (.bun--N in css/site.css) and is
+  // page-only. It is a mascot for the rank. It says nothing about skin and nothing about aura.
+  const BUN = { fur: '#EBD3BF', light: '#faf6ee', pink: '#E59A86', ink: '#1a1a14', clay: '#A3512F', dark: '#7A3B28', gold: '#C99A3B' };
+  const bunnySVG = (level) => {
+    const b = BUN;
+    const eyes = level === 5
+      ? `<path d="M77 87q7 6 14 0M109 87q7 6 14 0" fill="none" stroke="${b.ink}" stroke-width="3" stroke-linecap="round"/>`
+      : `<circle cx="84" cy="${level === 1 ? 89 : 86}" r="5" fill="${b.ink}"/><circle cx="116" cy="${level === 1 ? 89 : 86}" r="5" fill="${b.ink}"/><circle cx="85.5" cy="${level === 1 ? 87.5 : 84.5}" r="1.6" fill="#fff"/><circle cx="117.5" cy="${level === 1 ? 87.5 : 84.5}" r="1.6" fill="#fff"/>`;
+    const glasses = level === 1 ? `<g fill="none" stroke="${b.ink}" stroke-width="2.2"><circle cx="84" cy="88" r="10.5"/><circle cx="116" cy="88" r="10.5"/><path d="M94.5 88h11"/></g>` : '';
+    const band = level === 2 ? `<path d="M61 76q39-15 78 0l-1 9q-38-14-76 0z" fill="${b.clay}"/><path d="M137 78l15-5-3 9 10 4-21 1z" fill="${b.clay}"/>` : '';
+    const robe = level === 3 ? b.light : level === 4 ? b.clay : b.dark;
+    const trim = level === 3 ? b.clay : level === 4 ? b.light : b.gold;
+    const sitting = `
+        <circle cx="138" cy="172" r="9" fill="${b.light}"/>
+        <ellipse cx="100" cy="153" rx="36" ry="36" fill="${level >= 3 ? robe : b.fur}"${level === 3 ? ` stroke="${b.fur}" stroke-width="2"` : ''}/>
+        ${level < 3 ? `<ellipse cx="100" cy="160" rx="20" ry="22" fill="${b.light}"/>` : `<path d="M84 121L100 152L116 121" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 158q35 11 70 0v10q-35 11-70 0z" fill="${level === 3 ? b.clay : b.dark}"/>`}
+        <ellipse cx="78" cy="187" rx="15" ry="8" fill="${b.fur}"/><ellipse cx="122" cy="187" rx="15" ry="8" fill="${b.fur}"/>
+        ${level === 1 ? `<path d="M64 150l36 9 36-9v27l-36 9-36-9z" fill="${b.clay}"/><path d="M69 154l31 8v20l-31-8zM131 154l-31 8v20l31-8z" fill="${b.light}"/><path d="M76 162l18 4.5M76 169l18 4.5M124 162l-18 4.5M124 169l-18 4.5" stroke="${b.fur}" stroke-width="2" stroke-linecap="round"/><circle cx="63" cy="166" r="8" fill="${b.fur}"/><circle cx="137" cy="166" r="8" fill="${b.fur}"/>`
+          : `<ellipse cx="70" cy="150" rx="8" ry="13" transform="rotate(14 70 150)" fill="${level >= 3 ? robe : b.fur}"/><ellipse cx="130" cy="150" rx="8" ry="13" transform="rotate(-14 130 150)" fill="${level >= 3 ? robe : b.fur}"/>`}`;
+    const lotus = `
+        <ellipse cx="100" cy="181" rx="54" ry="14" fill="${robe}"/>
+        <ellipse cx="100" cy="152" rx="35" ry="34" fill="${robe}"/>
+        <path d="M84 121L100 152L116 121" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 160q34 10 68 0v9q-34 10-68 0z" fill="${trim}"/>
+        <path d="M52 183q48 12 96 0" fill="none" stroke="${trim}" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="55" cy="176" rx="10" ry="7" fill="${b.fur}"/><ellipse cx="145" cy="176" rx="10" ry="7" fill="${b.fur}"/>
+        <circle cx="68" cy="164" r="7.5" fill="${b.fur}"/><circle cx="132" cy="164" r="7.5" fill="${b.fur}"/>`;
+    const star = (x, y, r) => `<path class="bun__spark" d="M${x} ${y - r}q1 ${r - 1} ${r} ${r}q-${r - 1} 1-${r} ${r}q-1-${r - 1}-${r}-${r}q${r - 1}-1 ${r}-${r}z" fill="${b.gold}"/>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" class="bun bun--${level}" aria-hidden="true">
+      <ellipse class="bun__shadow" cx="100" cy="195" rx="${level === 5 ? 46 : 54}" ry="4.5" fill="${b.ink}" opacity=".08"/>
+      <g class="bun__all">
+        ${level === 5 ? `<g class="bun__halo"><circle cx="100" cy="84" r="62" fill="${b.gold}" opacity=".16"/><circle cx="100" cy="84" r="62" fill="none" stroke="${b.gold}" stroke-width="2" opacity=".55"/></g>` : ''}
+        ${level === 5 ? lotus : sitting}
+        <g class="bun__head">
+          <g class="bun__ears">
+            <ellipse cx="82" cy="40" rx="11" ry="33" transform="rotate(-8 82 40)" fill="${b.fur}"/><ellipse cx="82" cy="42" rx="5" ry="23" transform="rotate(-8 82 42)" fill="${b.pink}"/>
+            <ellipse cx="118" cy="40" rx="11" ry="33" transform="rotate(8 118 40)" fill="${b.fur}"/><ellipse cx="118" cy="42" rx="5" ry="23" transform="rotate(8 118 42)" fill="${b.pink}"/>
+          </g>
+          <ellipse cx="100" cy="88" rx="40" ry="34" fill="${b.fur}"/>
+          ${band}
+          <circle cx="73" cy="100" r="6.5" fill="${b.pink}" opacity=".55"/><circle cx="127" cy="100" r="6.5" fill="${b.pink}" opacity=".55"/>
+          ${eyes}${glasses}
+          <path d="M96 96h8l-4 4.5z" fill="${b.dark}"/>
+          <path d="M100 100v3M94 105q3 3 6-2q3 5 6 2" fill="none" stroke="${b.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      ${level === 5 ? star(34, 60, 7) + star(170, 44, 5) + star(164, 128, 6) : ''}
+    </svg>`;
+  };
+
+  // ---------------------------------------------------------------------------
+  // Story image (Tommy, 2026-12-13): the score as a 1080 x 1920 picture for an Instagram story, drawn on a
+  // canvas so it can be saved or handed to the phone's share sheet. It carries the rank's bunny, the score, the rank,
+  // the six parts as a radar chart and the disclaimer in full (claims register row 40, condition 3: it shows wherever the number shows). Nothing about aura's effect, no botanical. The top 270 px and the
+  // bottom 340 px are left clear, where the story's own controls sit.
+  // ---------------------------------------------------------------------------
+  const IG = '@jingherbal';
+  const CARD = { w: 1080, h: 1920, clay: '#A3512F', cream: '#faf9f5', track: '#e6e2d7', ink: '#1a1a14', soft: '#4a4a3a' };
+  const drawCard = async (total, rank, parts) => {
+    const fonts = ['700 100px Rubik', '400 100px "DM Serif Display"', '400 30px "DM Mono"', '400 30px "Instrument Sans"'];
+    try { await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* drawn in the fallback faces */ }
+    const c = document.createElement('canvas');
+    c.width = CARD.w; c.height = CARD.h;
+    const x = c.getContext('2d');
+    const text = (t, px, y, font, fill, align = 'center', spacing = '0px') => {
+      x.font = font; x.fillStyle = fill; x.textAlign = align;
+      if ('letterSpacing' in x) x.letterSpacing = spacing;
+      x.fillText(t, px, y);
+    };
+    const mid = CARD.w / 2;
+    x.fillStyle = CARD.cream; x.fillRect(0, 0, CARD.w, CARD.h);
+    text('aura', mid, 345, '700 92px Rubik, system-ui, sans-serif', CARD.clay, 'center', '-3px');
+    text('MY SKIN ROUTINE SCORE', mid, 408, '400 28px "DM Mono", monospace', CARD.soft, 'center', '5px');
+    try {
+      const pic = new Image();
+      pic.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bunnySVG(rank.level));
+      await pic.decode();
+      x.drawImage(pic, mid - 130, 424, 260, 260);
+    } catch { /* the picture goes without the bunny */ }
+    text(String(total), mid, 906, '400 262px "DM Serif Display", Georgia, serif', CARD.clay, 'center', '-6px');
+    text('OUT OF 100', mid, 962, '400 28px "DM Mono", monospace', CARD.soft, 'center', '5px');
+    text(`RANK ${rank.level} OF ${RANKS.length}`, mid, 1032, '400 26px "DM Mono", monospace', CARD.soft, 'center', '5px');
+    text(rank.name, mid, 1112, '400 78px "DM Serif Display", Georgia, serif', CARD.ink);
+    // The six parts as a radar chart, the numbers beside each spoke
+    const cy = 1366, R = 118, sp = spokes(parts, mid, cy, R);
+    const poly = (pts) => { x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); };
+    x.lineWidth = 2; x.strokeStyle = CARD.track;
+    [1, 2 / 3, 1 / 3].forEach((k) => { poly(sp.map((p) => [mid + p.ax * R * k, cy + p.ay * R * k])); x.stroke(); });
+    sp.forEach((p) => { x.beginPath(); x.moveTo(mid, cy); x.lineTo(mid + p.ax * R, cy + p.ay * R); x.stroke(); });
+    poly(sp.map((p) => [p.x, p.y]));
+    x.fillStyle = 'rgba(163, 81, 47, .28)'; x.fill();
+    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = CARD.clay; x.stroke();
+    x.fillStyle = CARD.clay; sp.forEach((p) => { x.beginPath(); x.arc(p.x, p.y, 6, 0, Math.PI * 2); x.fill(); });
+    sp.forEach((p) => {
+      const align = p.ax > .3 ? 'left' : p.ax < -.3 ? 'right' : 'center';
+      const lx = mid + p.ax * (R + 20), ly = cy + p.ay * (R + 20);
+      const y0 = align !== 'center' ? ly - 6 : p.ay < 0 ? ly - 36 : ly + 28;
+      text(p.name, lx, y0, '400 26px "Instrument Sans", system-ui, sans-serif', CARD.ink, align);
+      text(`${p.got} / ${p.max}`, lx, y0 + 30, '400 22px "DM Mono", monospace', CARD.soft, align, '1px');
+    });
+    // The disclaimer, verbatim (claims register row 40)
+    ['This scores the habits you told us about, not your skin.', 'It is not a skin assessment or health advice,', 'and the weights are Jing’s own. aura is not counted.'].forEach((line, i) =>
+      text(line, mid, 1612 + i * 30, '400 22px "Instrument Sans", system-ui, sans-serif', CARD.soft));
+    text('JINGHERBAL.COM', mid, 1726, '400 24px "DM Mono", monospace', CARD.ink, 'center', '4px');
+    return c;
+  };
+  let card = null; // { file, url } for the score on screen
+  const buildCard = async (total, rank, parts) => {
+    if (card) URL.revokeObjectURL(card.url);
+    card = null;
+    try {
+      const canvas = await drawCard(total, rank, parts);
+      const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+      if (!blob) return;
+      card = { file: new File([blob], `aura-routine-score-${total}.png`, { type: 'image/png' }), url: URL.createObjectURL(blob) };
+      const img = body.querySelector('[data-quiz-card]');
+      if (img) { img.src = card.url; img.closest('.quiz__share').classList.add('is-ready'); }
+      // The share sheet is offered only where the browser can pass it a picture (phones, mostly)
+      const share = body.querySelector('[data-quiz-share]');
+      if (share && navigator.canShare && navigator.canShare({ files: [card.file] })) share.hidden = false;
+    } catch { /* no canvas: the score stays on screen, without a picture */ }
+  };
+  const saveCard = () => {
+    if (!card) return;
+    const a = document.createElement('a');
+    a.href = card.url; a.download = card.file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    track('quiz_share', { quiz: 'routine', method: 'download' });
+  };
+  const shareCard = async () => {
+    if (!card) return;
+    try { await navigator.share({ files: [card.file] }); track('quiz_share', { quiz: 'routine', method: 'share' }); }
+    catch (e) { if (!e || e.name !== 'AbortError') saveCard(); } // closing the sheet is not a failure
+  };
+
+  // ---------------------------------------------------------------------------
+  // Count-up and celebration (Tommy, 2026-12-13). The number counts from 0, the radar chart opens out beside it, then the
+  // rank shows and paper falls once. With "reduce motion" set, the result simply appears.
+  // ---------------------------------------------------------------------------
+  const confetti = () => {
+    const c = document.createElement('canvas');
+    c.className = 'quiz__confetti';
+    c.setAttribute('aria-hidden', 'true');
+    root.appendChild(c);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = root.clientWidth, H = root.clientHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    const x = c.getContext('2d');
+    x.scale(dpr, dpr);
+    const cols = ['#A3512F', '#C46840', '#d9d5c8', '#1a1a14', '#8A4530'];
+    const panel = root.querySelector('.quiz__panel').getBoundingClientRect();
+    const ox = panel.left + panel.width / 2, oy = Math.min(H * .4, panel.top + 160);
+    const bits = Array.from({ length: 110 }, (_, i) => {
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 6 + Math.random() * 11;
+      return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 5 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4, col: cols[i % cols.length] };
+    });
+    const t0 = performance.now(), life = 2600;
+    const tick = (now) => {
+      const t = now - t0;
+      x.clearRect(0, 0, W, H);
+      if (t > life || root.hidden) { c.remove(); return; }
+      x.globalAlpha = Math.min(1, (life - t) / 600);
+      bits.forEach((b) => {
+        b.vy += .32; b.vx *= .985; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+        x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.col;
+        x.fillRect(-b.w / 2, -b.h / 2 * Math.abs(Math.cos(b.r * 1.7)), b.w, b.h * Math.abs(Math.cos(b.r * 1.7)));
+        x.restore();
+      });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const celebrate = (total) => {
+    const num = body.querySelector('[data-quiz-count]');
+    if (!num) return;
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) return;
+    root.classList.add('is-zero', 'is-counting');
+    num.textContent = '0';
+    const mascot = body.querySelector('[data-quiz-mascot]');
+    const setMascot = (n) => { // the bunny changes as the count passes each rank
+      const level = rankOf(n).level;
+      if (!mascot || +mascot.dataset.level === level) return;
+      mascot.dataset.level = level; mascot.innerHTML = bunnySVG(level);
+      mascot.classList.remove('is-pop'); void mascot.offsetWidth; mascot.classList.add('is-pop');
+    };
+    setMascot(0);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-zero'))); // the radar chart starts opening
+    const t0 = performance.now(), dur = 900 + total * 9;
+    const tick = (now) => {
+      if (!num.isConnected) { root.classList.remove('is-zero', 'is-counting'); return; } // they left the result
+      const k = Math.min(1, (now - t0) / dur);
+      const n = Math.round(total * (1 - Math.pow(1 - k, 3)));
+      num.textContent = String(n);
+      setMascot(n);
+      if (k < 1) return requestAnimationFrame(tick);
+      root.classList.remove('is-counting');
+      confetti();
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // ---------------------------------------------------------------------------
   // Entry card in the buy box
   // ---------------------------------------------------------------------------
   const renderEntries = () => {
@@ -89,8 +382,8 @@
       el.classList.toggle('is-done', done);
       el.innerHTML = done
         ? `<span class="quiz-entry__text"><strong>Your quiz code: ${QUIZ.code}</strong><span>${fmtA(QUIZ.off)} off your first box. Applied at checkout on one box.</span></span>
-           <button type="button" class="quiz-entry__btn" data-quiz-open>See my routine ${ARR}</button>`
-        : `<span class="quiz-entry__text"><strong>How would aura fit into your current skin routine?</strong><span>${COUNT} questions and your email, about a minute. ${fmtA(QUIZ.off)} off your first box at the end.</span></span>
+           <button type="button" class="quiz-entry__btn" data-quiz-open>See my score ${ARR}</button>`
+        : `<span class="quiz-entry__text"><strong>What does your skin routine score out of 100?</strong><span>${COUNT} questions and your email, about a minute. ${fmtA(QUIZ.off)} off your first box at the end.</span></span>
            <button type="button" class="quiz-entry__btn" data-quiz-open>Take the quiz ${ARR}</button>`;
     });
   };
@@ -151,7 +444,7 @@
           </label>`).join('')}
         </div>
       </fieldset>
-      <button type="button" class="btn btn--block quiz__next" data-quiz-next${sel.length ? '' : ' disabled'}>${last ? 'See my routine' : 'Continue'} ${ARR}</button>
+      <button type="button" class="btn btn--block quiz__next" data-quiz-next${sel.length ? '' : ' disabled'}>${last ? 'See my score' : 'Continue'} ${ARR}</button>
       <p class="quiz__fine">${last ? 'Last one.' : step === 0 ? 'Takes less than a minute.' : `${STEPS.length - step - 1} more after this.`}</p>`;
   };
 
@@ -179,8 +472,8 @@
       </div>
       <div class="quiz__progress" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS.length}" aria-valuenow="${STEPS.length}" aria-label="Quiz progress"><span style="width:100%"></span></div>
       <form class="quiz__email" data-quiz-email novalidate>
-        <h2 class="display d-md">Your routine is ready.</h2>
-        <p class="quiz__sub">Join the Jing letter to see it, with your code for ${fmtA(QUIZ.off)} off your first box.</p>
+        <h2 class="display d-md">Your score is ready.</h2>
+        <p class="quiz__sub">Join the Jing letter to see it, with your routine and your code for ${fmtA(QUIZ.off)} off your first box.</p>
         <label for="quizEmail" class="sr-only">Email address</label>
         <input id="quizEmail" type="email" required placeholder="Email address" autocomplete="email" inputmode="email">
         <label class="quiz__consent">
@@ -189,7 +482,7 @@
           <span>Yes, send me the Jing letter by email: launches, recipes and research notes, occasionally.</span>
         </label>
         <p class="quiz__msg label" role="status" hidden></p>
-        <button type="submit" class="btn btn--block quiz__next">See my routine ${ARR}</button>
+        <button type="submit" class="btn btn--block quiz__next">See my score ${ARR}</button>
         <p class="quiz__fine">Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
       </form>`;
   };
@@ -211,12 +504,33 @@
       : 'No routine yet. aura is ingested, so it does not need one: one stick, once a day.';
     const num = (i) => String(i).padStart(2, '0');
     const price = oneTimeTotal(1);
+    const { parts, total } = scoreOf(a);
+    const rank = rankOf(total);
+    const gap = parts.reduce((g, p) => (p.max - p.got > g.max - g.got ? p : g), parts[0]);
     body.innerHTML = `
       <div class="quiz__top">
-        <span class="label">Your routine</span>
+        <span class="label">Your skin routine score</span>
         <button type="button" class="quiz__back label" data-quiz-edit>Edit answers</button>
       </div>
-      <h2 class="display d-md quiz__title">${title}</h2>
+      <div class="quiz__hero">
+        <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
+        <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${bunnySVG(rank.level)}</div>
+      </div>
+      <p class="quiz__rank"><span class="label">Rank ${rank.level} of ${RANKS.length}</span><strong>${rank.name}</strong><span class="quiz__rank-next">${rank.next ? `${rank.next.name} starts at ${rank.next.min}.` : 'The top rank.'}</span></p>
+      ${radarSVG(parts)}
+      <ul class="sr-only">${parts.map((p) => `<li>${p.name}: ${p.got} out of ${p.max}</li>`).join('')}</ul>
+      <p class="quiz__gap">${gap.max - gap.got ? `Most points left: ${gap.name}, ${gap.got} of ${gap.max}. ${gap.full}` : 'Every point taken.'}</p>
+      <p class="quiz__fine quiz__fine--left">This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.</p>
+      <div class="quiz__share">
+        <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, rank ${rank.name}, with a drawing of a bunny." width="1080" height="1920">
+        <div class="quiz__share-text">
+          <strong>Put it on your story.</strong>
+          <span>Save the picture, add it to your Instagram story and tag ${IG}.</span>
+          <button type="button" class="btn quiz__share-btn" data-quiz-share hidden>Share my score ${ARR}</button>
+          <button type="button" class="btn btn--outline quiz__share-btn" data-quiz-save>Download the picture</button>
+        </div>
+      </div>
+      <h3 class="display d-md quiz__title">${title}</h3>
       <p class="quiz__sub">${lede}</p>
       <ol class="quiz__routine">
         ${topical.map((t, i) => `<li><span class="quiz__num">${num(i + 1)} · Topical</span><span class="quiz__name">${NAME[t]}</span></li>`).join('')}
@@ -236,13 +550,18 @@
       <button type="button" class="btn btn--block quiz__next" data-quiz-use>Use my code · ${fmtA(price)} ${ARR}</button>
       ${mailedTo ? `<p class="quiz__fine quiz__sent">We’ve emailed your routine and code to ${esc(mailedTo)}.</p>` : ''}
       <p class="quiz__fine">One-time orders of one box, once per customer, during the pre-sale. It takes the place of ${PRESALE.code}; the two do not add up. Two boxes stay ${fmtA(presaleTotal(2))} with ${PRESALE.code}. Not for Every 30 days.</p>`;
+    buildCard(total, rank, parts);
+    return total;
   };
 
   let atEmail = false;
   const show = (result, email) => {
     atEmail = !!email;
-    if (email) renderEmail(); else if (result) renderResult(); else renderStep();
+    root.classList.remove('is-zero', 'is-counting');
+    let total = null;
+    if (email) renderEmail(); else if (result) total = renderResult(); else renderStep();
     root.classList.toggle('is-result', !!result);
+    if (total !== null) celebrate(total);
     root.querySelector('.quiz__panel').scrollTop = 0;
     const field = email && body.querySelector('#quizEmail');
     (field || body).focus({ preventScroll: true });
@@ -268,7 +587,7 @@
     const first = !quizEarned();
     quizEarn();
     save();
-    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), drink: answers.drink, tools: (answers.tools || []).join(','), habit: answers.habit });
+    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), drink: answers.drink, tools: (answers.tools || []).join(','), habit: answers.habit, water: answers.water, move: answers.move, score: scoreOf(answers).total, rank: rankOf(scoreOf(answers).total).name });
     renderEntries();
     document.dispatchEvent(new CustomEvent('aura:quiz'));
     show(true);
@@ -314,6 +633,8 @@
     }
     if (t.matches('[data-quiz-edit]')) { step = 0; return show(false); }
     if (t.matches('[data-quiz-use]')) return use();
+    if (t.matches('[data-quiz-save]')) return saveCard();
+    if (t.matches('[data-quiz-share]')) return shareCard();
     if (t.matches('[data-quiz-next]')) {
       const s = STEPS[step];
       if (!picked(s).length) return;
