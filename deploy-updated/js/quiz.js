@@ -567,7 +567,7 @@
         </div>
       </div>
       <div class="quiz__follow">
-        <strong>Follow us.</strong>
+        <strong>Join the Jing skin community</strong>
         <div class="quiz__follow-links">
           <a class="btn btn--outline quiz__follow-btn" href="https://www.instagram.com/jingherbal/" target="_blank" rel="noopener" data-quiz-follow="instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
           <a class="btn btn--outline quiz__follow-btn" href="https://www.tiktok.com/@jingherbal" target="_blank" rel="noopener" data-quiz-follow="tiktok"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M16.6 3c.3 2.1 1.6 3.6 3.9 3.9v3a7.6 7.6 0 0 1-3.9-1.2v6.1a5.8 5.8 0 1 1-5.8-5.8c.3 0 .6 0 .9.1v3.1a2.8 2.8 0 1 0 1.9 2.6V3h3z"/></svg><span>TikTok</span></a>
