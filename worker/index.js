@@ -147,7 +147,7 @@ const QZ = {
 };
 const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
-// Score out of 100, rank and the rank's bunny (Tommy, 2026-12-13). The same weights as PARTS and RANKS in the
+// Score out of 100, rank and the rank's koala (Tommy, 2026-12-13). The same weights as PARTS and RANKS in the
 // site's js/quiz.js: change one, change the other. It scores the habits the visitor reported, never their
 // skin, and aura earns no points (claims register row 40). The disclaimer is that row's wording, verbatim,
 // and goes wherever the number goes. A result sent by an older copy of the quiz has no water or exercise
@@ -160,7 +160,7 @@ const QS = {
   sun: { rare: 2, some: 6, most: 10 },
   habit: { stop: 3, most: 8, easy: 12 },
   when: { none: 0, am: 6, pm: 6, both: 8 },
-  ranks: [[90, 'Grand master'], [75, 'Master'], [55, 'Practitioner'], [35, 'Apprentice'], [0, 'Skin care beginner']],
+  ranks: [[90, 'Skin PhD'], [75, 'Skin Expert'], [55, 'Skin Enthusiast'], [35, 'Skin Learner'], [0, 'Skin Beginner']],
   disclaimer: 'This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.',
 };
 // The four answers a score needs beyond the routine itself. Sleep and sun cover joined on 2026-12-13, when
@@ -264,7 +264,7 @@ ${sc ? `<tr><td style="padding:32px 28px 0">
 <p style="margin:14px 0 0;${label};color:#4a4a3a">Rank ${sc.level} of ${sc.levels}</p>
 <p style="margin:4px 0 0;${serif};font-size:30px;line-height:1.1;color:#1a1a14">${esc(sc.rank)}</p>
 </td>
-<td valign="bottom" align="right" width="132"><img src="${site}/img/email/quiz-bunny-${sc.level}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
+<td valign="bottom" align="right" width="132"><img src="${site}/img/email/quiz-koala-${sc.level}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px">
 ${sc.parts.map((p) => { const pct = Math.round((p.got / p.max) * 100); return `<tr>

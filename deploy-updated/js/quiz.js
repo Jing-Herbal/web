@@ -1,8 +1,8 @@
 /* aura — routine quiz: "How would aura fit into your current skin routine?" Tommy, 2026-12-13.
    Home shop section (index.html) and the ad page (aura.html). A card in the buy box ([data-quiz-entry])
    opens a full-screen quiz: nine questions, an email step, then a score out of 100 for the habits they reported
-   (PARTS below; it scores habits, not skin, and aura earns no points) that counts up, with a rank (RANKS), a bunny
-   for each rank (bunnySVG) and a
+   (PARTS below; it scores habits, not skin, and aura earns no points) that counts up, with a rank (RANKS), a koala
+   for each rank (koalaImg) and a
    picture of the score to save or share to an Instagram story, the visitor's own routine with aura beside it
    and the code QUIZ.code (js/data.js). Nothing is priced here: the amounts come from QUIZ, PRICE and
    oneTimeTotal() in js/data.js. Load after data.js and offer.js.
@@ -195,76 +195,39 @@
     </svg>`;
   };
 
-  // Rank (Tommy, 2026-12-13): a name for the band the score falls in, each with its own bunny (bunnySVG below). Bottom and top names are Tommy's; the three between are Jing's. Like the score, it names the routine
+  // Rank (Tommy, 2026-12-13): a name for the band the score falls in, each with its own koala (koalaImg below). The names are Tommy's (2026-12-13 evening); "Skin Learner" is Jing's suggestion for the gap he left at rank 2. Like the score, it names the routine
   // (how much of it there is, how settled), never the skin. Band names and edges are Jing's own.
   const RANKS = [
-    { min: 90, name: 'Grand master' },
-    { min: 75, name: 'Master' },
-    { min: 55, name: 'Practitioner' },
-    { min: 35, name: 'Apprentice' },
-    { min: 0, name: 'Skin care beginner' },
+    { min: 90, name: 'Skin PhD' },
+    { min: 75, name: 'Skin Expert' },
+    { min: 55, name: 'Skin Enthusiast' },
+    { min: 35, name: 'Skin Learner' },
+    { min: 0, name: 'Skin Beginner' },
   ];
   const rankOf = (total) => {
     const i = RANKS.findIndex((r) => total >= r.min);
     return { ...RANKS[i], level: RANKS.length - i, next: RANKS[i - 1] || null };
   };
 
-  // The bunny (Tommy, 2026-12-13; it was a dog for an hour): one drawing, five states, one per rank. 1 studying
-  // (glasses, an open book), 2 a training headband, 3 a white jacket and belt, 4 a master's robe, 5 cross-legged
-  // in robes, eyes closed, with a halo. Every colour is an attribute, not a class, so the same markup can be
-  // drawn into the story picture and the email's pictures; the movement is CSS (.bun--N in css/site.css) and is
-  // page-only. It is a mascot for the rank. It says nothing about skin and nothing about aura.
-  const BUN = { fur: '#EBD3BF', light: '#faf6ee', pink: '#E59A86', ink: '#1a1a14', clay: '#A3512F', dark: '#7A3B28', gold: '#C99A3B' };
-  const bunnySVG = (level) => {
-    const b = BUN;
-    const eyes = level === 5
-      ? `<path d="M77 87q7 6 14 0M109 87q7 6 14 0" fill="none" stroke="${b.ink}" stroke-width="3" stroke-linecap="round"/>`
-      : `<circle cx="84" cy="${level === 1 ? 89 : 86}" r="5" fill="${b.ink}"/><circle cx="116" cy="${level === 1 ? 89 : 86}" r="5" fill="${b.ink}"/><circle cx="85.5" cy="${level === 1 ? 87.5 : 84.5}" r="1.6" fill="#fff"/><circle cx="117.5" cy="${level === 1 ? 87.5 : 84.5}" r="1.6" fill="#fff"/>`;
-    const glasses = level === 1 ? `<g fill="none" stroke="${b.ink}" stroke-width="2.2"><circle cx="84" cy="88" r="10.5"/><circle cx="116" cy="88" r="10.5"/><path d="M94.5 88h11"/></g>` : '';
-    const band = level === 2 ? `<path d="M61 76q39-15 78 0l-1 9q-38-14-76 0z" fill="${b.clay}"/><path d="M137 78l15-5-3 9 10 4-21 1z" fill="${b.clay}"/>` : '';
-    const robe = level === 3 ? b.light : level === 4 ? b.clay : b.dark;
-    const trim = level === 3 ? b.clay : level === 4 ? b.light : b.gold;
-    const sitting = `
-        <circle cx="138" cy="172" r="9" fill="${b.light}"/>
-        <ellipse cx="100" cy="153" rx="36" ry="36" fill="${level >= 3 ? robe : b.fur}"${level === 3 ? ` stroke="${b.fur}" stroke-width="2"` : ''}/>
-        ${level < 3 ? `<ellipse cx="100" cy="160" rx="20" ry="22" fill="${b.light}"/>` : `<path d="M84 121L100 152L116 121" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 158q35 11 70 0v10q-35 11-70 0z" fill="${level === 3 ? b.clay : b.dark}"/>`}
-        <ellipse cx="78" cy="187" rx="15" ry="8" fill="${b.fur}"/><ellipse cx="122" cy="187" rx="15" ry="8" fill="${b.fur}"/>
-        ${level === 1 ? `<path d="M64 150l36 9 36-9v27l-36 9-36-9z" fill="${b.clay}"/><path d="M69 154l31 8v20l-31-8zM131 154l-31 8v20l31-8z" fill="${b.light}"/><path d="M76 162l18 4.5M76 169l18 4.5M124 162l-18 4.5M124 169l-18 4.5" stroke="${b.fur}" stroke-width="2" stroke-linecap="round"/><circle cx="63" cy="166" r="8" fill="${b.fur}"/><circle cx="137" cy="166" r="8" fill="${b.fur}"/>`
-          : `<ellipse cx="70" cy="150" rx="8" ry="13" transform="rotate(14 70 150)" fill="${level >= 3 ? robe : b.fur}"/><ellipse cx="130" cy="150" rx="8" ry="13" transform="rotate(-14 130 150)" fill="${level >= 3 ? robe : b.fur}"/>`}`;
-    const lotus = `
-        <ellipse cx="100" cy="181" rx="54" ry="14" fill="${robe}"/>
-        <ellipse cx="100" cy="152" rx="35" ry="34" fill="${robe}"/>
-        <path d="M84 121L100 152L116 121" fill="none" stroke="${trim}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M66 160q34 10 68 0v9q-34 10-68 0z" fill="${trim}"/>
-        <path d="M52 183q48 12 96 0" fill="none" stroke="${trim}" stroke-width="3" stroke-linecap="round"/>
-        <ellipse cx="55" cy="176" rx="10" ry="7" fill="${b.fur}"/><ellipse cx="145" cy="176" rx="10" ry="7" fill="${b.fur}"/>
-        <circle cx="68" cy="164" r="7.5" fill="${b.fur}"/><circle cx="132" cy="164" r="7.5" fill="${b.fur}"/>`;
-    const star = (x, y, r) => `<path class="bun__spark" d="M${x} ${y - r}q1 ${r - 1} ${r} ${r}q-${r - 1} 1-${r} ${r}q-1-${r - 1}-${r}-${r}q${r - 1}-1 ${r}-${r}z" fill="${b.gold}"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" class="bun bun--${level}" aria-hidden="true">
-      <ellipse class="bun__shadow" cx="100" cy="195" rx="${level === 5 ? 46 : 54}" ry="4.5" fill="${b.ink}" opacity=".08"/>
-      <g class="bun__all">
-        ${level === 5 ? `<g class="bun__halo"><circle cx="100" cy="84" r="62" fill="${b.gold}" opacity=".16"/><circle cx="100" cy="84" r="62" fill="none" stroke="${b.gold}" stroke-width="2" opacity=".55"/></g>` : ''}
-        ${level === 5 ? lotus : sitting}
-        <g class="bun__head">
-          <g class="bun__ears">
-            <ellipse cx="82" cy="40" rx="11" ry="33" transform="rotate(-8 82 40)" fill="${b.fur}"/><ellipse cx="82" cy="42" rx="5" ry="23" transform="rotate(-8 82 42)" fill="${b.pink}"/>
-            <ellipse cx="118" cy="40" rx="11" ry="33" transform="rotate(8 118 40)" fill="${b.fur}"/><ellipse cx="118" cy="42" rx="5" ry="23" transform="rotate(8 118 42)" fill="${b.pink}"/>
-          </g>
-          <ellipse cx="100" cy="88" rx="40" ry="34" fill="${b.fur}"/>
-          ${band}
-          <circle cx="73" cy="100" r="6.5" fill="${b.pink}" opacity=".55"/><circle cx="127" cy="100" r="6.5" fill="${b.pink}" opacity=".55"/>
-          ${eyes}${glasses}
-          <path d="M96 96h8l-4 4.5z" fill="${b.dark}"/>
-          <path d="M100 100v3M94 105q3 3 6-2q3 5 6 2" fill="none" stroke="${b.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-      </g>
-      ${level === 5 ? star(34, 60, 7) + star(170, 44, 5) + star(164, 128, 6) : ''}
-    </svg>`;
-  };
+  // The koala (Tommy, 2026-12-13 evening; before it a bunny, and for an hour a dog). Five pictures, one per rank,
+  // in the fluffy 3D style of the picture Tommy supplied: grey fur, cream belly and inner ears, a big black nose,
+  // a tuft on top. They were generated from that picture (Nano Banana Pro) and cut out of a green background;
+  // they are pictures, not drawings, so there is no SVG here any more. The same files serve the page, the story
+  // picture, the result email and the account page.
+  // The base koala is the same in all five (same face, eyes, fur, size); only what it wears and holds differs.
+  // 1 a T-shirt, holding a burger. 2 a training headband. 3 a marathon runner (singlet, race
+  // bib "42", running shoes, sweatband). 4 a cap and sunglasses. 5 a bucket hat between the ears, a black red
+  // light mask, a folded umbrella in one paw and a handled tumbler with a straw in the other (no brand mark on it).
+  // The movement is CSS on the whole picture (.koa--N in css/site.css) and is page-only. It is a mascot for the
+  // rank: it says nothing about skin and nothing about aura.
+  const koalaSrc = (level) => `img/email/quiz-koala-${level}.png`;
+  const koalaImg = (level) => `<img class="koa koa--${level}" src="${koalaSrc(level)}" width="480" height="480" alt="" decoding="async">`;
+  // Fetched ahead, so the picture can change mid-count without a flash
+  const preloadKoalas = () => RANKS.forEach((_, i) => { new Image().src = koalaSrc(i + 1); });
 
   // ---------------------------------------------------------------------------
   // Story image (Tommy, 2026-12-13): the score as a 1080 x 1920 picture for an Instagram story, drawn on a
-  // canvas so it can be saved or handed to the phone's share sheet. It carries the rank's bunny, the score, the rank,
+  // canvas so it can be saved or handed to the phone's share sheet. It carries the rank's koala, the score, the rank,
   // the six parts as a radar chart and the disclaimer in full (claims register row 40, condition 3: it shows wherever the number shows). Nothing about aura's effect, no botanical. The top 270 px and the
   // bottom 340 px are left clear, where the story's own controls sit.
   // ---------------------------------------------------------------------------
@@ -287,10 +250,10 @@
     text('MY SKIN ROUTINE SCORE', mid, 390, '400 27px "DM Mono", monospace', CARD.soft, 'center', '5px');
     try {
       const pic = new Image();
-      pic.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bunnySVG(rank.level));
+      pic.src = koalaSrc(rank.level);
       await pic.decode();
-      x.drawImage(pic, mid - 165, 398, 330, 330);
-    } catch { /* the picture goes without the bunny */ }
+      x.drawImage(pic, mid - 175, 388, 350, 350);
+    } catch { /* the picture goes without the koala */ }
     text(String(total), mid, 918, '400 226px "DM Serif Display", Georgia, serif', CARD.clay, 'center', '-5px');
     text('OUT OF 100', mid, 968, '400 26px "DM Mono", monospace', CARD.soft, 'center', '5px');
     text(`RANK ${rank.level} OF ${RANKS.length}`, mid, 1030, '400 25px "DM Mono", monospace', CARD.soft, 'center', '5px');
@@ -394,10 +357,11 @@
     root.classList.add('is-zero', 'is-counting');
     num.textContent = '0';
     const mascot = body.querySelector('[data-quiz-mascot]');
-    const setMascot = (n) => { // the bunny changes as the count passes each rank
+    preloadKoalas();
+    const setMascot = (n) => { // the koala changes as the count passes each rank
       const level = rankOf(n).level;
       if (!mascot || +mascot.dataset.level === level) return;
-      mascot.dataset.level = level; mascot.innerHTML = bunnySVG(level);
+      mascot.dataset.level = level; mascot.innerHTML = koalaImg(level);
       mascot.classList.remove('is-pop'); void mascot.offsetWidth; mascot.classList.add('is-pop');
     };
     setMascot(0);
@@ -558,7 +522,7 @@
       </div>
       <div class="quiz__hero">
         <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
-        <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${bunnySVG(rank.level)}</div>
+        <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(rank.level)}</div>
       </div>
       <p class="quiz__rank"><span class="label">Rank ${rank.level} of ${RANKS.length}</span><strong>${rank.name}</strong><span class="quiz__rank-next">${rank.next ? `${rank.next.name} starts at ${rank.next.min}.` : 'The top rank.'}</span></p>
       ${radarSVG(parts)}
@@ -569,7 +533,7 @@
       </div>` : `<p class="quiz__gap">${total === 100 ? 'Every point taken.' : `The top rank, with ${100 - total} ${100 - total === 1 ? 'point' : 'points'} still to take.`}</p>`}
       <p class="quiz__fine quiz__fine--left">This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.</p>
       <div class="quiz__share">
-        <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, rank ${rank.name}, with a drawing of a bunny." width="1080" height="1920">
+        <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, rank ${rank.name}, with a drawing of a koala." width="1080" height="1920">
         <div class="quiz__share-text">
           <strong>Put it on your story.</strong>
           <span>Save the picture, add it to your Instagram story and tag ${IG}.</span>
