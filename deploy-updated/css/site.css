@@ -1989,6 +1989,13 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz.is-zero .quiz__radar-shape { transform: scale(0); transition: none; }
 .quiz__radar-name { font: 400 14px/1 var(--font-sans); fill: var(--ink-900); }
 .quiz__radar-pts { font: 400 12px/1 var(--font-mono); letter-spacing: .04em; fill: var(--ink-600); }
+/* The way to the next rank (gainsOf in js/quiz.js) */
+.quiz__path { margin: 18px 0 0; padding: 16px; border-radius: var(--radius-lg); border: .5px solid var(--line-strong); background: #fff; }
+.quiz__path-head { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-600); }
+.quiz__path-head strong { display: block; font: 400 22px/1.15 var(--font-serif); letter-spacing: -.01em; color: var(--ink-900); margin-bottom: 4px; }
+.quiz__path ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.quiz__path li { display: grid; grid-template-columns: 3.2em 1fr; align-items: baseline; gap: 10px; font-size: 14.5px; line-height: 1.4; }
+.quiz__path-pts { font: 500 13px/1 var(--font-mono); letter-spacing: .04em; color: var(--clay-600); }
 .quiz__gap { margin: 18px 0 0; font-size: 14.5px; line-height: 1.5; }
 .quiz__fine--left { text-align: left; }
 .quiz__share + .quiz__title { margin-top: 32px; padding-top: 28px; border-top: .5px solid var(--line); }

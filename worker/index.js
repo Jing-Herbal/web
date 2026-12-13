@@ -153,25 +153,32 @@ const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
 // and goes wherever the number goes. A result sent by an older copy of the quiz has no water or exercise
 // answer: it gets no score, and the email and the saved result go without one.
 const QS = {
-  core: { sunscreen: 10, cleanser: 6, moisturiser: 6 },
-  water: { low: 5, some: 11, good: 16, full: 20 },
-  move: { rare: 0, few: 8, some: 14, most: 20 },
-  habit: { stop: 4, most: 10, easy: 15 },
-  when: { none: 0, am: 7, pm: 7, both: 10 },
+  core: { sunscreen: 8, cleanser: 5, moisturiser: 5 }, otherMax: 7, // every other topical step is 1
+  water: { low: 4, some: 8, good: 12, full: 15 },
+  move: { rare: 0, few: 6, some: 11, most: 15 },
+  sleep: { short: 3, some: 7, full: 10 },
+  sun: { rare: 2, some: 6, most: 10 },
+  habit: { stop: 3, most: 8, easy: 12 },
+  when: { none: 0, am: 6, pm: 6, both: 8 },
   ranks: [[90, 'Grand master'], [75, 'Master'], [55, 'Practitioner'], [35, 'Apprentice'], [0, 'Skin care beginner']],
   disclaimer: 'This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.',
 };
+// The four answers a score needs beyond the routine itself. Sleep and sun cover joined on 2026-12-13, when
+// every weight was rebalanced: a result from a copy of the quiz without them gets no score.
+const QS_NEEDS = ['water', 'move', 'sleep', 'sun'];
 function quizScore(a) {
-  if (!Object.hasOwn(QS.water, a.water) || !Object.hasOwn(QS.move, a.move)) return null;
+  if (!QS_NEEDS.every((k) => Object.hasOwn(QS[k], a[k]))) return null;
   const steps = a.when === 'none' ? [] : a.steps;
   const core = steps.reduce((n, t) => n + (QS.core[t] || 0), 0);
   const tools = a.tools.length;
   const parts = [
-    { id: 'steps', name: 'Topical routine', max: 30, got: core + Math.min(8, steps.filter((t) => !QS.core[t]).length * 2) },
-    { id: 'water', name: 'Water', max: 20, got: QS.water[a.water] },
-    { id: 'move', name: 'Exercise', max: 20, got: QS.move[a.move] },
-    { id: 'habit', name: 'Consistency', max: 15, got: QS.habit[a.habit] },
-    { id: 'when', name: 'Morning and evening', max: 10, got: QS.when[a.when] },
+    { id: 'steps', name: 'Topical routine', max: 25, got: core + Math.min(QS.otherMax, steps.filter((t) => !QS.core[t]).length) },
+    { id: 'water', name: 'Water', max: 15, got: QS.water[a.water] },
+    { id: 'move', name: 'Exercise', max: 15, got: QS.move[a.move] },
+    { id: 'sleep', name: 'Sleep', max: 10, got: QS.sleep[a.sleep] },
+    { id: 'sun', name: 'Sun cover', max: 10, got: QS.sun[a.sun] },
+    { id: 'habit', name: 'Consistency', max: 12, got: QS.habit[a.habit] },
+    { id: 'when', name: 'Morning and evening', max: 8, got: QS.when[a.when] },
     { id: 'tools', name: 'Tools', max: 5, got: tools > 1 ? 5 : tools ? 3 : 0 },
   ];
   const total = parts.reduce((n, p) => n + p.got, 0);
@@ -321,17 +328,18 @@ async function handleQuizResult(request, env) {
   const src = d.answers && typeof d.answers === 'object' ? d.answers : {};
   const list = (v, allowed) => [...new Set(Array.isArray(v) ? v.filter((x) => allowed.includes(x)) : [])];
   const a = { when: src.when, drink: src.drink, habit: src.habit, steps: list(src.steps, QZ.steps), tools: list(src.tools, QZ.tools) };
-  // Water and exercise (the score): kept only when they are the quiz's own values
-  if (Object.hasOwn(QS.water, src.water) && Object.hasOwn(QS.move, src.move)) { a.water = src.water; a.move = src.move; }
+  // Water, exercise, sleep and sun cover (the score): kept only when all four are the quiz's own values
+  if (QS_NEEDS.every((k) => Object.hasOwn(QS[k], src[k]))) QS_NEEDS.forEach((k) => { a[k] = src[k]; });
   if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.drink, a.drink) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
 
   // Two jobs, neither waiting on the other: the email (Brevo) and the copy kept on the Shopify customer
-  const [mailed, saved] = await Promise.all([
+  const [mailed, saved, tagged] = await Promise.all([
     sendQuizEmail(request, env, email, a),
     saveQuizToShopify(env, email, a).catch((e) => { console.error('quiz-result: shopify save failed', e); return false; }),
+    tagBrevoContact(env, email, a).catch((e) => { console.error('quiz-result: brevo contact failed', e); return false; }),
   ]);
   // `ok` is the email, which is what the page tells the visitor about; `saved` is the Shopify copy
-  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved });
+  return json(mailed === true ? 200 : mailed, { ok: mailed === true, saved, tagged });
 }
 
 // Sends the email. true when sent, otherwise the HTTP status to answer with.
@@ -362,6 +370,28 @@ async function sendQuizEmail(request, env, email, a) {
     console.error('quiz-result: brevo error', r && r.status, r && await r.text().catch(() => ''));
     return 502;
   }
+  return true;
+}
+
+// Score and rank on the Brevo contact (Tommy, 2026-12-13), so the letter can be sent by rank. Three contact
+// attributes: QUIZ_SCORE (number), QUIZ_RANK (text) and QUIZ_DATE (date). The contact is updated, or made if
+// the sign-up form has not landed yet; it is put on no list here (js/signup.js does that, with the opt-in).
+// If Brevo answers 400 the attributes are probably not there yet: they are made once and the save retried.
+async function tagBrevoContact(env, email, a) {
+  const sc = quizScore(a);
+  if (!env.BREVO_API_KEY || !sc) return false;
+  const headers = { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  const save = () => fetch('https://api.brevo.com/v3/contacts', {
+    method: 'POST', headers,
+    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10) } }),
+  });
+  let r = await save();
+  if (r.status === 400) {
+    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date']].map(([name, type]) =>
+      fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).catch(() => null)));
+    r = await save();
+  }
+  if (!r.ok) { console.error('quiz-result: brevo contact error', r.status, await r.text().catch(() => '')); return false; }
   return true;
 }
 
@@ -407,12 +437,12 @@ async function saveQuizToShopify(env, email, a) {
   if (!env.SHOPIFY_SHOP || !env.SHOPIFY_CLIENT_ID || !env.SHOPIFY_CLIENT_SECRET) return false;
   // The address goes into a search string, so only plainly safe ones are looked up
   if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(email)) return false;
-  // v 2 adds the score: water, move, score, level (1 to 5) and the points per part. The account page shows
+  // v 3 (v 2 before sleep and sun cover): the score's answers, score, level (1 to 5) and the points per part. The account page shows
   // what is saved here, so a result keeps the score it was given even if the weights change later.
   const sc = quizScore(a);
   const value = JSON.stringify({
-    v: sc ? 2 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit,
-    ...(sc ? { water: a.water, move: a.move, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])) } : {}),
+    v: sc ? 3 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit,
+    ...(sc ? { water: a.water, move: a.move, sleep: a.sleep, sun: a.sun, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])) } : {}),
   });
   const field = { namespace: 'jing', key: 'quiz_result', type: 'json', value };
 
