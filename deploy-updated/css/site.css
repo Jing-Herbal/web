@@ -2017,8 +2017,8 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .koa { display: block; width: 100%; height: auto; transform-origin: 50% 96%; }
 .koa--1 { animation: koa-tired 4s ease-in-out infinite; }
 .koa--2 { animation: koa-hop .9s var(--ease) infinite; }
-.koa--3 { animation: koa-jog .5s ease-in-out infinite alternate; }
-.koa--4 { animation: koa-sway 3s ease-in-out infinite; }
+.koa--3 { animation: koa-sway 3s ease-in-out infinite; }
+.koa--4 { animation: koa-sway 3.3s ease-in-out infinite; }
 .koa--5 { animation: koa-sway 3.6s ease-in-out infinite; }
 @keyframes koa-pop { from { transform: scale(.86); } 60% { transform: scale(1.06); } to { transform: scale(1); } }
 @keyframes koa-tired { 0%, 100% { transform: rotate(0) scaleY(1); } 45%, 55% { transform: rotate(2deg) scaleY(.97); } 62% { transform: rotate(0) scaleY(1); } }

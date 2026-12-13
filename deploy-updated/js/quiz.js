@@ -200,7 +200,7 @@
   const RANKS = [
     { min: 90, name: 'Skin PhD' },
     { min: 75, name: 'Skin Expert' },
-    { min: 55, name: 'Skin Enthusiast' },
+    { min: 55, name: 'Skin Casual' },
     { min: 35, name: 'Skin Learner' },
     { min: 0, name: 'Skin Beginner' },
   ];
@@ -215,9 +215,10 @@
   // they are pictures, not drawings, so there is no SVG here any more. The same files serve the page, the story
   // picture, the result email and the account page.
   // The base koala is the same in all five (same face, eyes, fur, size); only what it wears and holds differs.
-  // 1 a T-shirt, holding a burger. 2 a training headband. 3 a marathon runner (singlet, race
-  // bib "42", running shoes, sweatband). 4 a cap and sunglasses. 5 a bucket hat between the ears, a black red
-  // light mask, a folded umbrella in one paw and a handled tumbler with a straw in the other (no brand mark on it).
+  // 1 a T-shirt, holding a burger. 2 a training headband. 3 "Skin Casual": a cap and sunglasses. 4 "Skin
+  // Expert": a spa headband, a bathrobe and a gua sha stone, on purpose less kit than 5. 5 a bucket hat between
+  // the ears, a black red light mask, a folded umbrella in one paw and a handled tumbler with a straw in the
+  // other (no brand mark on it). The marathon runner that was rank 3 is retired (Tommy, 2026-12-13 night).
   // The movement is CSS on the whole picture (.koa--N in css/site.css) and is page-only. It is a mascot for the
   // rank: it says nothing about skin and nothing about aura.
   const koalaSrc = (level) => `img/email/quiz-koala-${level}.png`;
@@ -275,9 +276,9 @@
       text(p.name, lx, y0, '400 25px "Instrument Sans", system-ui, sans-serif', CARD.ink, align);
       text(`${p.got} / ${p.max}`, lx, y0 + 30, '400 22px "DM Mono", monospace', CARD.soft, align, '1px');
     });
-    // The invitation (Tommy, 2026-12-13): what a viewer of the story should do. #quiz opens the quiz on the home page.
+    // The invitation (Tommy, 2026-12-13): what a viewer of the story should do. jingherbal.com/quiz is the quiz's own page.
     text('What’s your rank?', mid, 1622, '400 50px "DM Serif Display", Georgia, serif', CARD.clay);
-    text('JINGHERBAL.COM/#QUIZ', mid, 1668, '400 26px "DM Mono", monospace', CARD.ink, 'center', '4px');
+    text('JINGHERBAL.COM/QUIZ', mid, 1668, '400 26px "DM Mono", monospace', CARD.ink, 'center', '4px');
     // The disclaimer, verbatim (claims register row 40)
     ['This scores the habits you told us about, not your skin.', 'It is not a skin assessment or health advice,', 'and the weights are Jing’s own. aura is not counted.'].forEach((line, i) =>
       text(line, mid, 1722 + i * 27, '400 20px "Instrument Sans", system-ui, sans-serif', CARD.soft));
@@ -615,6 +616,7 @@
       [one, tier].forEach((i) => { if (i && !i.checked) { i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); } });
     }
     track('quiz_use_code', { quiz: 'routine' });
+    if (!form) { location.href = 'index.html#buy'; return; } // on /quiz there is no buy box: the code is kept, the home page picks it up
     close();
     const target = (form && form.querySelector('[data-code-box]')) || form;
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -710,6 +712,6 @@
     }
   }, true);
 
-  // A link can open the quiz directly: /aura?quiz=1 or #quiz
-  if (new URLSearchParams(location.search).get('quiz') === '1' || location.hash === '#quiz') open();
+  // A link can open the quiz directly: jingherbal.com/quiz (quiz.html, its own page), /aura?quiz=1 or #quiz
+  if (/\/quiz(\.html)?\/?$/.test(location.pathname) || new URLSearchParams(location.search).get('quiz') === '1' || location.hash === '#quiz') open();
 })();

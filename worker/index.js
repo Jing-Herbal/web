@@ -160,7 +160,7 @@ const QS = {
   sun: { rare: 2, some: 6, most: 10 },
   habit: { stop: 3, most: 8, easy: 12 },
   when: { none: 0, am: 6, pm: 6, both: 8 },
-  ranks: [[90, 'Skin PhD'], [75, 'Skin Expert'], [55, 'Skin Enthusiast'], [35, 'Skin Learner'], [0, 'Skin Beginner']],
+  ranks: [[90, 'Skin PhD'], [75, 'Skin Expert'], [55, 'Skin Casual'], [35, 'Skin Learner'], [0, 'Skin Beginner']],
   disclaimer: 'This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.',
 };
 // The four answers a score needs beyond the routine itself. Sleep and sun cover joined on 2026-12-13, when
