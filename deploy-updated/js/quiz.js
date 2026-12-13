@@ -297,7 +297,8 @@
       if (img) { img.src = card.url; img.closest('.quiz__share').classList.add('is-ready'); }
       // The share sheet is offered only where the browser can pass it a picture (phones, mostly)
       const share = body.querySelector('[data-quiz-share]');
-      if (share && navigator.canShare && navigator.canShare({ files: [card.file] })) share.hidden = false;
+      // A site cannot open Instagram's story composer itself; the phone's share sheet with the picture attached is the nearest thing
+      if (share && navigator.canShare && navigator.canShare({ files: [card.file] })) { share.hidden = false; const how = body.querySelector('[data-quiz-share-how]'); if (how) how.hidden = false; }
     } catch { /* no canvas: the score stays on screen, without a picture */ }
   };
   const saveCard = () => {
@@ -540,7 +541,8 @@
         <div class="quiz__share-text">
           <strong>Put it on your story.</strong>
           <span>Save the picture, add it to your Instagram story and tag ${IG}.</span>
-          <button type="button" class="btn quiz__share-btn" data-quiz-share hidden>Share my score ${ARR}</button>
+          <button type="button" class="btn quiz__share-btn" data-quiz-share hidden>Share to Instagram</button>
+          <span class="quiz__share-how" data-quiz-share-how hidden>In the share sheet, tap Instagram, then Story.</span>
           <button type="button" class="btn btn--outline quiz__share-btn" data-quiz-save>Download the picture</button>
         </div>
       </div>

@@ -2035,6 +2035,9 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz__share-text > span { font-size: 14px; line-height: 1.45; color: var(--ink-600); }
 .quiz__share-btn { margin-top: 4px; padding: 13px 18px; font-size: 12px; }
 .quiz__share-btn[hidden] { display: none; }
+.quiz__share-text > .quiz__share-how { font-size: 12.5px; }
+.quiz__share-how[hidden] { display: none; }
+@media (max-width: 480px) { .quiz__share-btn { max-width: 100%; padding: 12px 12px; font-size: 11px; letter-spacing: .06em; } }
 @media (max-width: 400px) { .quiz__share { grid-template-columns: 104px 1fr; gap: 14px; padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .quiz__radar-shape, .quiz__rank { transition: none; } }
 
