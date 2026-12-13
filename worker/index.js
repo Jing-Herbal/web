@@ -138,11 +138,15 @@ const QZ = {
   stepName: { cleanser: 'Cleanser', exfoliant: 'Exfoliant', toner: 'Toner', essence: 'Essence', serum: 'Serum', eye: 'Eye cream', moisturiser: 'Moisturiser', oil: 'Face oil', sunscreen: 'Sunscreen', mask: 'Face mask' },
   tools: ['guasha', 'roller', 'tape', 'redlight', 'microcurrent', 'massage'],
   toolName: { guasha: 'Gua sha', roller: 'Face roller', tape: 'Face tape', redlight: 'Red light therapy', microcurrent: 'Microcurrent device', massage: 'Facial massage' },
+  // The drink question left the quiz on 2026-12-13; a page still cached from before may send it, so it stays readable
   drink: { water: 'water', hot: 'coffee or tea', smoothie: 'smoothie or juice', milk: 'milk' },
+  // What they take at least once a week (question 3 since 2026-12-13). Kept for Brevo and Shopify; it earns no
+  // points and the email says nothing about it
+  take: ['collagen', 'vitc', 'zinc', 'poly', 'electro', 'ha'],
   habit: {
-    easy: 'Tie it to that drink and the habit is already there.',
+    easy: 'Tie it to a drink you already have each day and the habit is already there.',
     most: 'Take it at the same time each day, so it becomes a habit rather than a decision.',
-    stop: 'Keep the box in sight, where you make the drink. Take it at the same time each day, so it becomes a habit rather than a decision.',
+    stop: 'Keep the box in sight, where you make your drinks. Take it at the same time each day, so it becomes a habit rather than a decision.',
   },
 };
 const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
@@ -204,10 +208,11 @@ function quizEmail(a, offer, site) {
   const tools = QZ.tools.filter((t) => a.tools.includes(t));
   const drink = QZ.drink[a.drink];
   const n = topical.length, m = tools.length;
-  const title = a.when === 'am' ? `Morning, in your ${drink}.`
-    : a.when === 'pm' ? `Evening, in your ${drink}.`
-    : a.when === 'both' ? `Morning or evening, in your ${drink}.`
-    : `One step, in your ${drink}.`;
+  const into = drink ? `in your ${drink}` : 'stirred into a drink';
+  const title = a.when === 'am' ? `Morning, ${into}.`
+    : a.when === 'pm' ? `Evening, ${into}.`
+    : a.when === 'both' ? `Morning or evening, ${into}.`
+    : `One step, ${into}.`;
   const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
   const lede = has
     ? `Your routine has ${has}. aura is ingested, so it can sit alongside any of them, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
@@ -218,7 +223,7 @@ function quizEmail(a, offer, site) {
     ...tools.map((t, i) => [`${num(n + i + 1)} · Tool`, QZ.toolName[t]]),
   ];
   const auraNum = `${num(n + m + 1)} · Ingested · Any time`;
-  const how = `One stick, stirred into at least 250 mL of ${drink}. About a minute.`;
+  const how = `One stick, stirred into at least 250 mL of ${drink || 'water or another drink'}. About a minute.`;
   const notes = [
     ['Keeping it up', QZ.habit[a.habit]],
     ['What is in a stick', 'Each stick has 60 mg of vitamin C. Vitamin C contributes to normal collagen formation for the normal function of skin.'],
@@ -327,10 +332,11 @@ async function handleQuizResult(request, env) {
 
   const src = d.answers && typeof d.answers === 'object' ? d.answers : {};
   const list = (v, allowed) => [...new Set(Array.isArray(v) ? v.filter((x) => allowed.includes(x)) : [])];
-  const a = { when: src.when, drink: src.drink, habit: src.habit, steps: list(src.steps, QZ.steps), tools: list(src.tools, QZ.tools) };
+  const a = { when: src.when, habit: src.habit, steps: list(src.steps, QZ.steps), tools: list(src.tools, QZ.tools), take: list(src.take, QZ.take) };
+  if (Object.hasOwn(QZ.drink, src.drink)) a.drink = src.drink;
   // Water, exercise, sleep and sun cover (the score): kept only when all four are the quiz's own values
   if (QS_NEEDS.every((k) => Object.hasOwn(QS[k], src[k]))) QS_NEEDS.forEach((k) => { a[k] = src[k]; });
-  if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.drink, a.drink) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
+  if (!QZ.when.includes(a.when) || !Object.hasOwn(QZ.habit, a.habit)) return json(400, { ok: false, error: 'answers' });
 
   // Two jobs, neither waiting on the other: the email (Brevo) and the copy kept on the Shopify customer
   const [mailed, saved, tagged] = await Promise.all([
@@ -374,7 +380,8 @@ async function sendQuizEmail(request, env, email, a) {
 }
 
 // Score and rank on the Brevo contact (Tommy, 2026-12-13), so the letter can be sent by rank. Three contact
-// attributes: QUIZ_SCORE (number), QUIZ_RANK (text) and QUIZ_DATE (date). The contact is updated, or made if
+// attributes: QUIZ_SCORE (number), QUIZ_RANK (text) and QUIZ_DATE (date), and since question 3 changed QUIZ_TAKES
+// (text: what they take at least once a week, as the quiz's own keys, or "none"). The contact is updated, or made if
 // the sign-up form has not landed yet; it is put on no list here (js/signup.js does that, with the opt-in).
 // If Brevo answers 400 the attributes are probably not there yet: they are made once and the save retried.
 async function tagBrevoContact(env, email, a) {
@@ -383,11 +390,11 @@ async function tagBrevoContact(env, email, a) {
   const headers = { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
   const save = () => fetch('https://api.brevo.com/v3/contacts', {
     method: 'POST', headers,
-    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10) } }),
+    body: JSON.stringify({ email, updateEnabled: true, attributes: { QUIZ_SCORE: sc.total, QUIZ_RANK: sc.rank, QUIZ_DATE: new Date().toISOString().slice(0, 10), QUIZ_TAKES: a.take.length ? a.take.join(', ') : 'none' } }),
   });
   let r = await save();
   if (r.status === 400) {
-    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date']].map(([name, type]) =>
+    await Promise.all([['QUIZ_SCORE', 'float'], ['QUIZ_RANK', 'text'], ['QUIZ_DATE', 'date'], ['QUIZ_TAKES', 'text']].map(([name, type]) =>
       fetch(`https://api.brevo.com/v3/contacts/attributes/normal/${name}`, { method: 'POST', headers, body: JSON.stringify({ type }) }).catch(() => null)));
     r = await save();
   }
@@ -441,7 +448,7 @@ async function saveQuizToShopify(env, email, a) {
   // what is saved here, so a result keeps the score it was given even if the weights change later.
   const sc = quizScore(a);
   const value = JSON.stringify({
-    v: sc ? 3 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, drink: a.drink, tools: a.tools, habit: a.habit,
+    v: sc ? 3 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, ...(a.drink ? { drink: a.drink } : {}), take: a.take, tools: a.tools, habit: a.habit,
     ...(sc ? { water: a.water, move: a.move, sleep: a.sleep, sun: a.sun, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])) } : {}),
   });
   const field = { namespace: 'jing', key: 'quiz_result', type: 'json', value };

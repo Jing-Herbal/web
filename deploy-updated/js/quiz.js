@@ -48,11 +48,17 @@
       { v: 'mask', label: 'Face mask', icon: icon('<path d="M5 6c2.3-1.3 4.6-2 7-2s4.7.7 7 2v6c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5Z"/><path d="M8.5 10.5h2M13.5 10.5h2M10 15c1.3.7 2.7.7 4 0"/>') },
       { v: 'none', label: 'Nothing yet', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
     ] },
-    { id: 'drink', title: 'What do you drink most days?', sub: 'One stick stirs into at least 250 mL of it.', options: [
-      { v: 'water', label: 'Water', icon: icon('<path d="M6 3h12l-1.5 18h-9Z"/><path d="M6.6 10h10.8"/>') },
-      { v: 'hot', label: 'Coffee or tea', icon: icon('<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v3M12 3v3"/>') },
-      { v: 'smoothie', label: 'Smoothie or juice', icon: icon('<path d="M6 8h12l-1.5 13h-9Z"/><path d="M5 8h14M14 8l2-6"/>') },
-      { v: 'milk', label: 'Milk or a milk alternative', icon: icon('<path d="M8 3h8v3l2 4v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l2-4Z"/><path d="M6 13h12"/>') },
+    // What they take (Tommy, 2026-12-13, in place of "What do you drink most days?"). Asked plainly, with no
+    // "for your skin": the list makes no claim about any of them. It earns no points and the result says nothing
+    // about the answers (aura contains vitamin C, and aura is not counted). It goes to Brevo and Shopify only.
+    { id: 'take', title: 'What do you consume at least once a week?', sub: 'Choose all that apply.', multi: true, none: 'none', options: [
+      { v: 'collagen', label: 'Collagen powders', icon: icon('<rect x="6" y="9" width="12" height="12" rx="2"/><path d="M8 9V6h8v3M9 14h6"/>') },
+      { v: 'vitc', label: 'Vitamin C', icon: icon('<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7"/>') },
+      { v: 'zinc', label: 'Zinc', icon: icon('<circle cx="12" cy="12" r="8"/><path d="M6.5 15.5l11-7"/>') },
+      { v: 'poly', label: 'Polysaccharides', icon: icon('<path d="M7 5l3 1.7v3.6L7 12l-3-1.7V6.7Z"/><path d="M17 12l3 1.7v3.6L17 19l-3-1.7v-3.6Z"/><path d="M10 10.3l4 3.4"/>') },
+      { v: 'electro', label: 'Electrolytes', icon: icon('<path d="M13 3 6 13h5l-1 8 7-10h-5Z"/>') },
+      { v: 'ha', label: 'Hyaluronic acid', icon: icon('<path d="M12 3c3.5 4.2 5.5 7.3 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.3 8.5 7.2 12 3Z"/>') },
+      { v: 'none', label: 'None', icon: icon('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>') },
     ] },
     // Water and exercise (Tommy, 2026-12-13, for the score out of 100). Asked as habits; the result says nothing about what they do for skin.
     { id: 'water', title: 'How much water do you drink a day?', sub: 'Plain water, on most days. A glass is about 250 mL.', options: [
@@ -100,11 +106,26 @@
   const NAME = { cleanser: 'Cleanser', exfoliant: 'Exfoliant', toner: 'Toner', essence: 'Essence', serum: 'Serum', eye: 'Eye cream', moisturiser: 'Moisturiser', oil: 'Face oil', sunscreen: 'Sunscreen', mask: 'Face mask' };
   const TOOLS = ['guasha', 'roller', 'tape', 'redlight', 'microcurrent', 'massage'];
   const TOOL = { guasha: 'Gua sha', roller: 'Face roller', tape: 'Face tape', redlight: 'Red light therapy', microcurrent: 'Microcurrent device', massage: 'Facial massage' };
-  const DRINK = { water: 'water', hot: 'coffee or tea', smoothie: 'smoothie or juice', milk: 'milk' };
+  // A picture for each question (Tommy, 2026-12-13), shown in the left column: still lifes of the thing asked
+  // about, with no product, no person and no lettering. The email step keeps the open box; the result shows the
+  // swirl film. Made with GPT Image 2.5; originals and prompts in 01-Products/Aura/Assets/web/quiz-questions/.
+  const BOX = { src: 'img/pack-white-open.jpg', alt: 'The aura box, opened: thirty sticks standing inside.' };
+  const PIC = {
+    when: 'A bathroom shelf by a window, morning light on one side and evening on the other.',
+    steps: 'Plain skincare bottles, a jar and a tube in a row on a stone tray.',
+    take: 'Dishes of powder and capsules, a scoop, tablets and a glass of water on linen.',
+    water: 'A glass carafe and a full glass of water in sunlight.',
+    tools: 'A gua sha stone, a face roller and a massage stone on a folded towel.',
+    move: 'Running shoes, a rolled exercise mat, a towel and a water bottle on a wooden floor.',
+    sleep: 'An unmade bed with linen sheets in soft morning light.',
+    sun: 'A straw hat, sunglasses and a plain tube on a towel in dappled shade.',
+    habit: 'A glass, a spoon and a kettle set out on a tray on a kitchen bench.',
+  };
+  const picOf = (id) => (PIC[id] ? { src: `img/quiz/q-${id}.jpg`, alt: PIC[id] } : BOX);
   const HABIT = {
-    easy: 'Tie it to that drink and the habit is already there.',
+    easy: 'Tie it to a drink you already have each day and the habit is already there.',
     most: 'Take it at the same time each day, so it becomes a habit rather than a decision.',
-    stop: 'Keep the box in sight, where you make the drink. Take it at the same time each day, so it becomes a habit rather than a decision.',
+    stop: 'Keep the box in sight, where you make your drinks. Take it at the same time each day, so it becomes a habit rather than a decision.',
   };
 
   // ---------------------------------------------------------------------------
@@ -415,7 +436,7 @@
       <button type="button" class="quiz__close label" data-quiz-close>Close <span aria-hidden="true">✕</span></button>
     </div>
     <div class="quiz__grid">
-      <figure class="quiz__media"><img src="img/pack-white-open.jpg" alt="The aura box, opened: thirty sticks standing inside." loading="lazy"></figure>
+      <figure class="quiz__media"><img data-quiz-pic src="img/pack-white-open.jpg" alt="The aura box, opened: thirty sticks standing inside." loading="lazy"><video data-quiz-swirl src="img/swirl.mp4" poster="img/swirl-poster.jpg" muted playsinline preload="none" aria-label="The aura box spins in through a ring of water and lands among its ingredients."></video></figure>
       <div class="quiz__panel"><div class="quiz__inner" data-quiz-body tabindex="-1"></div></div>
     </div>`;
   document.body.appendChild(root);
@@ -499,18 +520,17 @@
   const renderResult = () => {
     const a = answers;
     const topical = a.when === 'none' ? [] : TOPICAL.filter((t) => (a.steps || []).includes(t));
-    const drink = DRINK[a.drink];
     const n = topical.length;
-    const title = a.when === 'am' ? `Morning, in your ${drink}.`
-      : a.when === 'pm' ? `Evening, in your ${drink}.`
-      : a.when === 'both' ? `Morning or evening, in your ${drink}.`
-      : `One step, in your ${drink}.`;
+    const title = a.when === 'am' ? 'Morning, stirred into a drink.'
+      : a.when === 'pm' ? 'Evening, stirred into a drink.'
+      : a.when === 'both' ? 'Morning or evening, stirred into a drink.'
+      : 'One step, stirred into a drink.';
     const tools = TOOLS.filter((t) => (a.tools || []).includes(t));
     const m = tools.length;
     const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
-    const lede = has
-      ? `Your routine has ${has}. aura is ingested, so it can sit alongside any of them, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
-      : 'No routine yet. aura is ingested, so it does not need one: one stick, once a day.';
+    // Tommy, 2026-12-13: the sentence about aura, the motto and the three notes came off the result; the buy card
+    // follows the routine table
+    const about = has ? `Your routine has ${has}.` : 'No routine yet.';
     const num = (i) => String(i).padStart(2, '0');
     const price = oneTimeTotal(1);
     const { parts, total } = scoreOf(a);
@@ -547,27 +567,45 @@
         </div>
       </div>
       <h3 class="display d-md quiz__title">${title}</h3>
-      <p class="quiz__sub">${lede}</p>
+      <p class="quiz__sub">${about}</p>
       <ol class="quiz__routine">
         ${topical.map((t, i) => `<li><span class="quiz__num">${num(i + 1)} · Topical</span><span class="quiz__name">${NAME[t]}</span></li>`).join('')}
         ${tools.map((t, i) => `<li><span class="quiz__num">${num(n + i + 1)} · Tool</span><span class="quiz__name">${TOOL[t]}</span></li>`).join('')}
-        <li class="is-aura"><span class="quiz__num">${num(n + m + 1)} · Ingested · Any time</span><span class="quiz__name"><span class="wordmark">aura</span></span><span class="quiz__how">One stick, stirred into at least 250 mL of ${drink}. About a minute.</span></li>
+        <li class="is-aura"><span class="quiz__num">${num(n + m + 1)} · Ingested · Any time</span><span class="quiz__name"><span class="wordmark">aura</span></span><span class="quiz__how">One stick, stirred into at least 250 mL of water or another drink. About a minute.</span></li>
       </ol>
-      ${n + m ? '<p class="quiz__motto">A step added, not a step replaced.</p>' : ''}
-      <ul class="quiz__notes">
-        <li><strong>Keeping it up.</strong> ${HABIT[a.habit]}</li>
-        <li><strong>What is in a stick.</strong> Each stick has 60 mg of vitamin C. Vitamin C contributes to normal collagen formation for the normal function of skin.</li>
-        <li><strong>When to judge it.</strong> Take it daily and assess at 8–12 weeks. That is when to judge it, not a promise of what you’ll see.</li>
-      </ul>
+      <!-- Quick buy card (Tommy, 2026-12-13). Eyebrow and description are the buy box's own, claims register rows 5 and 35, verbatim -->
+      <div class="quiz__buy">
+        <div class="quiz__buy-head">
+          <img src="img/pack-white.jpg" alt="The aura box." width="96" height="96" loading="lazy">
+          <div class="quiz__buy-text">
+            <div class="quiz__buy-title"><span class="wordmark">aura</span><span class="label">AU–01 · Botanical Daily Blend</span></div>
+            <p>Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
+          </div>
+        </div>
       <div class="quiz__code">
         <span class="quiz__code-text"><strong>${fmtA(QUIZ.off)} off your first box</strong><span>${fmtA(PRICE.single)} less ${fmtA(QUIZ.off)}: ${fmtA(price)} for one box.</span></span>
         <button type="button" class="lp-code__chip" data-quiz-copy aria-label="Copy code ${QUIZ.code}"><span class="lp-code__val">${QUIZ.code}</span><span class="lp-code__copy">${COPY}<em>Copy</em></span></button>
       </div>
-      <button type="button" class="btn btn--block quiz__next" data-quiz-use>Use my code · ${fmtA(price)} ${ARR}</button>
+        <div class="quiz__buy-cta">
+          <button type="button" class="btn quiz__next" data-quiz-use>Use my code · ${fmtA(price)} ${ARR}</button>
+          <a class="btn btn--outline" href="index.html#formula" data-quiz-more>Learn more</a>
+        </div>
+      </div>
       ${mailedTo ? `<p class="quiz__fine quiz__sent">We’ve emailed your routine and code to ${esc(mailedTo)}.</p>` : ''}
       <p class="quiz__fine">One-time orders of one box, once per customer, during the pre-sale. It takes the place of ${PRESALE.code}; the two do not add up. Two boxes stay ${fmtA(presaleTotal(2))} with ${PRESALE.code}. Not for Every 30 days.</p>`;
     buildCard(total, rank, parts);
     return total;
+  };
+
+  // The left-hand picture becomes the swirl film once the result shows (Tommy, 2026-12-13). As in the gallery it
+  // plays once from the start and holds on its last frame; reduced motion gets the poster only. Hidden on phones
+  // with the rest of that column.
+  const swirl = (on) => {
+    const v = root.querySelector('[data-quiz-swirl]');
+    if (!v) return;
+    if (on && v.offsetParent !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.preload = 'auto'; v.currentTime = 0; v.play().catch(() => {});
+    } else v.pause();
   };
 
   let atEmail = false;
@@ -577,6 +615,12 @@
     let total = null;
     if (email) renderEmail(); else if (result) total = renderResult(); else renderStep();
     root.classList.toggle('is-result', !!result);
+    swirl(!!result);
+    // The left-hand picture follows the question; the next one is fetched ahead so the change does not flash
+    const pic = root.querySelector('[data-quiz-pic]');
+    const want = result || email ? BOX : picOf(STEPS[step].id);
+    if (pic && !pic.src.endsWith(want.src)) { pic.src = want.src; pic.alt = want.alt; }
+    if (!result && !email && STEPS[step + 1] && pic && pic.offsetParent !== null) new Image().src = picOf(STEPS[step + 1].id).src;
     if (total !== null) celebrate(total);
     root.querySelector('.quiz__panel').scrollTop = 0;
     const field = email && body.querySelector('#quizEmail');
@@ -603,13 +647,22 @@
     const first = !quizEarned();
     quizEarn();
     save();
-    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), drink: answers.drink, tools: (answers.tools || []).join(','), habit: answers.habit, water: answers.water, move: answers.move, sleep: answers.sleep, sun: answers.sun, score: scoreOf(answers).total, rank: rankOf(scoreOf(answers).total).name });
+    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), take: (answers.take || []).join(','), tools: (answers.tools || []).join(','), habit: answers.habit, water: answers.water, move: answers.move, sleep: answers.sleep, sun: answers.sun, score: scoreOf(answers).total, rank: rankOf(scoreOf(answers).total).name });
     renderEntries();
     document.dispatchEvent(new CustomEvent('aura:quiz'));
     show(true);
   };
 
   // Use my code: choose one box, one-time, and go to the buy button
+  const more = (e) => {
+    track('quiz_learn_more', { quiz: 'routine' });
+    const target = document.querySelector('#formula');
+    if (!target) return; // no such section here (/quiz, /aura): the link goes to the home page's
+    e.preventDefault();
+    close();
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const use = () => {
     const form = document.querySelector('#buy, #lpOffer');
     if (form) {
@@ -639,6 +692,7 @@
     body.querySelector('[data-quiz-next]').disabled = !picked(s).length;
   });
   root.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-quiz-more]')) return more(e); // a link, not a button
     const t = e.target.closest('button');
     if (!t) return;
     if (t.matches('[data-quiz-close]')) return close();
