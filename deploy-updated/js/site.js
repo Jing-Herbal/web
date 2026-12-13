@@ -563,22 +563,49 @@
   // ---------------------------------------------------------------------------
   // Gallery
   // ---------------------------------------------------------------------------
+  // The first shot is the X-ray: the box on white, with three registered layers under it
+  // (inner box, see-through, structure) revealed in bands left of a handle. Source: 01-Products/Aura/Assets/web/white-hover/.
+  const XRAY = [
+    { key: 'lines', src: 'img/xray-lines.jpg', tag: 'Structure' },
+    { key: 'glass', src: 'img/xray-glass.jpg', tag: '30 sticks' },
+    { key: 'carton', src: 'img/xray-carton.jpg', tag: 'Inner box' },
+  ];
   const SHOTS = [
-    { src: 'img/studio-clay.jpg', alt: 'The aura box on a plaster plinth.' },
-    { src: 'img/box-powder.jpg', alt: 'The aura box in a mound of powder with sticks.' },
-    { src: 'img/stick-pour-wide.jpg', alt: 'Powder swirling through a glass.' },
+    { xray: true, src: 'img/pack-white.jpg', alt: 'The aura box on white. Hover or drag to see the inner box, the 30 sticks inside, and its structure.' },
+    { src: 'img/pack-white-open.jpg', alt: 'The aura box opened: sleeve off, lid off, the sticks standing in the cream neck band.' },
+    // The swirl (Tommy, 2026-12-13): the box spins in through a ring of water and lands among the
+    // ingredients. From 05-Growth/Campaigns/2026-12-presale-story/spin-v1.mp4; it replaces the plinth shot.
+    { video: 'img/swirl.mp4', src: 'img/swirl-poster.jpg', alt: 'The aura box spins in through a ring of water and lands among tremella, goji, longan, acerola and schisandra, with a stick beside it.' },
+    // The routine graphic (Tommy, 2026-12-13), in place of the box-in-powder photo: slide 6 of the
+    // "How to take aura" carousel, 05-Growth/Campaigns/2026-11-how-to-take-aura/. Shown whole, never cropped.
+    { src: 'img/routine.jpg', graphic: true, alt: 'Your typical skincare routine: cleanser, toner, serum, moisturiser and sunscreen in order, with aura, one stick, alongside any step. A step added, not a step replaced.' },
+    // The tear, pour and stir film (Tommy, 2026-12-13), in place of the pour photo: img/sci-pour.mp4, as in
+    // the science section. Thumbnail and poster: a mid-pour frame (img/pour-poster.jpg).
+    { video: 'img/sci-pour.mp4', src: 'img/pour-poster.jpg', alt: 'A hand tears open an aura stick, pours it into a glass of milk and stirs.' },
     { src: 'img/stick-mound.jpg', alt: 'An aura stick on a mound of powder.' },
     { src: 'img/label-panel.jpg?v=3', alt: 'The back panel: nutrition information, ingredients with percentages, directions and advisory.' },
   ];
+  // A gallery video plays once from the start each time its slide is shown and holds on its last
+  // frame (the poster); it stops when another slide is chosen. Reduced motion: the poster only.
+  const playSwirl = (root) => root.querySelectorAll('video').forEach((v) => {
+    if (v.classList.contains('is-active') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.preload = 'auto'; v.currentTime = 0; v.play().catch(() => {});
+    } else v.pause();
+  });
   const thumbs = $('#thumbs');
   const main = $('#galleryMain');
   thumbs.innerHTML = SHOTS.map((s, i) => `<button type="button" class="thumb${i ? '' : ' is-active'}" role="tab" aria-selected="${!i}" aria-label="Image ${i + 1}">${s.slot ? '<span class="gallery__slot is-active label" style="position:static;height:100%;font-size:8px;padding:4px">Soon</span>' : `<img src="${s.src}" alt="" loading="lazy">`}</button>`).join('');
   main.innerHTML = SHOTS.map((s, i) => s.slot
     ? `<div class="gallery__slot label${i ? '' : ' is-active'}">${s.slot}</div>`
-    : `<img src="${s.src}" alt="${s.alt}" class="${i ? '' : 'is-active'}" loading="lazy">`).join('');
+    : s.xray
+      ? `<div class="xray${i ? '' : ' is-active'}"><img src="${s.src}" alt="${s.alt}">${XRAY.map((l) => `<img class="xray__l" data-l="${l.key}" src="${l.src}" alt="">`).join('')}${XRAY.map((l) => `<span class="xray__tag label" data-l="${l.key}">${l.tag}</span>`).join('')}<span class="xray__chip label">${matchMedia('(hover: hover)').matches ? 'Hover' : 'Drag'} to look inside</span><span class="xray__handle" aria-hidden="true"><span class="xray__knob"></span></span></div>`
+      : s.video
+        ? `<video src="${s.video}" poster="${s.src}" class="${i ? '' : 'is-active'}" muted playsinline preload="none" aria-label="${s.alt}"></video>`
+        : `<img src="${s.src}" alt="${s.alt}" class="${[i ? '' : 'is-active', s.graphic ? 'is-graphic' : ''].join(' ').trim()}" loading="lazy">`).join('');
   const showShot = (i) => {
     $$('.thumb', thumbs).forEach((t, j) => { t.classList.toggle('is-active', j === i); t.setAttribute('aria-selected', String(j === i)); });
     [...main.children].forEach((m, j) => m.classList.toggle('is-active', j === i));
+    playSwirl(main);
   };
   thumbs.addEventListener('click', (e) => { const t = e.target.closest('.thumb'); if (t) showShot($$('.thumb', thumbs).indexOf(t)); });
   let sx = null;
@@ -590,6 +617,63 @@
     const cur = $$('.thumb', thumbs).findIndex((t) => t.classList.contains('is-active'));
     showShot((cur + (dx < 0 ? 1 : -1) + SHOTS.length) % SHOTS.length);
   });
+
+  // X-ray: h is the handle's position, 0–100 % of the frame. Right of it, the box as sold;
+  // left of it, bands of fixed width (BAND %) for the inner box and the see-through layer,
+  // and the structure layer in whatever is left.
+  const xr = $('.xray', main);
+  if (xr) {
+    const BAND = 18;
+    const layer = (k) => $(`.xray__l[data-l="${k}"]`, xr);
+    const tag = (k) => $(`.xray__tag[data-l="${k}"]`, xr);
+    let h = 0, anim = 0;
+    const draw = (v) => {
+      h = Math.max(0, Math.min(100, v));
+      const b = Math.max(0, h - BAND), a = Math.max(0, h - 2 * BAND);
+      const spans = { lines: [0, a], glass: [a, b], carton: [b, h] };
+      Object.entries(spans).forEach(([k, [l, r]]) => {
+        layer(k).style.clipPath = `inset(0 ${100 - r}% 0 ${l}%)`;
+        const t = tag(k);
+        t.style.left = `${(l + r) / 2}%`;
+        t.style.opacity = r - l > 12 ? 1 : 0;
+      });
+      xr.style.setProperty('--h', `${h}%`);
+      xr.classList.toggle('is-on', h > 0.5);
+    };
+    const tween = (to, ms = 600) => {
+      cancelAnimationFrame(anim);
+      const from = h, t0 = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        draw(from + (to - from) * e);
+        if (p < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    const at = (e) => { const r = xr.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+    let dragging = false;
+    xr.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || dragging) { cancelAnimationFrame(anim); draw(at(e)); }
+    });
+    xr.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') tween(0); });
+    xr.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      dragging = true; xr.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); draw(at(e));
+    });
+    const end = (e) => { if (dragging) { dragging = false; e.stopPropagation(); } };
+    xr.addEventListener('pointerup', end);
+    xr.addEventListener('pointercancel', end);
+    draw(0);
+    // Once, when the shop first comes into view: sweep the handle in to show the bands, then back out.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const io = new IntersectionObserver((ents) => {
+        if (!ents[0].isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => { if (h === 0) { tween(66, 1100); setTimeout(() => { if (!xr.matches(':hover') && !dragging) tween(0, 900); }, 2600); } }, 500);
+      }, { threshold: 0.6 });
+      io.observe(xr);
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Buy box

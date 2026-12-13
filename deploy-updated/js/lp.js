@@ -36,22 +36,38 @@
   // Gallery: swipe or tap. The first image is preloaded; the rest load lazily.
   // ---------------------------------------------------------------------------
   const SHOTS = [
-    { src: 'img/studio-clay.jpg', alt: 'The aura box on a plaster plinth.' },
-    { src: 'img/box-powder.jpg', alt: 'The aura box in a mound of powder with sticks.' },
-    { src: 'img/stick-pour-wide.jpg', alt: 'Powder swirling through a glass.' },
+    // The swirl (Tommy, 2026-12-13), in place of the plinth shot: see js/site.js
+    { video: 'img/swirl.mp4', src: 'img/swirl-poster.jpg', alt: 'The aura box spins in through a ring of water and lands among tremella, goji, longan, acerola and schisandra, with a stick beside it.' },
+    // The routine graphic (Tommy, 2026-12-13), in place of the box-in-powder photo: slide 6 of the
+    // "How to take aura" carousel, 05-Growth/Campaigns/2026-11-how-to-take-aura/. Shown whole, never cropped.
+    { src: 'img/routine.jpg', graphic: true, alt: 'Your typical skincare routine: cleanser, toner, serum, moisturiser and sunscreen in order, with aura, one stick, alongside any step. A step added, not a step replaced.' },
+    // The tear, pour and stir film (Tommy, 2026-12-13), in place of the pour photo: img/sci-pour.mp4, as in
+    // the science section. Thumbnail and poster: a mid-pour frame (img/pour-poster.jpg).
+    { video: 'img/sci-pour.mp4', src: 'img/pour-poster.jpg', alt: 'A hand tears open an aura stick, pours it into a glass of milk and stirs.' },
     { src: 'img/stick-mound.jpg', alt: 'An aura stick on a mound of powder.' },
     { src: 'img/label-panel.jpg?v=3', alt: 'The back panel: nutrition information, ingredients with percentages, directions and advisory.' },
   ];
   const main = $('#lpMain');
   const thumbs = $('#lpThumbs');
-  main.innerHTML = SHOTS.map((s, i) => `<img src="${s.src}" alt="${s.alt}"${i ? ' loading="lazy"' : ' fetchpriority="high" class="is-active"'}>`).join('');
+  main.innerHTML = SHOTS.map((s, i) => s.video
+    ? `<video src="${s.video}" poster="${s.src}" muted playsinline preload="${i ? 'none' : 'auto'}" aria-label="${s.alt}"${i ? '' : ' class="is-active"'}></video>`
+    : `<img src="${s.src}" alt="${s.alt}"${s.graphic ? ' data-graphic' : ''}${i ? ' loading="lazy"' : ' fetchpriority="high" class="is-active"'}>`).join('');
+  // A gallery video plays once from the start each time its slide is shown, then holds on its last
+  // frame (the poster). Reduced motion: the poster only.
+  const playVideos = () => main.querySelectorAll('video').forEach((v) => {
+    if (v.classList.contains('is-active') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.preload = 'auto'; v.currentTime = 0; v.play().catch(() => {});
+    } else v.pause();
+  });
   thumbs.innerHTML = SHOTS.map((s, i) => `<button type="button" role="tab" aria-selected="${!i}" aria-label="Image ${i + 1}" class="${i ? '' : 'is-active'}"><img src="${s.src}" alt="" loading="lazy"></button>`).join('');
   let cur = 0;
   const show = (i) => {
     cur = (i + SHOTS.length) % SHOTS.length;
     [...main.children].forEach((m, j) => m.classList.toggle('is-active', j === cur));
     [...thumbs.children].forEach((t, j) => { t.classList.toggle('is-active', j === cur); t.setAttribute('aria-selected', String(j === cur)); });
+    playVideos();
   };
+  playVideos();
   thumbs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show([...thumbs.children].indexOf(b)); });
   let sx = null;
   main.addEventListener('pointerdown', (e) => (sx = e.clientX));

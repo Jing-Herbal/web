@@ -637,6 +637,30 @@ a.card:hover .card__media img { transform: scale(1.04); }
 .gallery__main { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-lg); overflow: hidden; background: var(--cream-100); }
 .gallery__main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.03); transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
 .gallery__main img.is-active { opacity: 1; transform: none; }
+/* Gallery video (the swirl): placed like the photos, framed on the box and stick */
+/* A graphic (the routine slide) is shown whole on its own cream, never cropped */
+.gallery__main img.is-graphic { object-fit: contain; background: #F5EDDA; }
+.gallery__main > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-slow) var(--ease); }
+.gallery__main > video.is-active { opacity: 1; }
+.gallery__main > video[src*="swirl"] { object-position: 50% 62%; }
+.gallery__main > video:not(.is-active) { pointer-events: none; }
+/* X-ray, first gallery slide (js/site.js). Layers are registered to pack-white.jpg. */
+.gallery__main .xray { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity var(--dur-slow) var(--ease); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.gallery__main .xray.is-active { opacity: 1; }
+/* Hidden slides sit on top in the stack: let the pointer through them to the active one */
+.gallery__main > img:not(.is-active), .gallery__main > .xray:not(.is-active) { pointer-events: none; }
+.gallery__main .xray img { opacity: 1; transform: none; transition: none; pointer-events: none; -webkit-user-drag: none; }
+.gallery__main .xray .xray__l { clip-path: inset(0 100% 0 0); }
+.xray__tag { position: absolute; bottom: 24px; transform: translateX(-50%); white-space: nowrap; font-size: 9.5px; color: var(--ink-600); transition: opacity var(--dur-base) var(--ease); pointer-events: none; }
+.xray__tag[data-l="lines"] { color: rgba(246, 241, 232, .78); }
+.xray__chip { position: absolute; left: 18px; bottom: 18px; padding: 6px 10px; border-radius: 999px; background: var(--ink, #211C15); color: #F6F1E8; font-size: 9.5px; pointer-events: none; transition: opacity var(--dur-base) var(--ease); }
+.xray.is-on .xray__chip { opacity: 0; }
+.xray__handle { position: absolute; top: 0; bottom: 0; left: var(--h, 0%); width: 1px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 .5px rgba(33, 28, 21, .18); opacity: 0; transition: opacity var(--dur-base) var(--ease); pointer-events: none; }
+.xray.is-on .xray__handle { opacity: 1; }
+.xray__knob { position: absolute; top: 50%; left: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px rgba(33, 28, 21, .18); }
+.xray__knob::before, .xray__knob::after { content: ''; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border: solid #211C15; border-width: 0 0 1.5px 1.5px; }
+.xray__knob::before { left: 10px; transform: rotate(45deg); }
+.xray__knob::after { right: 10px; transform: rotate(-135deg); }
 .gallery__slot { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(135deg, var(--cream-100) 0 12px, var(--cream-200) 12px 24px); color: var(--ink-600); opacity: 0; transition: opacity var(--dur-slow) var(--ease); text-align: center; padding: 24px; }
 .gallery__slot.is-active { opacity: 1; }
 
@@ -1824,6 +1848,9 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .lp-presale__tag--line { background: transparent; color: var(--clay-500); box-shadow: inset 0 0 0 1px var(--clay-500); }
 .lp-presale__note { margin: 0 0 12px; font-size: 14px; color: var(--ink-900); }
 .lp-new { position: absolute; top: 14px; left: 14px; z-index: 2; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--clay-500); color: var(--cream-50); font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; transform: rotate(-12deg); box-shadow: 0 2px 8px rgba(33,28,21,.18); pointer-events: none; }
+/* The badge steps aside while the routine graphic is showing, so it does not cover its heading */
+.lp-new { transition: opacity var(--dur-base) var(--ease); }
+:is(.gallery__main, .lp-gallery__main):has(> :is(.is-graphic, [data-graphic]).is-active) ~ .lp-new { opacity: 0; }
 .lp-ships, .lp-ships + .lp-under { display: block; width: 100%; margin: 12px 0 0; text-align: center; font: 500 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-900); }
 .lp-ships + .lp-under { margin-top: 6px; }
 /* Home page: the offer sits inside .buy, whose gap already spaces it */
