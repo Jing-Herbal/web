@@ -121,6 +121,9 @@
     sun: 'A straw hat, sunglasses and a plain tube on a towel in dappled shade.',
     habit: 'A glass, a spoon and a kettle set out on a tray on a kitchen bench.',
   };
+  // The opening screen shows a face, not the pack (Tommy, 2026-12-14): a bare, unretouched face, with no product
+  // in frame. Generated, so it is nobody's likeness. Original and prompt are filed with the question pictures.
+  const FACE = { src: 'img/quiz/q-intro.jpg', alt: 'A woman with a bare face and her hair pulled back, in a cream linen shirt.' };
   const picOf = (id) => (PIC[id] ? { src: `img/quiz/q-${id}.jpg`, alt: PIC[id] } : BOX);
   const HABIT = {
     easy: 'Tie it to a drink you already have each day and the habit is already there.',
@@ -640,7 +643,7 @@
       <button type="button" class="quiz__close label" data-quiz-close>Close <span aria-hidden="true">✕</span></button>
     </div>
     <div class="quiz__grid">
-      <figure class="quiz__media"><img data-quiz-pic src="img/pack-white-open.jpg" alt="The aura box, opened: thirty sticks standing inside." loading="lazy"><video data-quiz-swirl src="img/swirl.mp4" poster="img/swirl-poster.jpg" muted playsinline preload="none" aria-label="The aura box spins in through a ring of water and lands among its ingredients."></video></figure>
+      <figure class="quiz__media"><img data-quiz-pic src="${FACE.src}" alt="${FACE.alt}" loading="lazy"><video data-quiz-swirl src="img/swirl.mp4" poster="img/swirl-poster.jpg" muted playsinline preload="none" aria-label="The aura box spins in through a ring of water and lands among its ingredients."></video></figure>
       <div class="quiz__panel"><div class="quiz__inner" data-quiz-body tabindex="-1"></div></div>
     </div>`;
   document.body.appendChild(root);
@@ -891,9 +894,12 @@
     swirl(!!result);
     // The left-hand picture follows the question; the next one is fetched ahead so the change does not flash
     const pic = root.querySelector('[data-quiz-pic]');
-    const want = result || email || intro ? BOX : picOf(STEPS[step].id);
+    const want = intro && !result && !email ? FACE : result || email ? BOX : picOf(STEPS[step].id);
     if (pic && !pic.src.endsWith(want.src)) { pic.src = want.src; pic.alt = want.alt; }
-    if (!result && !email && !intro && STEPS[step + 1] && pic && pic.offsetParent !== null) new Image().src = picOf(STEPS[step + 1].id).src;
+    if (!result && !email && pic && pic.offsetParent !== null) {
+      const ahead = intro ? STEPS[0] : STEPS[step + 1];
+      if (ahead) new Image().src = picOf(ahead.id).src;
+    }
     if (total !== null) celebrate(total);
     root.querySelector('.quiz__panel').scrollTop = 0;
     const field = email && body.querySelector('#quizEmail');
