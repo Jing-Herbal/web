@@ -2013,6 +2013,35 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz.is-zero .quiz__radar-shape { transform: scale(0); transition: none; }
 .quiz__radar-name { font: 400 14px/1 var(--font-sans); fill: var(--ink-900); }
 .quiz__radar-pts { font: 400 12px/1 var(--font-mono); letter-spacing: .04em; fill: var(--ink-600); }
+/* Research notes on the radar chart (NOTES in js/quiz.js), 2026-12-14 */
+.quiz__radar-wrap { position: relative; }
+.quiz__radar-part { cursor: help; outline: none; }
+.quiz__radar-part rect { fill: transparent; transition: fill var(--dur-fast) var(--ease); }
+.quiz__radar-part .quiz__radar-name { text-decoration: underline dotted var(--ink-600); text-underline-offset: 3px; }
+.quiz__radar-part:hover rect, .quiz__radar-part[aria-expanded="true"] rect { fill: var(--cream-200); }
+.quiz__radar-part:focus-visible rect { fill: var(--cream-200); stroke: var(--clay-400); stroke-width: 2; }
+.quiz__tip { position: absolute; z-index: 3; width: min(320px, 100%); padding: 14px 16px; border-radius: var(--radius-lg); background: var(--ink-900); color: var(--cream-50); box-shadow: var(--shadow-lift); pointer-events: none; font-size: 13.5px; line-height: 1.5; animation: quiz-in var(--dur-fast) var(--ease); }
+.quiz__tip[hidden] { display: none; }
+.quiz__radar-icon, .quiz__tip-icon svg { fill: none; stroke: var(--clay-600); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.quiz__tip-icon { float: left; display: grid; place-items: center; width: 38px; height: 38px; margin-right: 12px; border-radius: 50%; background: rgba(250, 249, 245, .12); }
+.quiz__tip-icon svg { width: 20px; height: 20px; stroke: var(--cream-50); }
+.quiz__tip p { clear: both; }
+.quiz__tip-dots { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: 1px; }
+.quiz__tip-dots b { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.quiz__tip-dots--strong { color: #E5533D; }
+.quiz__tip-dots--emerging { color: #F0A23B; }
+.quiz__tip-dots--limited { color: #6FA8DC; }
+.quiz__tip strong { display: block; font: 400 19px/1.2 var(--font-serif); letter-spacing: -.01em; }
+.quiz__tip-grade { display: block; margin-top: 6px; font: 400 11px/1.4 var(--font-mono); letter-spacing: .06em; color: var(--cream-300); }
+.quiz__tip-grade em { font-style: normal; text-transform: uppercase; letter-spacing: .12em; margin-right: 6px; opacity: .7; }
+.quiz__tip p { margin: 10px 0 0; }
+.quiz__tip-rec em { display: block; font: 400 10.5px/1.4 var(--font-mono); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--cream-300); opacity: .8; }
+.quiz__tip-src { display: block; margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--line-on-clay-soft); font-size: 11.5px; line-height: 1.45; color: var(--cream-400); }
+.quiz__radar-hint { margin-top: 4px; }
+.quiz__title--next { margin-top: 32px; }
+.quiz__title--next + .quiz__buy { margin-top: 16px; }
+.quiz.is-counting .quiz__radar-hint { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .quiz__tip { animation: none; } }
 /* The way to the next rank (gainsOf in js/quiz.js) */
 .quiz__path { margin: 18px 0 0; padding: 16px; border-radius: var(--radius-lg); border: .5px solid var(--line-strong); background: #fff; }
 .quiz__path-head { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-600); }
@@ -2022,8 +2051,6 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz__path-pts { font: 500 13px/1 var(--font-mono); letter-spacing: .04em; color: var(--clay-600); }
 .quiz__gap { margin: 18px 0 0; font-size: 14.5px; line-height: 1.5; }
 .quiz__fine--left { text-align: left; }
-.quiz__title--next { margin-top: 32px; }
-.quiz__title--next + .quiz__buy { margin-top: 16px; }
 .quiz__share + .quiz__title { margin-top: 32px; padding-top: 28px; border-top: .5px solid var(--line); }
 /* Rank, count-up and celebration (Tommy, 2026-12-13) */
 .quiz__rank { display: grid; gap: 4px; margin: 14px 0 0; transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }

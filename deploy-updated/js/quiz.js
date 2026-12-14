@@ -189,6 +189,61 @@
     return { parts, total: parts.reduce((n, p) => n + p.got, 0) };
   };
 
+  // What the research says about each part (Tommy, 2026-12-14: "can each have a hover that explains its importance
+  // and what the scientific literature recommends?"; framing chosen by him the same day: "Skin literature, graded").
+  // Shown when a part of the radar chart is hovered, focused or tapped. Claims register row 40, condition 4 as
+  // amended 2026-12-14: each note reports a named study or a named body's guidance, states how strong the evidence
+  // is before anything else (grades reworded by Tommy 2026-12-14: Various, Emerging, No research; general
+  // recommendations on their own line, `rec`), and says what the study could not show. No note says the habit will do anything for
+  // the reader's skin, none mentions aura, an ingredient or a botanical, and none names a disease. Every study
+  // here was checked against its abstract on 2026-12-14; do not add one from memory.
+  // One icon per part (Tommy, 2026-12-14: "Each category needs its own iconography"), in the line style of the
+  // answer icons. Drawn above each label on the radar chart and in the head of its note. Not on the story picture.
+  const PART_ICON = {
+    steps: '<rect x="7" y="12" width="8" height="9" rx="1.5"/><path d="M11 12V8M9.5 8h3V4.5a1.5 1.5 0 0 0-3 0Z"/><path d="M19 7c.7.9 1 1.5 1 2a1 1 0 0 1-2 0c0-.5.3-1.1 1-2Z"/>',
+    water: '<path d="M6 3h12l-1.5 18h-9Z"/><path d="M6.6 10h10.8"/>',
+    move: '<path d="M3 12h4l2.5-6 4 12 2.5-6h5"/>',
+    sleep: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/><path d="M15 4h4l-4 5h4"/>',
+    sun: '<path d="M3 15a9 9 0 0 1 18 0Z"/><path d="M12 15v4a2 2 0 0 0 4 0M12 4v2"/>',
+    habit: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2 2 4-4"/>',
+    when: '<circle cx="8" cy="12" r="3"/><path d="M8 5v1.5M8 17.5V19M2.5 12H1M4 8l-1-1M4 16l-1 1"/><path d="M21.5 14.5a5 5 0 0 1-6-6 5 5 0 1 0 6 6Z"/>',
+    tools: '<path d="M5 15c-1.5-4 1-9 6-10 4-.8 8 1.5 8.5 5 .4 2.5-1.5 4-3.5 3.5-1.8-.5-3 .5-4 2.5-1.2 2.4-5.8 2.5-7-1Z"/>',
+  };
+  // Dots beside the grade (Tommy, 2026-12-14): Strong four red, Emerging three orange, Limited or Indirect two
+  // blue. "Various" and "No research" have no level and so no dots. The word always shows; the dots repeat it.
+  const DOTS = { strong: 4, emerging: 3, limited: 2 };
+  const NOTES = {
+    steps: { grade: 'Various',
+      text: 'A randomised trial followed 903 Australian adults for four and a half years. The group asked to apply sunscreen every day showed no detectable increase in skin ageing. Moisturisers raise measured skin hydration in instrument studies. For cleansers and the other steps, controlled trials in healthy skin are few.',
+      src: 'Hughes et al., Annals of Internal Medicine, 2013. StatPearls, Moisturizers.' },
+    water: { grade: 'Emerging', level: 'emerging',
+      text: 'A 2018 systematic review concluded that extra water may raise hydration in the outer layer of the skin, and that its effect on dryness is not established. In one 30 day study of 49 women, the change was largest in those who drank least to begin with.',
+      rec: 'For general health, about 2.1 litres of fluid a day for women and 2.6 for men (NHMRC).',
+      src: 'Akdeniz et al., Skin Research and Technology, 2018. Palma et al., Clinical, Cosmetic and Investigational Dermatology, 2015. NHMRC Nutrient Reference Values.' },
+    move: { grade: 'Emerging', level: 'emerging',
+      text: 'In a 16 week trial of 56 sedentary middle-aged women, aerobic and resistance training both improved measured skin elasticity and upper dermal structure. Resistance training also increased dermal thickness.',
+      rec: 'For general health, 2.5 to 5 hours of moderate activity a week (Australian guidelines for adults).',
+      src: 'Nishikori et al., Scientific Reports, 2023. Australian physical activity guidelines for adults.' },
+    sleep: { grade: 'Limited', level: 'limited',
+      text: 'A study of 60 women found the skin barrier of good sleepers recovered about 30% better, 72 hours after it was disturbed, than that of poor sleepers. It compared two groups, so it cannot show cause, and a cosmetics company funded it.',
+      rec: '7 hours or more a night for adults (American Academy of Sleep Medicine and Sleep Research Society).',
+      src: 'Oyetakin-White et al., Clinical and Experimental Dermatology, 2015. Watson et al., Sleep, 2015.' },
+    sun: { grade: 'Strong', level: 'strong',
+      text: 'Ultraviolet light is the best established outside cause of visible skin ageing. A study of 298 women estimated it accounts for about 80% of visible facial ageing signs; the authors worked for a cosmetics company.',
+      rec: 'Clothing, a hat, shade, sunglasses and sunscreen whenever the UV index is 3 or above (Cancer Council Australia).',
+      src: 'Flament et al., Clinical, Cosmetic and Investigational Dermatology, 2013. Cancer Council Australia.' },
+    habit: { grade: 'Indirect', level: 'limited',
+      text: 'No trial tests consistency by itself. The nearest is the Australian sunscreen trial: the group asked to apply it every day showed 24% less skin ageing over four and a half years than the group who applied it when they chose.',
+      src: 'Hughes et al., Annals of Internal Medicine, 2013.' },
+    when: { grade: 'No research',
+      text: 'We found no trial that compares a morning and evening routine with a once a day routine in healthy skin. This weight is Jing’s own judgement.',
+      rec: 'Wash the face no more than twice a day, morning and night, and after sweating (American Academy of Dermatology).',
+      src: 'American Academy of Dermatology, Face washing 101.' },
+    tools: { grade: 'Emerging', level: 'emerging',
+      text: 'A 2022 letter in a dermatology journal looked at gua sha, rollers and facial massage and found that few of their proposed benefits had been studied. A roller study of 14 people measured blood flow, not appearance. Red light has more behind it: a randomised trial of 136 people found improved measured skin roughness and collagen density after 30 sessions.',
+      src: 'Hamp et al., Journal of Cosmetic Dermatology, 2022. Miyaji et al., Complementary Therapies in Medicine, 2018. Wunsch and Matuschka, Photomedicine and Laser Surgery, 2014.' },
+  };
+
   // Radar chart (Tommy, 2026-12-13: "not as a bar graph, but a radar chart"). One spoke per part, clockwise
   // from the top, each drawn to got / max of its own length. The same geometry draws the page's SVG and the
   // story picture's canvas. The numbers stay beside every spoke, and a hidden list repeats them for screen readers.
@@ -205,10 +260,18 @@
       const name = p.name.length > 14 && p.name.includes(' and ') ? [p.name.split(' and ')[0] + ' and', p.name.split(' and ')[1]] : [p.name];
       const lines = [...name, `${p.got} / ${p.max}`];
       const lx = cx + p.ax * (R + 14), ly = cy + p.ay * (R + 14), h = lines.length * 17;
-      const y0 = anchor !== 'middle' ? ly - h / 2 + 13 : p.ay < 0 ? ly - h + 12 : ly + 14;
-      return lines.map((t, i) => `<text x="${f(lx)}" y="${f(y0 + i * 17)}" text-anchor="${anchor}" class="${i === lines.length - 1 ? 'quiz__radar-pts' : 'quiz__radar-name'}">${t}</text>`).join('');
+      // 18 more for the part's icon, which sits above the name on the label's own edge
+      const y0 = anchor !== 'middle' ? ly - h / 2 + 13 + 9 : p.ay < 0 ? ly - h + 12 : ly + 14 + 18;
+      const ix = anchor === 'start' ? lx : anchor === 'end' ? lx - 15 : lx - 7.5;
+      // Each label is a button for its note (NOTES): a clear box behind the words makes the whole label the target
+      const w = Math.max(...lines.map((t) => t.length)) * 7.6 + 16;
+      const bx = anchor === 'start' ? lx - 8 : anchor === 'end' ? lx - w + 8 : lx - w / 2;
+      return `<g class="quiz__radar-part" data-quiz-part="${p.id}" tabindex="0" role="button" aria-expanded="false" aria-label="${p.name}: ${p.got} out of ${p.max}. What the research says.">
+        <rect x="${f(bx)}" y="${f(y0 - 36)}" width="${f(w)}" height="${h + 29}" rx="6"/>
+        <svg class="quiz__radar-icon" x="${f(ix)}" y="${f(y0 - 31)}" width="15" height="15" viewBox="0 0 24 24">${PART_ICON[p.id] || ''}</svg>
+        ${lines.map((t, i) => `<text x="${f(lx)}" y="${f(y0 + i * 17)}" text-anchor="${anchor}" class="${i === lines.length - 1 ? 'quiz__radar-pts' : 'quiz__radar-name'}">${t}</text>`).join('')}</g>`;
     }).join('');
-    return `<svg class="quiz__radar" viewBox="0 0 400 316" aria-hidden="true">
+    return `<svg class="quiz__radar" viewBox="0 0 400 316" role="group" aria-label="Your score by part">
       ${[1, 2 / 3, 1 / 3].map((k) => `<polygon points="${ring(k)}" class="quiz__radar-ring"/>`).join('')}
       ${sp.map((p) => `<line x1="${cx}" y1="${cy}" x2="${f(cx + p.ax * R)}" y2="${f(cy + p.ay * R)}" class="quiz__radar-ring"/>`).join('')}
       <g class="quiz__radar-shape"><polygon points="${sp.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}"/>${sp.map((p) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5"/>`).join('')}</g>
@@ -548,8 +611,11 @@
         </div>
         <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(rank.level)}</div>
       </div>
-      ${radarSVG(parts)}
-      <ul class="sr-only">${parts.map((p) => `<li>${p.name}: ${p.got} out of ${p.max}</li>`).join('')}</ul>
+      <div class="quiz__radar-wrap" data-quiz-radar>
+        ${radarSVG(parts)}
+        <div class="quiz__tip" data-quiz-tip role="status" hidden></div>
+      </div>
+      <p class="quiz__fine quiz__radar-hint">Hover over or tap a part for what the research says about it.</p>
       ${rank.next ? `<div class="quiz__path">
         <p class="quiz__path-head"><strong>${need} ${need === 1 ? 'point' : 'points'} to ${rank.next.name}.</strong> ${gains.reduce((n, g) => n + g.pts, 0) >= need ? 'Where they are:' : 'The biggest steps towards it:'}</p>
         <ul>${gains.map((g) => `<li><span class="quiz__path-pts">+${g.pts}</span><span>${g.text}</span></li>`).join('')}</ul>
@@ -683,6 +749,48 @@
     if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  // Research notes on the radar chart (NOTES). One box, moved to whichever part is hovered, focused or tapped. It
+  // holds no links, so it never needs the pointer inside it; a tap elsewhere, Escape or leaving the part closes it.
+  let tipFor = null;
+  const hideTip = () => {
+    const tip = body.querySelector('[data-quiz-tip]');
+    if (tip) tip.hidden = true;
+    body.querySelectorAll('[data-quiz-part][aria-expanded="true"]').forEach((g) => g.setAttribute('aria-expanded', 'false'));
+    tipFor = null;
+  };
+  const showTip = (g) => {
+    const wrap = g.closest('[data-quiz-radar]'), tip = wrap && wrap.querySelector('[data-quiz-tip]');
+    const id = g.dataset.quizPart, note = NOTES[id], part = PARTS.find((p) => p.id === id);
+    if (!tip || !note || !part) return;
+    if (tipFor !== id) track('quiz_note', { quiz: 'routine', part: id });
+    hideTip();
+    tipFor = id;
+    g.setAttribute('aria-expanded', 'true');
+    tip.innerHTML = `<span class="quiz__tip-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${PART_ICON[id] || ''}</svg></span><strong>${part.name}</strong><span class="quiz__tip-grade"><em>Evidence</em> ${note.grade}${DOTS[note.level] ? `<i class="quiz__tip-dots quiz__tip-dots--${note.level}" aria-hidden="true">${'<b></b>'.repeat(DOTS[note.level])}</i>` : ''}</span><p>${note.text}</p>${note.rec ? `<p class="quiz__tip-rec"><em>General recommendation</em> ${note.rec}</p>` : ''}<span class="quiz__tip-src">${note.src}</span>`;
+    tip.hidden = false;
+    // Under a label in the top half of the chart, over one in the bottom half; kept inside the chart's width
+    const w = wrap.getBoundingClientRect(), r = g.getBoundingClientRect();
+    const left = Math.max(0, Math.min(w.width - tip.offsetWidth, r.left - w.left + r.width / 2 - tip.offsetWidth / 2));
+    const below = r.top + r.height / 2 < w.top + w.height / 2;
+    tip.style.left = `${left}px`;
+    tip.style.top = below ? `${r.bottom - w.top + 6}px` : `${r.top - w.top - tip.offsetHeight - 6}px`;
+  };
+  const partOf = (e) => (e.target.closest ? e.target.closest('[data-quiz-part]') : null);
+  root.addEventListener('pointerover', (e) => { const g = partOf(e); if (g && e.pointerType === 'mouse' && tipFor !== g.dataset.quizPart) showTip(g); });
+  root.addEventListener('pointerout', (e) => { const g = partOf(e); if (g && e.pointerType === 'mouse' && !g.contains(e.relatedTarget) && document.activeElement !== g) hideTip(); });
+  root.addEventListener('focusin', (e) => { const g = partOf(e); if (g && g.matches(':focus-visible')) showTip(g); });
+  root.addEventListener('focusout', (e) => { if (partOf(e)) hideTip(); });
+  root.addEventListener('click', (e) => {
+    const g = partOf(e);
+    if (!g) { if (tipFor) hideTip(); return; }
+    if (tipFor === g.dataset.quizPart && e.detail && !g.matches(':hover')) return hideTip(); // a second tap closes it
+    showTip(g);
+  });
+  root.addEventListener('keydown', (e) => {
+    const g = partOf(e);
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showTip(g); } // focus may already have opened it; Escape closes
+  });
+
   root.addEventListener('change', (e) => {
     const input = e.target.closest('.quiz__opt input');
     if (!input) return;
@@ -763,10 +871,10 @@
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-quiz-open]'); if (b) open(b); });
   document.addEventListener('keydown', (e) => {
     if (root.hidden) return;
-    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    if (e.key === 'Escape') { e.stopPropagation(); if (tipFor) hideTip(); else close(); }
     if (e.key === 'Tab') {
       // Keep focus inside the quiz while it is open
-      const f = [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]')].filter((el) => el.offsetParent !== null);
+      const f = [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [data-quiz-part]')].filter((el) => el.offsetParent !== null);
       if (!f.length) return;
       const first = f[0], lastEl = f[f.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement === body)) { e.preventDefault(); lastEl.focus(); }
