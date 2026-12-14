@@ -415,8 +415,24 @@
   // terracotta, the personality's koala large, the score oversized beside a small radar chart with no labels,
   // "The [level name]", the one-liner, "What's your skin routine score?", the Jing mark and the quiz address.
   // The disclaimer stays, small, at the foot: claims register row 40, condition 3.
+  // A colour for each personality (Tommy, 2026-12-14: "each personality has its own colour background"). The
+  // colours are Jing's own picks, all deep enough for cream text; the Essentialist keeps aura's clay.
+  const CARD_HUE = {
+    allrounder: '#8C6420', biohacker: '#1F5A63', stacker: '#6A3B5C', gadget: '#7C2F33', collector: '#A14D68',
+    essentialist: '#A3512F', shade: '#A9742A', athlete: '#B9502A', hydrator: '#2E668F', ritualist: '#2E5A47',
+    freespirit: '#5C7A48', sleeper: '#43467F', nightowl: '#262B4F', earlybird: '#BD7426', minimalist: '#77716A',
+  };
+  const shade = (hex, k) => { // k < 0 darkens, k > 0 lightens
+    const n = parseInt(hex.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255];
+    return `rgb(${ch.map((v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)).join(', ')})`;
+  };
+  // The picture, as a collectable card (Tommy, 2026-12-14): a rounded card in the personality's colour on a
+  // darker ground, with a spotlight behind the koala and film grain over it. Top to bottom: the aura wordmark,
+  // the personality as the headline, the koala, the score with a small radar chart, the level, the one-liner,
+  // then "What's your skin routine score?", the address and the Jing mark, centred. The disclaimer stays, small,
+  // at the foot of the card: claims register row 40, condition 3.
   const drawCard = async (total, rank, parts, persona, liner) => {
-    const fonts = ['400 100px "DM Serif Display"', 'italic 400 100px "DM Serif Display"', '400 30px "DM Mono"', '400 30px "Instrument Sans"'];
+    const fonts = ['400 100px "DM Serif Display"', 'italic 400 100px "DM Serif Display"', '400 30px "DM Mono"', '400 30px "Instrument Sans"', '700 60px Rubik'];
     try { await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* drawn in the fallback faces */ }
     const c = document.createElement('canvas');
     c.width = CARD.w; c.height = CARD.h;
@@ -426,32 +442,6 @@
       if ('letterSpacing' in x) x.letterSpacing = spacing;
       x.fillText(t, px, y);
     };
-    const load = async (src) => { const pic = new Image(); pic.src = src; await pic.decode(); return pic; };
-    const mid = CARD.w / 2, L = 96, cream = CARD.cream, dim = 'rgba(250, 249, 245, .78)';
-    x.fillStyle = CARD.clay; x.fillRect(0, 0, CARD.w, CARD.h);
-    // A soft pool of light behind the koala
-    const glow = x.createRadialGradient(mid, 600, 40, mid, 600, 560);
-    glow.addColorStop(0, 'rgba(250, 249, 245, .22)'); glow.addColorStop(1, 'rgba(250, 249, 245, 0)');
-    x.fillStyle = glow; x.fillRect(0, 0, CARD.w, 1200);
-    try { x.drawImage(await load(koalaSrc(persona.id)), mid - 330, 262, 660, 660); } catch { /* the picture goes without the koala */ }
-    // The score, oversized, and the small radar chart beside it
-    const base = 1158;
-    text(String(total), L - 8, base, '400 300px "DM Serif Display", Georgia, serif', cream, 'left', '-8px');
-    const wNum = x.measureText(String(total)).width;
-    text('/100', L + wNum + 10, base, '400 52px "DM Mono", monospace', dim, 'left', '2px');
-    const cx = 872, cy = 1050, R = 104, sp = spokes(parts, cx, cy, R);
-    const poly = (pts) => { x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); };
-    x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .32)';
-    [1, 2 / 3, 1 / 3].forEach((k) => { poly(sp.map((p) => [cx + p.ax * R * k, cy + p.ay * R * k])); x.stroke(); });
-    sp.forEach((p) => { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + p.ax * R, cy + p.ay * R); x.stroke(); });
-    poly(sp.map((p) => [p.x, p.y]));
-    x.fillStyle = 'rgba(250, 249, 245, .34)'; x.fill();
-    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = cream; x.stroke();
-    x.fillStyle = cream; sp.forEach((p) => { x.beginPath(); x.arc(p.x, p.y, 6, 0, Math.PI * 2); x.fill(); });
-    // The level and the one-liner
-    text(`LEVEL ${rank.level} OF ${RANKS.length}`, L, 1222, '400 24px "DM Mono", monospace', dim, 'left', '5px');
-    text(`The ${rank.name}`, L - 3, 1306, '400 88px "DM Serif Display", Georgia, serif', cream, 'left', '-2px');
-    x.font = '400 36px "Instrument Sans", system-ui, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0px';
     const wrap = (str, font, max) => {
       x.font = font; if ('letterSpacing' in x) x.letterSpacing = '0px';
       const out = []; let cur = '';
@@ -459,16 +449,67 @@
       if (cur) out.push(cur);
       return out;
     };
-    const body = '400 36px "Instrument Sans", system-ui, sans-serif';
-    wrap(liner, body, CARD.w - 2 * L).slice(0, 3).forEach((t, i) => text(t, L, 1366 + i * 48, body, cream, 'left'));
-    // The invitation, the mark and the address
-    text('What’s your skin routine score?', L, 1512, 'italic 400 46px "DM Serif Display", Georgia, serif', cream, 'left');
-    try { const logo = await load('img/jing-logo-white.png'); x.globalAlpha = .9; x.drawImage(logo, CARD.w - L - 92, 1470, 92, 48); x.globalAlpha = 1; } catch { /* no mark */ }
-    text('JINGHERBAL.COM/QUIZ', L, 1560, '400 24px "DM Mono", monospace', cream, 'left', '4px');
+    const rounded = (rx, ry, rw, rh, r) => { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, r); x.arcTo(rx + rw, ry + rh, rx, ry + rh, r); x.arcTo(rx, ry + rh, rx, ry, r); x.arcTo(rx, ry, rx + rw, ry, r); x.closePath(); };
+    const load = async (src) => { const pic = new Image(); pic.src = src; await pic.decode(); return pic; };
+    const hue = CARD_HUE[persona.id] || CARD.clay, mid = CARD.w / 2, cream = CARD.cream, dim = 'rgba(250, 249, 245, .8)';
+    const K = { x: 56, y: 132, w: CARD.w - 112, h: 1640, r: 76 }, L = K.x + 68, R = K.x + K.w - 68;
+    // The ground, then the card with its shadow
+    x.fillStyle = shade(hue, -.62); x.fillRect(0, 0, CARD.w, CARD.h);
+    x.save(); x.shadowColor = 'rgba(0, 0, 0, .45)'; x.shadowBlur = 60; x.shadowOffsetY = 24;
+    rounded(K.x, K.y, K.w, K.h, K.r); x.fillStyle = hue; x.fill(); x.restore();
+    x.save(); rounded(K.x, K.y, K.w, K.h, K.r); x.clip();
+    // Spotlight behind the koala, and the corners drawn down
+    const spot = x.createRadialGradient(mid, 800, 30, mid, 800, 640);
+    spot.addColorStop(0, shade(hue, .5)); spot.addColorStop(.45, shade(hue, .14)); spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    x.globalAlpha = .95; x.fillStyle = spot; x.fillRect(K.x, K.y, K.w, K.h); x.globalAlpha = 1;
+    const vig = x.createRadialGradient(mid, 860, 520, mid, 860, 1180);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)'); vig.addColorStop(1, 'rgba(0, 0, 0, .42)');
+    x.fillStyle = vig; x.fillRect(K.x, K.y, K.w, K.h);
+    // Film grain: one small tile of noise, laid over the card
+    const tile = document.createElement('canvas'); tile.width = tile.height = 220;
+    const tx = tile.getContext('2d'), px = tx.createImageData(220, 220);
+    for (let i = 0; i < px.data.length; i += 4) { const v = Math.random() * 255; px.data[i] = px.data[i + 1] = px.data[i + 2] = v; px.data[i + 3] = 255; }
+    tx.putImageData(px, 0, 0);
+    x.globalAlpha = .1; x.globalCompositeOperation = 'overlay'; x.fillStyle = x.createPattern(tile, 'repeat'); x.fillRect(K.x, K.y, K.w, K.h);
+    x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    x.restore();
+    // The card's inner line
+    rounded(K.x + 20, K.y + 20, K.w - 40, K.h - 40, K.r - 18); x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .38)'; x.stroke();
+    // aura, then the personality as the headline
+    text('aura', mid, 264, '700 62px Rubik, system-ui, sans-serif', cream, 'center', '-2px');
+    let size = 104;
+    const head = (px2) => `400 ${px2}px "DM Serif Display", Georgia, serif`;
+    x.font = head(size); if ('letterSpacing' in x) x.letterSpacing = '-2px';
+    while (x.measureText(persona.name).width > R - L && size > 60) { size -= 2; x.font = head(size); }
+    text(persona.name, mid, 392, head(size), cream, 'center', '-2px');
+    try { x.drawImage(await load(koalaSrc(persona.id)), mid - 300, 436, 600, 600); } catch { /* the picture goes without the koala */ }
+    // The score, oversized, "/100" close beside it, and the small radar chart
+    const base = 1250;
+    text(String(total), L - 8, base, '400 270px "DM Serif Display", Georgia, serif', cream, 'left', '-8px');
+    const wNum = x.measureText(String(total)).width;
+    text('/100', L + wNum - 2, base, '400 46px "DM Mono", monospace', dim, 'left', '0px');
+    const cx = R - 104, cy = 1152, RR = 100, sp = spokes(parts, cx, cy, RR);
+    const poly = (pts) => { x.beginPath(); pts.forEach(([qx, qy], i) => (i ? x.lineTo(qx, qy) : x.moveTo(qx, qy))); x.closePath(); };
+    x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .34)';
+    [1, 2 / 3, 1 / 3].forEach((k) => { poly(sp.map((p) => [cx + p.ax * RR * k, cy + p.ay * RR * k])); x.stroke(); });
+    sp.forEach((p) => { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + p.ax * RR, cy + p.ay * RR); x.stroke(); });
+    poly(sp.map((p) => [p.x, p.y]));
+    x.fillStyle = 'rgba(250, 249, 245, .34)'; x.fill();
+    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = cream; x.stroke();
+    x.fillStyle = cream; sp.forEach((p) => { x.beginPath(); x.arc(p.x, p.y, 6, 0, Math.PI * 2); x.fill(); });
+    // The level and the one-liner
+    text(`LEVEL ${rank.level} OF ${RANKS.length} · THE ${rank.name.toUpperCase()}`, L, 1310, '400 24px "DM Mono", monospace', dim, 'left', '4px');
+    const body = '400 34px "Instrument Sans", system-ui, sans-serif';
+    wrap(liner, body, R - L).slice(0, 2).forEach((t, i) => text(t, L, 1366 + i * 46, body, cream, 'left'));
+    // The invitation, centred, with room round it
+    x.beginPath(); x.moveTo(mid - 44, 1478); x.lineTo(mid + 44, 1478); x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .5)'; x.stroke();
+    text('What’s your skin routine score?', mid, 1552, 'italic 400 50px "DM Serif Display", Georgia, serif', cream);
+    text('JINGHERBAL.COM/QUIZ', mid, 1602, '400 24px "DM Mono", monospace', cream, 'center', '5px');
+    try { const logo = await load('img/jing-logo-white.png'); x.globalAlpha = .85; x.drawImage(logo, mid - 38, 1622, 76, 40); x.globalAlpha = 1; } catch { /* no mark */ }
     // The disclaimer, verbatim (claims register row 40), the same words as under the score on the page
-    const fine = '400 20px "Instrument Sans", system-ui, sans-serif';
-    wrap('This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.', fine, CARD.w - 2 * L - 120)
-      .forEach((t, i) => text(t, L, 1606 + i * 27, fine, dim, 'left'));
+    const fine = '400 18px "Instrument Sans", system-ui, sans-serif';
+    wrap('This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.', fine, R - L)
+      .forEach((t, i) => text(t, mid, 1702 + i * 25, fine, dim));
     return c;
   };
   let card = null; // { file, url } for the score on screen
@@ -693,6 +734,36 @@
       </form>`;
   };
 
+  // What the research says about each step and tool in the routine table (Tommy, 2026-12-14: "add the why it
+  // matters and evidence to each step ... as an expandable"). Same terms as NOTES (claims register row 40,
+  // condition 4): a named study or body, its size and its limits, a grade, and nothing about aura or any
+  // botanical. Where no study was checked the note says so and the grade is "Various" or "Limited" with no
+  // source. Checked against abstracts 2026-12-14; face tape has no source Jing could cite with confidence.
+  const VARIOUS = { grade: 'Various', why: 'The evidence depends on what is in it, and we have not reviewed each product.' };
+  const STEP_NOTE = {
+    cleanser: { grade: 'Limited', level: 'limited', why: 'Controlled trials of cleansing in healthy skin are few. The American Academy of Dermatology advises washing the face morning and night, and after sweating.', src: 'American Academy of Dermatology, Face washing 101.' },
+    exfoliant: { grade: 'Emerging', level: 'emerging', why: 'In a 22 week trial of 74 women with sun-damaged skin, creams with 8% glycolic acid or 8% lactic acid did better than a plain cream on overall sun damage. The authors called the benefit modest. A later study found glycolic acid can make skin more sensitive to UV light. Scrubs were not tested.', src: 'Stiller et al., Archives of Dermatology, 1996. Kaidbey et al., Photodermatology, Photoimmunology and Photomedicine, 2003.' },
+    toner: VARIOUS, essence: VARIOUS, serum: VARIOUS, mask: VARIOUS,
+    eye: { grade: 'Limited', level: 'limited', why: 'A 2024 review of eye cream ingredients found a lack of trials of eye creams themselves and of the skin around the eye.', src: 'Hamie et al., International Journal of Women’s Dermatology, 2024.' },
+    moisturiser: { grade: 'Emerging', level: 'emerging', why: 'Moisturisers raise measured skin hydration in instrument studies. Trials in healthy skin are fewer than in dry skin.', src: 'StatPearls, Moisturizers.' },
+    oil: { grade: 'Various', why: 'It depends on the oil. In a study of 19 adults, olive oil applied for four weeks weakened the skin barrier and caused mild redness. Sunflower seed oil preserved the barrier and improved hydration.', src: 'Danby et al., Pediatric Dermatology, 2013.' },
+    sunscreen: { grade: 'Strong', level: 'strong', why: 'In a four and a half year Australian trial of 903 adults, the group asked to apply sunscreen every day showed 24% less skin ageing than the group who applied it when they chose.', src: 'Hughes et al., Annals of Internal Medicine, 2013.' },
+    guasha: { grade: 'Limited', level: 'limited', why: 'A 2022 letter in a dermatology journal looked at gua sha, rollers and facial massage and found that few of their proposed benefits had been studied.', src: 'Hamp et al., Journal of Cosmetic Dermatology, 2022.' },
+    roller: { grade: 'Limited', level: 'limited', why: 'A roller study of 14 people measured blood flow in the skin, not appearance. A 2022 letter found that few of the proposed benefits of rollers had been studied.', src: 'Miyaji et al., Complementary Therapies in Medicine, 2018. Hamp et al., Journal of Cosmetic Dermatology, 2022.' },
+    tape: { grade: 'Limited', level: 'limited', why: 'We found few controlled trials of face tape, and none we could cite with confidence.' },
+    redlight: { grade: 'Emerging', level: 'emerging', why: 'A randomised trial of 136 people found improved measured skin roughness and collagen density after 30 sessions of red light.', src: 'Wunsch and Matuschka, Photomedicine and Laser Surgery, 2014.' },
+    microcurrent: { grade: 'Limited', level: 'limited', why: 'We found no controlled trial of a home microcurrent device in healthy adults. A 2024 review of home beauty devices found the research limited next to the number of devices on sale.', src: 'Bu et al., Clinical, Cosmetic and Investigational Dermatology, 2024.' },
+    massage: { grade: 'Limited', level: 'limited', why: 'A 2022 letter in a dermatology journal looked at gua sha, rollers and facial massage and found that few of their proposed benefits had been studied.', src: 'Hamp et al., Journal of Cosmetic Dermatology, 2022.' },
+  };
+  const gradeHTML = (n) => `${n.grade}${DOTS[n.level] ? `<i class="quiz__tip-dots quiz__tip-dots--${n.level}" aria-hidden="true">${'<b></b>'.repeat(DOTS[n.level])}</i>` : ''}`;
+  const stepRow = (t, tag, name, i) => { const n = STEP_NOTE[t]; return `<li>
+          <button type="button" class="quiz__step" data-quiz-opp aria-expanded="false" aria-controls="quizStep${i}"><span class="quiz__name quiz__opp-text">${name}</span><span class="quiz__num">${tag}</span><span class="quiz__opp-plus" aria-hidden="true"></span></button>
+          <div class="quiz__opp-more" id="quizStep${i}" hidden>
+            <p><em>Why it matters</em>${n.why}</p>
+            <p class="quiz__opp-grade"><em>Evidence</em>${gradeHTML(n)}</p>
+            ${n.src ? `<p class="quiz__step-src">${n.src}</p>` : ''}
+          </div>
+        </li>`; };
   const renderResult = () => {
     const a = answers;
     const topical = a.when === 'none' ? [] : TOPICAL.filter((t) => (a.steps || []).includes(t));
@@ -719,17 +790,17 @@
         <span class="label">Your skin routine score</span>
         <button type="button" class="quiz__back label" data-quiz-edit>Edit answers</button>
       </div>
-      <div class="quiz__hero">
+      <div class="quiz__hero" style="--hue:${CARD_HUE[persona.id]}">
         <div class="quiz__hero-text">
-          <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
-          <p class="quiz__rank"><strong>The ${rank.name}</strong><span class="label">Level ${rank.level} of ${RANKS.length}</span></p>
+          <div class="quiz__who"><span class="label">Your skincare personality</span><strong>${persona.name.replace('-', '\u2011')}</strong><span>${persona.line}</span></div>
+          <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/100</span></h2>
+          <p class="quiz__level label">Level ${rank.level} of ${RANKS.length} · The ${rank.name}</p>
         </div>
         <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(persona.id)}</div>
       </div>
       <div class="quiz__after">
         <p class="quiz__summary">${summaryOf(parts, rank.next)}</p>
         <p class="quiz__away">${rank.next ? `<strong>${need} ${need === 1 ? 'point' : 'points'} away from ${rank.next.name}</strong>` : `<strong>The top level.</strong>${total === 100 ? ' Every point taken.' : ''}`}</p>
-        <div class="quiz__persona"><span class="label">Your skincare personality</span><strong>${persona.name}</strong><span>${persona.line}</span></div>
       </div>
       <div class="quiz__radar-wrap" data-quiz-radar>
         ${radarSVG(parts)}
@@ -770,9 +841,10 @@
       <h3 class="display d-md quiz__title">${title}</h3>
       <p class="quiz__sub">${about}</p>
       ${n + m ? `<ol class="quiz__routine">
-        ${topical.map((t, i) => `<li><span class="quiz__num">${num(i + 1)} · Topical</span><span class="quiz__name">${NAME[t]}</span></li>`).join('')}
-        ${tools.map((t, i) => `<li><span class="quiz__num">${num(n + i + 1)} · Tool</span><span class="quiz__name">${TOOL[t]}</span></li>`).join('')}
-      </ol>` : ''}
+        ${topical.map((t, i) => stepRow(t, `${num(i + 1)} · Topical`, NAME[t], i)).join('')}
+        ${tools.map((t, i) => stepRow(t, `${num(n + i + 1)} · Tool`, TOOL[t], n + i)).join('')}
+      </ol>
+      <p class="quiz__fine quiz__fine--left">Tap a step for what the research says about it.</p>` : ''}
       <h3 class="display d-md quiz__title quiz__title--next">Your next step.</h3>
       <!-- Quick buy card (Tommy, 2026-12-13). Eyebrow and description are the buy box's own, claims register rows 5 and 35, verbatim -->
       <div class="quiz__buy">
