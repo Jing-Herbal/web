@@ -208,11 +208,10 @@ function quizEmail(a, offer, site) {
   const tools = QZ.tools.filter((t) => a.tools.includes(t));
   const drink = QZ.drink[a.drink];
   const n = topical.length, m = tools.length;
-  const into = drink ? `in your ${drink}` : 'stirred into a drink';
-  const title = a.when === 'am' ? `Morning, ${into}.`
-    : a.when === 'pm' ? `Evening, ${into}.`
-    : a.when === 'both' ? `Morning or evening, ${into}.`
-    : `One step, ${into}.`;
+  // Tommy, 2026-12-14, as on the quiz's result screen: the heading is "Your skin routine" whatever the answers,
+  // aura is out of the routine table, and "Your next step." heads aura's own block below it.
+  const title = 'Your skin routine';
+  const next = 'Your next step.';
   const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
   const lede = has
     ? `Your routine has ${has}. aura is ingested, so it can sit alongside any of them, at any time.${a.when === 'both' ? ' Pick morning or evening and keep to it.' : ''}`
@@ -222,7 +221,7 @@ function quizEmail(a, offer, site) {
     ...topical.map((t, i) => [`${num(i + 1)} · Topical`, QZ.stepName[t]]),
     ...tools.map((t, i) => [`${num(n + i + 1)} · Tool`, QZ.toolName[t]]),
   ];
-  const auraNum = `${num(n + m + 1)} · Ingested · Any time`;
+  const auraNum = 'Ingested · Any time';
   const how = `One stick, stirred into at least 250 mL of ${drink || 'water or another drink'}. About a minute.`;
   const notes = [
     ['Keeping it up', QZ.habit[a.habit]],
@@ -246,7 +245,7 @@ function quizEmail(a, offer, site) {
     ] : []),
     title, '', lede, '',
     ...rows.map(([k, v]) => `${k}: ${v}`),
-    `${auraNum}: aura. ${how}`,
+    ...(rows.length ? [''] : []), next, '', `aura. ${auraNum}. ${how}`,
     ...(n + m ? ['', 'A step added, not a step replaced.'] : []),
     '', ...notes.map(([k, v]) => `${k}. ${v}`),
     '', `Your code: ${offer.code}`, `${fmtA(offer.off)} off your first box. ${offerLine}`, link,
@@ -281,14 +280,15 @@ ${sc.parts.map((p) => { const pct = Math.round((p.got / p.max) * 100); return `<
 <p style="margin:14px 0 0;${sans};font-size:12.5px;line-height:1.5;color:#4a4a3a">${esc(QS.disclaimer)}</p>
 </td></tr>` : ''}
 <tr><td style="padding:32px 28px 8px">
-<p style="margin:0;${label};color:#4a4a3a">Your routine</p>
-<h1 style="margin:12px 0 0;${serif};font-weight:400;font-size:30px;line-height:1.15;color:#1a1a14">${esc(title)}</h1>
+<h1 style="margin:0;${serif};font-weight:400;font-size:30px;line-height:1.15;color:#1a1a14">${esc(title)}</h1>
 <p style="margin:14px 0 0;${sans};font-size:16px;line-height:1.5;color:#4a4a3a">${esc(lede)}</p>
 </td></tr>
 <tr><td style="padding:16px 28px 0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5c9;background:#ffffff">
-${rows.map(([k, v]) => `<tr><td style="padding:12px 16px;border-bottom:1px solid #e6e2d7;${serif};font-size:19px;line-height:1.2">${esc(v)}</td><td align="right" style="padding:12px 16px;border-bottom:1px solid #e6e2d7;${label};color:#4a4a3a;white-space:nowrap">${esc(k)}</td></tr>`).join('\n')}
-<tr><td colspan="2" style="padding:16px;background:#A3512F;color:#faf9f5">
+${rows.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5c9;background:#ffffff">
+${rows.map(([k, v], i) => `<tr><td style="padding:12px 16px;${i < rows.length - 1 ? 'border-bottom:1px solid #e6e2d7;' : ''}${serif};font-size:19px;line-height:1.2">${esc(v)}</td><td align="right" style="padding:12px 16px;${i < rows.length - 1 ? 'border-bottom:1px solid #e6e2d7;' : ''}${label};color:#4a4a3a;white-space:nowrap">${esc(k)}</td></tr>`).join('\n')}
+</table>` : ''}
+<h2 style="margin:${rows.length ? '30px' : '14px'} 0 14px;${serif};font-weight:400;font-size:30px;line-height:1.15;color:#1a1a14">${esc(next)}</h2>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:16px;background:#A3512F;color:#faf9f5">
 <p style="margin:0;${label};color:#faf9f5">${esc(auraNum)}</p>
 <p style="margin:6px 0 0;${sans};font-weight:700;font-size:24px;line-height:1.1;color:#faf9f5">aura</p>
 <p style="margin:6px 0 0;${sans};font-size:15px;line-height:1.45;color:#faf9f5">${esc(how)}</p>
