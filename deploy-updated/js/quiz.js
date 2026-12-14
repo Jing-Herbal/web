@@ -121,9 +121,10 @@
     sun: 'A straw hat, sunglasses and a plain tube on a towel in dappled shade.',
     habit: 'A glass, a spoon and a kettle set out on a tray on a kitchen bench.',
   };
-  // The opening screen shows a face, not the pack (Tommy, 2026-12-14): a bare, unretouched face, with no product
-  // in frame. Generated, so it is nobody's likeness. Original and prompt are filed with the question pictures.
-  const FACE = { src: 'img/quiz/q-intro.jpg', alt: 'A woman with a bare face and her hair pulled back, in a cream linen shirt.' };
+  // The opening screen shows skin, not the pack (Tommy, 2026-12-14; changed 2026-12-15 from a portrait to a close
+  // crop of a cheek and jaw, so the subject is the skin and not the person). Bare and unretouched, no product in
+  // frame, no eyes. Generated, so it is nobody's likeness. Originals and prompts are with the question pictures.
+  const FACE = { src: 'img/quiz/q-skin.jpg', alt: 'A close view of a cheek and jawline: bare skin with visible pores and a few freckles.' };
   const picOf = (id) => (PIC[id] ? { src: `img/quiz/q-${id}.jpg`, alt: PIC[id] } : BOX);
   const HABIT = {
     easy: 'Tie it to a drink you already have each day and the habit is already there.',
