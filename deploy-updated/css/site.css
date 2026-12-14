@@ -2022,6 +2022,8 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz__path-pts { font: 500 13px/1 var(--font-mono); letter-spacing: .04em; color: var(--clay-600); }
 .quiz__gap { margin: 18px 0 0; font-size: 14.5px; line-height: 1.5; }
 .quiz__fine--left { text-align: left; }
+.quiz__title--next { margin-top: 32px; }
+.quiz__title--next + .quiz__buy { margin-top: 16px; }
 .quiz__share + .quiz__title { margin-top: 32px; padding-top: 28px; border-top: .5px solid var(--line); }
 /* Rank, count-up and celebration (Tommy, 2026-12-13) */
 .quiz__rank { display: grid; gap: 4px; margin: 14px 0 0; transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }

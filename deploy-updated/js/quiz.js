@@ -521,10 +521,9 @@
     const a = answers;
     const topical = a.when === 'none' ? [] : TOPICAL.filter((t) => (a.steps || []).includes(t));
     const n = topical.length;
-    const title = a.when === 'am' ? 'Morning, stirred into a drink.'
-      : a.when === 'pm' ? 'Evening, stirred into a drink.'
-      : a.when === 'both' ? 'Morning or evening, stirred into a drink.'
-      : 'One step, stirred into a drink.';
+    // Tommy, 2026-12-14: the heading is "Your skin routine" whatever the answers (it was "Evening, stirred into a
+    // drink." and its kin), aura's row came out of the table, and "Your next step." heads the buy card below it.
+    const title = 'Your skin routine';
     const tools = TOOLS.filter((t) => (a.tools || []).includes(t));
     const m = tools.length;
     const has = [n ? `${n} topical ${n === 1 ? 'step' : 'steps'}` : '', m ? `${m} ${m === 1 ? 'tool' : 'tools'}` : ''].filter(Boolean).join(' and ');
@@ -575,11 +574,11 @@
       </div>
       <h3 class="display d-md quiz__title">${title}</h3>
       <p class="quiz__sub">${about}</p>
-      <ol class="quiz__routine">
+      ${n + m ? `<ol class="quiz__routine">
         ${topical.map((t, i) => `<li><span class="quiz__num">${num(i + 1)} · Topical</span><span class="quiz__name">${NAME[t]}</span></li>`).join('')}
         ${tools.map((t, i) => `<li><span class="quiz__num">${num(n + i + 1)} · Tool</span><span class="quiz__name">${TOOL[t]}</span></li>`).join('')}
-        <li class="is-aura"><span class="quiz__num">${num(n + m + 1)} · Ingested · Any time</span><span class="quiz__name"><span class="wordmark">aura</span></span><span class="quiz__how">One stick, stirred into at least 250 mL of water or another drink. About a minute.</span></li>
-      </ol>
+      </ol>` : ''}
+      <h3 class="display d-md quiz__title quiz__title--next">Your next step.</h3>
       <!-- Quick buy card (Tommy, 2026-12-13). Eyebrow and description are the buy box's own, claims register rows 5 and 35, verbatim -->
       <div class="quiz__buy">
         <div class="quiz__buy-head">
