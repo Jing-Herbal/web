@@ -160,29 +160,99 @@
     { id: 'tools', name: 'Tools', max: 5,
       get: (a) => { const n = (a.tools || []).filter((t) => TOOLS.includes(t)).length; return n > 1 ? 5 : n ? 3 : 0; } },
   ];
-  // The way to the next rank (Tommy, 2026-12-13): the single changes that add points, biggest first, until they
-  // cover the gap. Each line states the scoring and nothing else: no reason, no effect (claims register row 40,
-  // condition 4). Tools are left out: row 40 marks them as the weakest part, so the quiz does not point at them.
-  const gainsOf = (a, need) => {
-    const label = (id, v) => STEPS.find((q) => q.id === id).options.find((o) => o.v === v).label;
-    const part = (id) => PARTS.find((q) => q.id === id).name;
+  // Your biggest opportunities (Tommy, 2026-12-14, in place of the next-rank card of 2026-12-13): the three single
+  // changes that add the most points, each a row that opens to "Why it matters" and "How to add it". The points
+  // are the whole of what the part still holds (its top answer less what they have). "Why" reports a named study
+  // or says the evidence is thin, with the same grade and dots as the research notes (NOTES, DOTS); "how" is
+  // where the step goes or how the answer is counted, never what it will do for the reader's skin. Claims register
+  // row 40 as amended 2026-12-14. Tools are still left out: row 40 marks them as the weakest part.
+  const OPP = {
+    water: { text: 'Drink 2 litres or more of water a day', how: 'A glass is about 250 mL, so 2 litres is eight glasses. Keep a bottle or a carafe where you work.' },
+    move: { text: 'Exercise 5 or more days a week', how: 'Anything of 30 minutes or more that raises your heart rate counts.' },
+    sleep: { text: 'Sleep 7 hours or more a night', how: 'Keep to the same time to bed and the same time to rise, most nights.' },
+    sun: { text: 'Cover up or keep to the shade most days', how: 'A hat, sleeves or shade in the middle of the day. Sunscreen is counted with your routine.' },
+    habit: { text: 'Make your routine a daily habit', how: 'Tie it to something you already do each day, and do it at the same time.' },
+    both: { part: 'when', text: 'Do your routine morning and evening', how: 'A second, shorter routine at the other end of the day counts.' },
+    start: { part: 'steps', text: 'Start a routine, morning or evening', how: 'A cleanser, then a moisturiser, at one end of the day is a routine.' },
+    sunscreen: { part: 'steps', text: 'Add sunscreen to your morning routine', how: 'It goes on last in the morning, after moisturiser. Cancer Council Australia recommends SPF 50 or 50+.',
+      grade: 'Strong', level: 'strong', why: 'In a four and a half year Australian trial of 903 adults, the group asked to apply sunscreen every day showed 24% less skin ageing than the group who applied it when they chose.' },
+    cleanser: { part: 'steps', text: 'Introduce a cleanser', how: 'It is the first step, morning and evening.',
+      grade: 'Limited', level: 'limited', why: 'Controlled trials of cleansing in healthy skin are few. The American Academy of Dermatology advises washing the face morning and night, and after sweating.' },
+    moisturiser: { part: 'steps', text: 'Add a moisturiser', how: 'It goes on after cleansing and any serum, and before sunscreen.',
+      grade: 'Emerging', level: 'emerging', why: 'Moisturisers raise measured skin hydration in instrument studies. Trials in healthy skin are fewer than in dry skin.' },
+    more: { part: 'steps', text: 'Add one more topical step', how: 'Any step on the quiz’s list counts: a serum, a toner, an exfoliant and so on. Each is one point.',
+      grade: 'Various', why: 'The evidence differs from product to product, and we have not reviewed each one.' },
+  };
+  const oppsOf = (a) => {
     const g = [];
-    Object.keys(LADDER).forEach((id) => {
-      const i = LADDER[id].indexOf(a[id]), next = LADDER[id][i + 1];
-      if (i >= 0 && next) g.push({ pts: PTS[id][next] - PTS[id][a[id]], text: `${part(id)}: ${label(id, next).toLowerCase()}` });
-    });
-    if (a.when === 'none') g.push({ pts: PTS.when.am, text: 'A routine, morning or evening' });
+    const add = (id, pts) => { if (pts > 0) g.push({ id, pts, part: OPP[id].part || id, ...OPP[id] }); };
+    Object.keys(LADDER).forEach((id) => { const top = LADDER[id][LADDER[id].length - 1]; add(id, PTS[id][top] - (PTS[id][a[id]] || 0)); });
+    if (a.when === 'none') add('start', PTS.when.am);
     else {
-      if (a.when !== 'both') g.push({ pts: PTS.when.both - PTS.when[a.when], text: 'A routine both morning and evening' });
+      add('both', PTS.when.both - PTS.when[a.when]);
       const s = topicalOf(a);
-      Object.keys(CORE).forEach((t) => { if (!s.includes(t)) g.push({ pts: CORE[t], text: `${NAME[t]} in your routine` }); });
-      if (s.filter((t) => !CORE[t]).length < OTHER_MAX) g.push({ pts: 1, text: 'One more topical step' });
+      Object.keys(CORE).forEach((t) => { if (!s.includes(t)) add(t, CORE[t]); });
+      if (s.filter((t) => !CORE[t]).length < OTHER_MAX) add('more', 1);
     }
-    g.sort((x, y) => y.pts - x.pts);
-    const out = [];
-    let sum = 0;
-    for (const x of g) { if (sum >= need || out.length === 5) break; out.push(x); sum += x.pts; }
-    return out;
+    // An evening-only routine has no morning routine to add sunscreen to
+    g.forEach((x) => { if (x.id === 'sunscreen' && a.when === 'pm') x.text = 'Add sunscreen in the morning'; });
+    return g.sort((x, y) => y.pts - x.pts).slice(0, 3);
+  };
+  // Skincare personality (Tommy, 2026-12-14): a name for the shape of the answers, beside the level. Fifteen: the
+  // first five are his names and lines, the other ten were proposed by Jing and taken by him the same day. The
+  // rules are Jing's own, the most particular first, and the first match wins; "The Minimalist" is what is left.
+  // It earns no points and says nothing about skin. Each has its own koala (koalaSrc), which is the one shown on
+  // the result and the story picture. "The Sleeping Beauty" is given for the quiz's top sleep answer, 7 hours or more.
+  const PERSONA = {
+    allrounder: ['The All-Rounder', 'No weak spots.'],
+    biohacker: ['The Biohacker', 'You optimise everything.'],
+    stacker: ['The Supplement Stacker', 'Your mornings have a line-up.'],
+    gadget: ['The Gadget Lover', 'If it lights up or rolls, you own it.'],
+    collector: ['The Product Collector', 'Your bathroom is practically a Sephora.'],
+    essentialist: ['The Essentialist', 'Three steps. The right three.'],
+    shade: ['The Shade Seeker', 'You know where the sun is at all times.'],
+    athlete: ['The Athlete', 'Your routine starts with your trainers.'],
+    hydrator: ['The Hydrator', 'Two litres down before lunch.'],
+    ritualist: ['The Ritualist', 'Consistency is your superpower.'],
+    freespirit: ['The Free Spirit', 'You start strong. Every time.'],
+    sleeper: ['The Sleeping Beauty', 'Eight hours is non-negotiable.'],
+    nightowl: ['The Night Owl', 'Your routine starts when the day ends.'],
+    earlybird: ['The Early Bird', 'Done before the kettle boils.'],
+    minimalist: ['The Minimalist', 'Less is more.'],
+  };
+  const personaOf = (a) => {
+    const s = topicalOf(a), steps = s.length;
+    const tools = (a.tools || []).filter((t) => TOOLS.includes(t));
+    const takes = (a.take || []).filter((t) => t !== 'none').length;
+    const tech = tools.some((t) => t === 'redlight' || t === 'microcurrent');
+    const core = Object.keys(CORE).every((t) => s.includes(t));
+    const id = PARTS.every((p) => p.get(a) / p.max >= .75) ? 'allrounder'
+      : tools.length >= 3 || (tech && takes >= 2) ? 'biohacker'
+      : takes >= 3 ? 'stacker'
+      : tools.length >= 2 ? 'gadget'
+      : steps >= 6 ? 'collector'
+      : core && steps <= 4 ? 'essentialist'
+      : a.sun === 'most' && s.includes('sunscreen') ? 'shade'
+      : a.move === 'most' ? 'athlete'
+      : a.water === 'full' ? 'hydrator'
+      : a.habit === 'easy' && (a.when === 'both' || steps >= 3) ? 'ritualist'
+      : a.habit === 'stop' ? 'freespirit'
+      : a.sleep === 'full' ? 'sleeper'
+      : a.when === 'pm' ? 'nightowl'
+      : a.when === 'am' ? 'earlybird'
+      : 'minimalist';
+    return { id, name: PERSONA[id][0], line: PERSONA[id][1] };
+  };
+  // One line under the level: which half of the score is the stronger, daily habits or the topical routine
+  const summaryOf = (parts, next) => {
+    const share = (ids) => { const q = parts.filter((p) => ids.includes(p.id)); return q.reduce((n, p) => n + p.got, 0) / q.reduce((n, p) => n + p.max, 0); };
+    const d = share(['water', 'move', 'sleep', 'sun', 'habit']), r = share(['steps', 'when', 'tools']);
+    const up = next ? 'could take you to the next level.' : 'are all that is left.';
+    if (d >= .8 && r >= .8) return next ? 'Your daily habits and your skincare routine are both strong. A few small changes could take you to the next level.' : 'Your daily habits and your skincare routine are both strong. There is very little left to add.';
+    if (d >= .8) return `You’ve mastered the daily habits. A few small changes to your skincare routine ${up}`;
+    if (r >= .8) return `Your skincare routine is well built. A few small changes to your daily habits ${up}`;
+    if (d < .4 && r < .4) return 'You’re at the start. A few small changes would move your score quickly.';
+    return 'A solid base. A few small changes could take you to the next level.';
   };
   const scoreOf = (a) => {
     const parts = PARTS.map((p) => ({ ...p, got: p.get(a) }));
@@ -274,7 +344,7 @@
     return `<svg class="quiz__radar" viewBox="0 0 400 316" role="group" aria-label="Your score by part">
       ${[1, 2 / 3, 1 / 3].map((k) => `<polygon points="${ring(k)}" class="quiz__radar-ring"/>`).join('')}
       ${sp.map((p) => `<line x1="${cx}" y1="${cy}" x2="${f(cx + p.ax * R)}" y2="${f(cy + p.ay * R)}" class="quiz__radar-ring"/>`).join('')}
-      <g class="quiz__radar-shape"><polygon points="${sp.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}"/>${sp.map((p) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3.5"/>`).join('')}</g>
+      <g class="quiz__radar-shape"><polygon points="${sp.map((p) => `${f(p.x)},${f(p.y)}`).join(' ')}"/>${sp.map((p) => `<circle data-quiz-dot="${p.id}" cx="${f(p.x)}" cy="${f(p.y)}" r="3.5"/>`).join('')}</g>
       ${labels}
     </svg>`;
   };
@@ -305,21 +375,48 @@
   // other (no brand mark on it). The marathon runner that was rank 3 is retired (Tommy, 2026-12-13 night).
   // The movement is CSS on the whole picture (.koa--N in css/site.css) and is page-only. It is a mascot for the
   // rank: it says nothing about skin and nothing about aura.
-  const koalaSrc = (level) => `img/email/quiz-koala-${level}.png`;
-  const koalaImg = (level) => `<img class="koa koa--${level}" src="${koalaSrc(level)}" width="480" height="480" alt="" decoding="async">`;
-  // Fetched ahead, so the picture can change mid-count without a flash
-  const preloadKoalas = () => RANKS.forEach((_, i) => { new Image().src = koalaSrc(i + 1); });
+  // Since 2026-12-14 (Tommy) the koala follows the skincare personality, not the level: fifteen pictures at
+  // img/quiz/koala-<id>.png, made the same way from the same base (originals and prompts in
+  // 00-Brand/Assets/Mascot/personality/). The five level koalas stay at img/email/ for the result email.
+  const koalaSrc = (id) => `img/quiz/koala-${id}.png`;
+  const koalaImg = (id) => `<img class="koa koa--3" src="${koalaSrc(id)}" width="480" height="480" alt="" decoding="async">`;
 
   // ---------------------------------------------------------------------------
   // Story image (Tommy, 2026-12-13): the score as a 1080 x 1920 picture for an Instagram story, drawn on a
-  // canvas so it can be saved or handed to the phone's share sheet. It carries the rank's koala, the score, the rank,
-  // the six parts as a radar chart and the disclaimer in full (claims register row 40, condition 3: it shows wherever the number shows). Nothing about aura's effect, no botanical. The top 270 px and the
+  // canvas so it can be saved or handed to the phone's share sheet. Redrawn 2026-12-14 as a terracotta poster (see
+  // drawCard). It carries the personality's koala, the score, the level, a one-liner made from the answers,
+  // the eight parts as a small radar chart and the disclaimer in full (claims register row 40, condition 3: it shows wherever the number shows). Nothing about aura's effect, no botanical. The top 270 px and the
   // bottom 340 px are left clear, where the story's own controls sit.
   // ---------------------------------------------------------------------------
   const IG = '@jingherbal';
   const CARD = { w: 1080, h: 1920, clay: '#A3512F', cream: '#faf9f5', track: '#e6e2d7', ink: '#1a1a14', soft: '#4a4a3a' };
-  const drawCard = async (total, rank, parts) => {
-    const fonts = ['700 100px Rubik', '400 100px "DM Serif Display"', '400 30px "DM Mono"', '400 30px "Instrument Sans"'];
+  // One-liner for the story picture (Tommy, 2026-12-14: "a funny, personalised one-liner"). Built from the answers:
+  // the routine first, then up to two of the habits they scored top marks for, the oddest last. It names what
+  // they do and own, never their skin. With fewer than two things to list, the personality's own line is used.
+  const linerOf = (a, persona) => {
+    const steps = topicalOf(a).length;
+    const tools = (a.tools || []).filter((t) => TOOLS.includes(t));
+    const takes = (a.take || []).filter((t) => t !== 'none').length;
+    const first = steps >= 6 ? 'a shelf full of skincare' : steps >= 3 ? 'a skincare routine' : steps ? 'a very short skincare routine' : '';
+    const rest = [
+      a.sleep === 'full' && 'a sleep schedule',
+      a.habit === 'easy' && 'a streak you refuse to break',
+      a.move === 'most' && 'trainers by the door',
+      takes >= 3 && 'a supplement line-up',
+      a.sun === 'most' && 'a hat for every forecast',
+      tools.length >= 2 ? 'a drawer full of gadgets' : tools.length === 1 && `a ${TOOL[tools[0]].toLowerCase()} you actually use`,
+      a.water === 'full' && 'a suspiciously large water bottle',
+    ].filter(Boolean).slice(-2); // the last two are the oddest
+    const list = [first, ...rest].filter(Boolean);
+    if (list.length < 2) return persona.line;
+    return `You have ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}.`;
+  };
+  // The picture (redrawn 2026-12-14 on Tommy's brief: "a piece of branded artwork", not "a miniature report"):
+  // terracotta, the personality's koala large, the score oversized beside a small radar chart with no labels,
+  // "The [level name]", the one-liner, "What's your skin routine score?", the Jing mark and the quiz address.
+  // The disclaimer stays, small, at the foot: claims register row 40, condition 3.
+  const drawCard = async (total, rank, parts, persona, liner) => {
+    const fonts = ['400 100px "DM Serif Display"', 'italic 400 100px "DM Serif Display"', '400 30px "DM Mono"', '400 30px "Instrument Sans"'];
     try { await Promise.race([Promise.all(fonts.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch { /* drawn in the fallback faces */ }
     const c = document.createElement('canvas');
     c.width = CARD.w; c.height = CARD.h;
@@ -329,51 +426,57 @@
       if ('letterSpacing' in x) x.letterSpacing = spacing;
       x.fillText(t, px, y);
     };
-    const mid = CARD.w / 2;
-    x.fillStyle = CARD.cream; x.fillRect(0, 0, CARD.w, CARD.h);
-    text('aura', mid, 332, '700 84px Rubik, system-ui, sans-serif', CARD.clay, 'center', '-3px');
-    text('MY SKIN ROUTINE SCORE', mid, 390, '400 27px "DM Mono", monospace', CARD.soft, 'center', '5px');
-    try {
-      const pic = new Image();
-      pic.src = koalaSrc(rank.level);
-      await pic.decode();
-      x.drawImage(pic, mid - 175, 388, 350, 350);
-    } catch { /* the picture goes without the koala */ }
-    text(String(total), mid, 918, '400 226px "DM Serif Display", Georgia, serif', CARD.clay, 'center', '-5px');
-    text('OUT OF 100', mid, 968, '400 26px "DM Mono", monospace', CARD.soft, 'center', '5px');
-    text(`RANK ${rank.level} OF ${RANKS.length}`, mid, 1030, '400 25px "DM Mono", monospace', CARD.soft, 'center', '5px');
-    text(rank.name, mid, 1102, '400 72px "DM Serif Display", Georgia, serif', CARD.ink);
-    // The parts as a radar chart, the numbers beside each spoke
-    const cy = 1348, R = 112, sp = spokes(parts, mid, cy, R);
+    const load = async (src) => { const pic = new Image(); pic.src = src; await pic.decode(); return pic; };
+    const mid = CARD.w / 2, L = 96, cream = CARD.cream, dim = 'rgba(250, 249, 245, .78)';
+    x.fillStyle = CARD.clay; x.fillRect(0, 0, CARD.w, CARD.h);
+    // A soft pool of light behind the koala
+    const glow = x.createRadialGradient(mid, 600, 40, mid, 600, 560);
+    glow.addColorStop(0, 'rgba(250, 249, 245, .22)'); glow.addColorStop(1, 'rgba(250, 249, 245, 0)');
+    x.fillStyle = glow; x.fillRect(0, 0, CARD.w, 1200);
+    try { x.drawImage(await load(koalaSrc(persona.id)), mid - 330, 262, 660, 660); } catch { /* the picture goes without the koala */ }
+    // The score, oversized, and the small radar chart beside it
+    const base = 1158;
+    text(String(total), L - 8, base, '400 300px "DM Serif Display", Georgia, serif', cream, 'left', '-8px');
+    const wNum = x.measureText(String(total)).width;
+    text('/100', L + wNum + 10, base, '400 52px "DM Mono", monospace', dim, 'left', '2px');
+    const cx = 872, cy = 1050, R = 104, sp = spokes(parts, cx, cy, R);
     const poly = (pts) => { x.beginPath(); pts.forEach(([px, py], i) => (i ? x.lineTo(px, py) : x.moveTo(px, py))); x.closePath(); };
-    x.lineWidth = 2; x.strokeStyle = CARD.track;
-    [1, 2 / 3, 1 / 3].forEach((k) => { poly(sp.map((p) => [mid + p.ax * R * k, cy + p.ay * R * k])); x.stroke(); });
-    sp.forEach((p) => { x.beginPath(); x.moveTo(mid, cy); x.lineTo(mid + p.ax * R, cy + p.ay * R); x.stroke(); });
+    x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .32)';
+    [1, 2 / 3, 1 / 3].forEach((k) => { poly(sp.map((p) => [cx + p.ax * R * k, cy + p.ay * R * k])); x.stroke(); });
+    sp.forEach((p) => { x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + p.ax * R, cy + p.ay * R); x.stroke(); });
     poly(sp.map((p) => [p.x, p.y]));
-    x.fillStyle = 'rgba(163, 81, 47, .28)'; x.fill();
-    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = CARD.clay; x.stroke();
-    x.fillStyle = CARD.clay; sp.forEach((p) => { x.beginPath(); x.arc(p.x, p.y, 6, 0, Math.PI * 2); x.fill(); });
-    sp.forEach((p) => {
-      const align = p.ax > .3 ? 'left' : p.ax < -.3 ? 'right' : 'center';
-      const lx = mid + p.ax * (R + 20), ly = cy + p.ay * (R + 20);
-      const y0 = align !== 'center' ? ly - 6 : p.ay < 0 ? ly - 36 : ly + 28;
-      text(p.name, lx, y0, '400 25px "Instrument Sans", system-ui, sans-serif', CARD.ink, align);
-      text(`${p.got} / ${p.max}`, lx, y0 + 30, '400 22px "DM Mono", monospace', CARD.soft, align, '1px');
-    });
-    // The invitation (Tommy, 2026-12-13): what a viewer of the story should do. jingherbal.com/quiz is the quiz's own page.
-    text('What’s your rank?', mid, 1622, '400 50px "DM Serif Display", Georgia, serif', CARD.clay);
-    text('JINGHERBAL.COM/QUIZ', mid, 1668, '400 26px "DM Mono", monospace', CARD.ink, 'center', '4px');
-    // The disclaimer, verbatim (claims register row 40)
-    ['This scores the habits you told us about, not your skin.', 'It is not a skin assessment or health advice,', 'and the weights are Jing’s own. aura is not counted.'].forEach((line, i) =>
-      text(line, mid, 1722 + i * 27, '400 20px "Instrument Sans", system-ui, sans-serif', CARD.soft));
+    x.fillStyle = 'rgba(250, 249, 245, .34)'; x.fill();
+    x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = cream; x.stroke();
+    x.fillStyle = cream; sp.forEach((p) => { x.beginPath(); x.arc(p.x, p.y, 6, 0, Math.PI * 2); x.fill(); });
+    // The level and the one-liner
+    text(`LEVEL ${rank.level} OF ${RANKS.length}`, L, 1222, '400 24px "DM Mono", monospace', dim, 'left', '5px');
+    text(`The ${rank.name}`, L - 3, 1306, '400 88px "DM Serif Display", Georgia, serif', cream, 'left', '-2px');
+    x.font = '400 36px "Instrument Sans", system-ui, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '0px';
+    const wrap = (str, font, max) => {
+      x.font = font; if ('letterSpacing' in x) x.letterSpacing = '0px';
+      const out = []; let cur = '';
+      str.split(' ').forEach((w) => { const t = cur ? `${cur} ${w}` : w; if (x.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t; });
+      if (cur) out.push(cur);
+      return out;
+    };
+    const body = '400 36px "Instrument Sans", system-ui, sans-serif';
+    wrap(liner, body, CARD.w - 2 * L).slice(0, 3).forEach((t, i) => text(t, L, 1366 + i * 48, body, cream, 'left'));
+    // The invitation, the mark and the address
+    text('What’s your skin routine score?', L, 1512, 'italic 400 46px "DM Serif Display", Georgia, serif', cream, 'left');
+    try { const logo = await load('img/jing-logo-white.png'); x.globalAlpha = .9; x.drawImage(logo, CARD.w - L - 92, 1470, 92, 48); x.globalAlpha = 1; } catch { /* no mark */ }
+    text('JINGHERBAL.COM/QUIZ', L, 1560, '400 24px "DM Mono", monospace', cream, 'left', '4px');
+    // The disclaimer, verbatim (claims register row 40), the same words as under the score on the page
+    const fine = '400 20px "Instrument Sans", system-ui, sans-serif';
+    wrap('This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.', fine, CARD.w - 2 * L - 120)
+      .forEach((t, i) => text(t, L, 1606 + i * 27, fine, dim, 'left'));
     return c;
   };
   let card = null; // { file, url } for the score on screen
-  const buildCard = async (total, rank, parts) => {
+  const buildCard = async (total, rank, parts, persona, liner) => {
     if (card) URL.revokeObjectURL(card.url);
     card = null;
     try {
-      const canvas = await drawCard(total, rank, parts);
+      const canvas = await drawCard(total, rank, parts, persona, liner);
       const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
       if (!blob) return;
       card = { file: new File([blob], `aura-routine-score-${total}.png`, { type: 'image/png' }), url: URL.createObjectURL(blob) };
@@ -435,6 +538,8 @@
     };
     requestAnimationFrame(tick);
   };
+  // Order (Tommy, 2026-12-14): the score counts up alone, then the radar chart opens out, then the koala is shown
+  // with the level, the summary and the paper.
   const celebrate = (total) => {
     const num = body.querySelector('[data-quiz-count]');
     if (!num) return;
@@ -443,25 +548,20 @@
     root.classList.add('is-zero', 'is-counting');
     num.textContent = '0';
     const mascot = body.querySelector('[data-quiz-mascot]');
-    preloadKoalas();
-    const setMascot = (n) => { // the koala changes as the count passes each rank
-      const level = rankOf(n).level;
-      if (!mascot || +mascot.dataset.level === level) return;
-      mascot.dataset.level = level; mascot.innerHTML = koalaImg(level);
-      mascot.classList.remove('is-pop'); void mascot.offsetWidth; mascot.classList.add('is-pop');
-    };
-    setMascot(0);
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-zero'))); // the radar chart starts opening
     const t0 = performance.now(), dur = 900 + total * 9;
+    const done = () => root.classList.remove('is-zero', 'is-counting');
     const tick = (now) => {
-      if (!num.isConnected) { root.classList.remove('is-zero', 'is-counting'); return; } // they left the result
+      if (!num.isConnected) return done(); // they left the result
       const k = Math.min(1, (now - t0) / dur);
-      const n = Math.round(total * (1 - Math.pow(1 - k, 3)));
-      num.textContent = String(n);
-      setMascot(n);
+      num.textContent = String(Math.round(total * (1 - Math.pow(1 - k, 3))));
       if (k < 1) return requestAnimationFrame(tick);
-      root.classList.remove('is-counting');
-      confetti();
+      root.classList.remove('is-zero'); // the radar chart opens out
+      setTimeout(() => {
+        if (!num.isConnected) return done();
+        root.classList.remove('is-counting'); // the koala, the level and the rest
+        if (mascot) { mascot.classList.remove('is-pop'); void mascot.offsetWidth; mascot.classList.add('is-pop'); }
+        confetti();
+      }, 1000);
     };
     requestAnimationFrame(tick);
   };
@@ -514,6 +614,19 @@
   const save = () => { try { sessionStorage.setItem('aura-quiz-answers', JSON.stringify(answers)); } catch { /* storage unavailable */ } };
   const picked = (s) => (s.multi ? (answers[s.id] || []) : (answers[s.id] ? [answers[s.id]] : []));
 
+  // Opening screen (Tommy, 2026-12-14, his copy): a reason to take the quiz before the first question
+  let intro = false;
+  const renderIntro = () => {
+    body.innerHTML = `
+      <div class="quiz__intro">
+        <span class="label">Routine quiz</span>
+        <h2 class="display d-md">How good is your skincare routine, really?</h2>
+        <p class="quiz__sub">You might have a 10-step skincare routine. But how do your daily habits stack up?</p>
+        <p class="quiz__sub">Discover your skin routine score, meet your skincare personality and find out what’s missing.</p>
+        <button type="button" class="btn btn--block quiz__next" data-quiz-start>Start the quiz ${ARR}</button>
+        <p class="quiz__fine">${COUNT} questions, about two minutes.</p>
+      </div>`;
+  };
   const renderStep = () => {
     const s = STEPS[step];
     const sel = picked(s);
@@ -598,7 +711,9 @@
     const { parts, total } = scoreOf(a);
     const rank = rankOf(total);
     const need = rank.next ? rank.next.min - total : 0;
-    const gains = rank.next ? gainsOf(a, need) : [];
+    const opps = oppsOf(a);
+    const potential = Math.min(100, total + opps.reduce((n, g) => n + g.pts, 0));
+    const persona = personaOf(a);
     body.innerHTML = `
       <div class="quiz__top">
         <span class="label">Your skin routine score</span>
@@ -607,22 +722,36 @@
       <div class="quiz__hero">
         <div class="quiz__hero-text">
           <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/ 100</span></h2>
-          <p class="quiz__rank"><span class="label">Rank ${rank.level} of ${RANKS.length}</span><strong>${rank.name}</strong><span class="quiz__rank-next">${rank.next ? `${rank.next.name} starts at ${rank.next.min}.` : 'The top rank.'}</span></p>
+          <p class="quiz__rank"><strong>The ${rank.name}</strong><span class="label">Level ${rank.level} of ${RANKS.length}</span></p>
         </div>
-        <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(rank.level)}</div>
+        <div class="quiz__mascot" data-quiz-mascot data-level="${rank.level}">${koalaImg(persona.id)}</div>
+      </div>
+      <div class="quiz__after">
+        <p class="quiz__summary">${summaryOf(parts, rank.next)}</p>
+        <p class="quiz__away">${rank.next ? `<strong>${need} ${need === 1 ? 'point' : 'points'} away from ${rank.next.name}</strong>` : `<strong>The top level.</strong>${total === 100 ? ' Every point taken.' : ''}`}</p>
+        <div class="quiz__persona"><span class="label">Your skincare personality</span><strong>${persona.name}</strong><span>${persona.line}</span></div>
       </div>
       <div class="quiz__radar-wrap" data-quiz-radar>
         ${radarSVG(parts)}
         <div class="quiz__tip" data-quiz-tip role="status" hidden></div>
       </div>
       <p class="quiz__fine quiz__radar-hint">Hover over or tap a part for what the research says about it.</p>
-      ${rank.next ? `<div class="quiz__path">
-        <p class="quiz__path-head"><strong>${need} ${need === 1 ? 'point' : 'points'} to ${rank.next.name}.</strong> ${gains.reduce((n, g) => n + g.pts, 0) >= need ? 'Where they are:' : 'The biggest steps towards it:'}</p>
-        <ul>${gains.map((g) => `<li><span class="quiz__path-pts">+${g.pts}</span><span>${g.text}</span></li>`).join('')}</ul>
-      </div>` : `<p class="quiz__gap">${total === 100 ? 'Every point taken.' : `The top rank, with ${100 - total} ${100 - total === 1 ? 'point' : 'points'} still to take.`}</p>`}
+      ${opps.length ? `<div class="quiz__opps">
+        <h3>Your biggest opportunities</h3>
+        <div class="quiz__opps-hd label"><span>Habit</span><span>Potential gain</span></div>
+        <ul>${opps.map((g, i) => { const n = g.why ? g : NOTES[g.part]; return `<li>
+          <button type="button" class="quiz__opp" data-quiz-opp aria-expanded="false" aria-controls="quizOpp${i}"><span class="quiz__opp-text">${g.text}</span><span class="quiz__opp-pts">+${g.pts}</span><span class="quiz__opp-plus" aria-hidden="true"></span></button>
+          <div class="quiz__opp-more" id="quizOpp${i}" hidden>
+            <p><em>Why it matters</em>${n.why || n.text}</p>
+            <p class="quiz__opp-grade"><em>Evidence</em>${n.grade}${DOTS[n.level] ? `<i class="quiz__tip-dots quiz__tip-dots--${n.level}" aria-hidden="true">${'<b></b>'.repeat(DOTS[n.level])}</i>` : ''}</p>
+            <p><em>How to add it</em>${g.how}</p>
+          </div>
+        </li>`; }).join('')}</ul>
+        <p class="quiz__opps-total"><strong>Your potential score is ${potential}/100.</strong></p>
+      </div>` : ''}
       <p class="quiz__fine quiz__fine--left">This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.</p>
       <div class="quiz__share">
-        <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, rank ${rank.name}, with a drawing of a koala." width="1080" height="1920">
+        <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, level ${rank.level}, ${rank.name}, with a drawing of a koala." width="1080" height="1920">
         <div class="quiz__share-text">
           <strong>Share it on your story.</strong>
           <span>Save the picture, add it to your Instagram story and tag ${IG}.</span>
@@ -665,7 +794,7 @@
       </div>
       ${mailedTo ? `<p class="quiz__fine quiz__sent">We’ve emailed your routine and code to ${esc(mailedTo)}.</p>` : ''}
       <p class="quiz__fine">One-time orders of one box, once per customer, during the pre-sale. It takes the place of ${PRESALE.code}; the two do not add up. Two boxes stay ${fmtA(presaleTotal(2))} with ${PRESALE.code}. Not for Every 30 days.</p>`;
-    buildCard(total, rank, parts);
+    buildCard(total, rank, parts, persona, linerOf(a, persona));
     return total;
   };
 
@@ -685,14 +814,14 @@
     atEmail = !!email;
     root.classList.remove('is-zero', 'is-counting');
     let total = null;
-    if (email) renderEmail(); else if (result) total = renderResult(); else renderStep();
+    if (email) renderEmail(); else if (result) total = renderResult(); else if (intro) renderIntro(); else renderStep();
     root.classList.toggle('is-result', !!result);
     swirl(!!result);
     // The left-hand picture follows the question; the next one is fetched ahead so the change does not flash
     const pic = root.querySelector('[data-quiz-pic]');
-    const want = result || email ? BOX : picOf(STEPS[step].id);
+    const want = result || email || intro ? BOX : picOf(STEPS[step].id);
     if (pic && !pic.src.endsWith(want.src)) { pic.src = want.src; pic.alt = want.alt; }
-    if (!result && !email && STEPS[step + 1] && pic && pic.offsetParent !== null) new Image().src = picOf(STEPS[step + 1].id).src;
+    if (!result && !email && !intro && STEPS[step + 1] && pic && pic.offsetParent !== null) new Image().src = picOf(STEPS[step + 1].id).src;
     if (total !== null) celebrate(total);
     root.querySelector('.quiz__panel').scrollTop = 0;
     const field = email && body.querySelector('#quizEmail');
@@ -704,6 +833,7 @@
     root.hidden = false;
     document.documentElement.classList.add('quiz-open');
     const result = quizEarned() && complete();
+    intro = !result;
     if (!result) { step = 0; track('quiz_start', { quiz: 'routine' }); }
     show(result);
   };
@@ -719,7 +849,7 @@
     const first = !quizEarned();
     quizEarn();
     save();
-    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), take: (answers.take || []).join(','), tools: (answers.tools || []).join(','), habit: answers.habit, water: answers.water, move: answers.move, sleep: answers.sleep, sun: answers.sun, score: scoreOf(answers).total, rank: rankOf(scoreOf(answers).total).name });
+    if (first) track('quiz_complete', { quiz: 'routine', when: answers.when, steps: (answers.steps || []).join(','), take: (answers.take || []).join(','), tools: (answers.tools || []).join(','), habit: answers.habit, water: answers.water, move: answers.move, sleep: answers.sleep, sun: answers.sun, score: scoreOf(answers).total, rank: rankOf(scoreOf(answers).total).name, personality: personaOf(answers).id });
     renderEntries();
     document.dispatchEvent(new CustomEvent('aura:quiz'));
     show(true);
@@ -756,6 +886,7 @@
     const tip = body.querySelector('[data-quiz-tip]');
     if (tip) tip.hidden = true;
     body.querySelectorAll('[data-quiz-part][aria-expanded="true"]').forEach((g) => g.setAttribute('aria-expanded', 'false'));
+    body.querySelectorAll('[data-quiz-dot].is-on').forEach((c) => c.classList.remove('is-on'));
     tipFor = null;
   };
   const showTip = (g) => {
@@ -765,6 +896,7 @@
     if (tipFor !== id) track('quiz_note', { quiz: 'routine', part: id });
     hideTip();
     tipFor = id;
+    wrap.querySelectorAll('[data-quiz-dot]').forEach((c) => c.classList.toggle('is-on', c.dataset.quizDot === id));
     g.setAttribute('aria-expanded', 'true');
     tip.innerHTML = `<span class="quiz__tip-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${PART_ICON[id] || ''}</svg></span><strong>${part.name}</strong><span class="quiz__tip-grade"><em>Evidence</em> ${note.grade}${DOTS[note.level] ? `<i class="quiz__tip-dots quiz__tip-dots--${note.level}" aria-hidden="true">${'<b></b>'.repeat(DOTS[note.level])}</i>` : ''}</span><p>${note.text}</p>${note.rec ? `<p class="quiz__tip-rec"><em>General recommendation</em> ${note.rec}</p>` : ''}<span class="quiz__tip-src">${note.src}</span>`;
     tip.hidden = false;
@@ -816,7 +948,14 @@
       if (STEPS[step].id === 'steps' && answers.when === 'none') step = 0; // that question was skipped
       return show(false);
     }
-    if (t.matches('[data-quiz-edit]')) { step = 0; return show(false); }
+    if (t.matches('[data-quiz-edit]')) { step = 0; intro = false; return show(false); }
+    if (t.matches('[data-quiz-start]')) { intro = false; step = 0; return show(false); }
+    if (t.matches('[data-quiz-opp]')) {
+      const more = document.getElementById(t.getAttribute('aria-controls')), was = t.getAttribute('aria-expanded') === 'true';
+      t.setAttribute('aria-expanded', String(!was)); if (more) more.hidden = was;
+      if (!was) track('quiz_opportunity', { quiz: 'routine', item: t.querySelector('.quiz__opp-text').textContent });
+      return;
+    }
     if (t.matches('[data-quiz-use]')) return use();
     if (t.matches('[data-quiz-save]')) return saveCard();
     if (t.matches('[data-quiz-share]')) return shareCard();
