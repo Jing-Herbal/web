@@ -151,7 +151,7 @@ const QZ = {
 };
 const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
 
-// Score out of 100, rank and the rank's koala (Tommy, 2026-12-13). The same weights as PARTS and RANKS in the
+// Score out of 100 and level ("rank" until 2026-12-14; the koala now follows the personality, QP below) (Tommy, 2026-12-13). The same weights as PARTS and RANKS in the
 // site's js/quiz.js: change one, change the other. It scores the habits the visitor reported, never their
 // skin, and aura earns no points (claims register row 40). The disclaimer is that row's wording, verbatim,
 // and goes wherever the number goes. A result sent by an older copy of the quiz has no water or exercise
@@ -203,6 +203,49 @@ async function quizOffer(request, env) {
   return { code: q[1], off, single, total: single - off };
 }
 
+// Skincare personality (Tommy, 2026-12-14): the same fifteen names, lines and rules as PERSONA and personaOf in
+// the site's js/quiz.js, first match wins: change one, change the other. It earns no points and says nothing
+// about skin. Each has its own koala at img/quiz/koala-<id>.png, the one the email shows since that day.
+const QP = {
+  allrounder: ['The All-Rounder', 'No weak spots.'],
+  biohacker: ['The Biohacker', 'You optimise everything.'],
+  stacker: ['The Supplement Stacker', 'Your mornings have a line-up.'],
+  gadget: ['The Gadget Lover', 'If it lights up or rolls, you own it.'],
+  collector: ['The Product Collector', 'Your bathroom is practically a Sephora.'],
+  essentialist: ['The Essentialist', 'Three steps. The right three.'],
+  shade: ['The Shade Seeker', 'You know where the sun is at all times.'],
+  athlete: ['The Athlete', 'Your routine starts with your trainers.'],
+  hydrator: ['The Hydrator', 'Two litres down before lunch.'],
+  ritualist: ['The Ritualist', 'Consistency is your superpower.'],
+  freespirit: ['The Free Spirit', 'You start strong. Every time.'],
+  sleeper: ['The Sleeping Beauty', 'Eight hours is non-negotiable.'],
+  nightowl: ['The Night Owl', 'Your routine starts when the day ends.'],
+  earlybird: ['The Early Bird', 'Done before the kettle boils.'],
+  minimalist: ['The Minimalist', 'Less is more.'],
+};
+function quizPersona(a, sc) {
+  const s = a.when === 'none' ? [] : a.steps, steps = s.length;
+  const tools = a.tools.length, takes = (a.take || []).length;
+  const tech = a.tools.some((t) => t === 'redlight' || t === 'microcurrent');
+  const core = Object.keys(QS.core).every((t) => s.includes(t));
+  const id = sc.parts.every((p) => p.got / p.max >= .75) ? 'allrounder'
+    : tools >= 3 || (tech && takes >= 2) ? 'biohacker'
+    : takes >= 3 ? 'stacker'
+    : tools >= 2 ? 'gadget'
+    : steps >= 6 ? 'collector'
+    : core && steps <= 4 ? 'essentialist'
+    : a.sun === 'most' && s.includes('sunscreen') ? 'shade'
+    : a.move === 'most' ? 'athlete'
+    : a.water === 'full' ? 'hydrator'
+    : a.habit === 'easy' && (a.when === 'both' || steps >= 3) ? 'ritualist'
+    : a.habit === 'stop' ? 'freespirit'
+    : a.sleep === 'full' ? 'sleeper'
+    : a.when === 'pm' ? 'nightowl'
+    : a.when === 'am' ? 'earlybird'
+    : 'minimalist';
+  return { id, name: QP[id][0], line: QP[id][1] };
+}
+
 function quizEmail(a, offer, site) {
   const topical = a.when === 'none' ? [] : QZ.steps.filter((t) => a.steps.includes(t));
   const tools = QZ.tools.filter((t) => a.tools.includes(t));
@@ -236,11 +279,13 @@ function quizEmail(a, offer, site) {
   const subject = sc
     ? `Your skin routine score: ${sc.total} out of 100, and ${fmtA(offer.off)} off your first box`
     : `Your routine, and ${fmtA(offer.off)} off your first box`;
-  const pre = sc ? `${sc.total} out of 100. Rank ${sc.level} of ${sc.levels}: ${sc.rank}. ${lede}` : lede;
+  const who = sc ? quizPersona(a, sc) : null;
+  const pre = sc ? `${sc.total} out of 100. Level ${sc.level} of ${sc.levels}: The ${sc.rank}. ${who.name}. ${lede}` : lede;
 
   const text = [
     ...(sc ? [
-      `Your skin routine score: ${sc.total} out of 100`, `Rank ${sc.level} of ${sc.levels}: ${sc.rank}`, '',
+      `Your skin routine score: ${sc.total} out of 100`, `Level ${sc.level} of ${sc.levels}: The ${sc.rank}`,
+      `Your skincare personality: ${who.name}. ${who.line}`, '',
       ...sc.parts.map((p) => `${p.name}: ${p.got} / ${p.max}`), '', QS.disclaimer, '',
     ] : []),
     title, '', lede, '',
@@ -265,11 +310,16 @@ ${sc ? `<tr><td style="padding:32px 28px 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td valign="bottom" style="padding:10px 0 0">
 <p style="margin:0;${serif};font-size:84px;line-height:1;color:#A3512F">${sc.total}<span style="${mono};font-size:14px;letter-spacing:1.3px;color:#4a4a3a"> / 100</span></p>
-<p style="margin:14px 0 0;${label};color:#4a4a3a">Rank ${sc.level} of ${sc.levels}</p>
-<p style="margin:4px 0 0;${serif};font-size:30px;line-height:1.1;color:#1a1a14">${esc(sc.rank)}</p>
+<p style="margin:14px 0 0;${label};color:#4a4a3a">Level ${sc.level} of ${sc.levels}</p>
+<p style="margin:4px 0 0;${serif};font-size:30px;line-height:1.1;color:#1a1a14">The ${esc(sc.rank)}</p>
 </td>
-<td valign="bottom" align="right" width="132"><img src="${site}/img/email/quiz-koala-${sc.level}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
+<td valign="bottom" align="right" width="132"><img src="${site}/img/quiz/koala-${who.id}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
 </tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;background:#f0ede4"><tr><td style="padding:16px 18px">
+<p style="margin:0;${label};color:#4a4a3a">Your skincare personality</p>
+<p style="margin:6px 0 0;${serif};font-size:24px;line-height:1.15;color:#1a1a14">${esc(who.name)}</p>
+<p style="margin:6px 0 0;${sans};font-size:15px;line-height:1.45;color:#4a4a3a">${esc(who.line)}</p>
+</td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px">
 ${sc.parts.map((p) => { const pct = Math.round((p.got / p.max) * 100); return `<tr>
 <td width="38%" style="padding:6px 0;${sans};font-size:14.5px;line-height:1.3;color:#1a1a14">${esc(p.name)}</td>
