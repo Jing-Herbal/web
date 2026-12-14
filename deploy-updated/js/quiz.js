@@ -125,6 +125,9 @@
   // crop of a cheek and jaw, so the subject is the skin and not the person). Bare and unretouched, no product in
   // frame, no eyes. Generated, so it is nobody's likeness. Originals and prompts are with the question pictures.
   const FACE = { src: 'img/quiz/q-skin.jpg', alt: 'A close view of a cheek and jawline: bare skin with visible pores and a few freckles.' };
+  // The email step ("Your score is ready.") shows an empty bathroom mirror, not the pack (Tommy, 2026-12-15).
+  // Nobody is reflected in it. Original and prompt are with the question pictures.
+  const MIRROR = { src: 'img/quiz/q-mirror.jpg', alt: 'A round mirror above a stone basin, reflecting a linen curtain and a sunlit window.' };
   const picOf = (id) => (PIC[id] ? { src: `img/quiz/q-${id}.jpg`, alt: PIC[id] } : BOX);
   const HABIT = {
     easy: 'Tie it to a drink you already have each day and the habit is already there.',
@@ -895,11 +898,11 @@
     swirl(!!result);
     // The left-hand picture follows the question; the next one is fetched ahead so the change does not flash
     const pic = root.querySelector('[data-quiz-pic]');
-    const want = intro && !result && !email ? FACE : result || email ? BOX : picOf(STEPS[step].id);
+    const want = email ? MIRROR : result ? BOX : intro ? FACE : picOf(STEPS[step].id);
     if (pic && !pic.src.endsWith(want.src)) { pic.src = want.src; pic.alt = want.alt; }
     if (!result && !email && pic && pic.offsetParent !== null) {
       const ahead = intro ? STEPS[0] : STEPS[step + 1];
-      if (ahead) new Image().src = picOf(ahead.id).src;
+      new Image().src = ahead ? picOf(ahead.id).src : MIRROR.src;
     }
     if (total !== null) celebrate(total);
     root.querySelector('.quiz__panel').scrollTop = 0;
