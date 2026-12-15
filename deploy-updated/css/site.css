@@ -266,6 +266,7 @@ a:hover { color: var(--clay-800); }
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .hero__copy { padding-top: 150px; padding-left: var(--gutter); }
   .hero__media { min-height: 78vh; }
+  .hero__media video { object-position: 60% 60%; } /* 3:4 loop: keeps the stick's top corner in frame */
   .hero__badge { width: 108px; height: 108px; right: 20px; bottom: 20px; }
   .hero__badge strong { font-size: 24px; }
 }
