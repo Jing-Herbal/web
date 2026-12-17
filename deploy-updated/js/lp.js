@@ -140,7 +140,7 @@
 
   // ---------------------------------------------------------------------------
   // Offer: list price per tier; the pre-sale code (PRESALE.code, js/offer.js) takes it to presaleTotal()
-  // at checkout (2 boxes A$115, Tommy 2026-12-11; code, 2026-12-13). tierTotal is what Shopify charges,
+  // at checkout (2 boxes A$118, Tommy 2026-12-17, was A$115; code, 2026-12-13). tierTotal is what Shopify charges,
   // for analytics; shown is what the page shows.
   // Shipping is free from PRICE.freeShipOver, so 2 boxes ship free and 1 does not.
   // ---------------------------------------------------------------------------
