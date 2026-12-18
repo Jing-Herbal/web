@@ -1,6 +1,7 @@
 // Serves the site's static files, adding HTTP range support for media under /img/, and
 // handles the contact form (POST /api/contact, handleContact) and the routine quiz's result email
-// (POST /api/quiz-result, handleQuizResult), both below.
+// (POST /api/quiz-result, handleQuizResult), and the card game's code email (POST /api/match-offer,
+// handleMatchOffer), all below.
 // iPhone browsers (Safari and Chrome, both WebKit) only play <video> from a server that answers
 // Range requests with 206 Partial Content; the static asset server was replying 200 with the
 // whole file, so no video played on iPhone. Everything else passes straight through.
@@ -9,6 +10,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return handleContact(request, env);
     if (url.pathname === '/api/quiz-result') return handleQuizResult(request, env);
+    if (url.pathname === '/api/match-offer') return handleMatchOffer(request, env);
     const res = await env.ASSETS.fetch(request);
     try {
       const range = request.headers.get('Range');
@@ -570,4 +572,81 @@ async function saveQuizToShopify(env, email, a) {
   const errs = d?.customerCreate?.userErrors || [];
   if (errs.length) throw new Error(`customerCreate ${JSON.stringify(errs).slice(0, 300)}`);
   return true;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Card game code email (js/match.js on /aura, Tommy 2026-12-18). After the visitor ticks the marketing
+// opt-in and gives an address, the page posts { email, consent: true } here and Brevo sends them the code.
+// The list sign-up itself is separate (js/signup.js posts to the Brevo form). The code and the percentage
+// are read from MATCH in /js/data.js, the one place they are kept. Same secret and sender as the quiz.
+async function matchOffer(request, env) {
+  const res = await env.ASSETS.fetch(new Request(new URL('/js/data.js', request.url)));
+  if (!res.ok) return null;
+  const m = /const MATCH\s*=\s*\{\s*code:\s*'([^']*)',\s*pct:\s*([\d.]+)/.exec(await res.text());
+  return m && m[1] ? { code: m[1], pct: Number(m[2]) } : null;
+}
+
+async function handleMatchOffer(request, env) {
+  if (request.method !== 'POST') return json(405, { ok: false, error: 'method' });
+  const origin = request.headers.get('Origin');
+  let sameSite = true;
+  try { if (origin) sameSite = new URL(origin).host === new URL(request.url).host; } catch { sameSite = false; }
+  if (!sameSite) return json(403, { ok: false, error: 'origin' });
+  let d;
+  try { d = await request.json(); } catch { return json(400, { ok: false, error: 'body' }); }
+  const email = String(d?.email ?? '').trim();
+  if (!EMAIL.test(email) || email.length > 200) return json(400, { ok: false, error: 'email' });
+  if (d.consent !== true) return json(400, { ok: false, error: 'consent' });
+  if (!env.BREVO_API_KEY || !env.QUIZ_FROM_EMAIL) { console.error('match-offer: BREVO_API_KEY or QUIZ_FROM_EMAIL not set'); return json(503, { ok: false }); }
+  const offer = await matchOffer(request, env).catch(() => null);
+  if (!offer) { console.error('match-offer: no MATCH code in js/data.js'); return json(503, { ok: false }); }
+
+  const site = new URL(request.url).origin;
+  const link = `${site}/aura?match=won&utm_source=brevo&utm_medium=email&utm_campaign=card-game`;
+  const subject = `You won an extra ${offer.pct}% off aura`;
+  const terms = `An extra ${offer.pct}% off at checkout, on top of the pre-sale price. One use per customer.`;
+  const why = 'You are getting this because you played the card game at jingherbal.com and asked for the Jing letter. To stop hearing from us, reply to this email with “unsubscribe”.';
+  const text = [subject, '', `Your code: ${offer.code}`, terms, '', `Shop aura: ${link}`, '', why, '', 'Jing · jingherbal.com'].join('\n');
+  const sans = 'font-family:Helvetica,Arial,sans-serif', serif = "font-family:Georgia,'Times New Roman',serif", mono = "font-family:'Courier New',Courier,monospace";
+  const label = `${mono};font-size:11px;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f3f1ea;color:#1a1a14">
+<div style="display:none;max-height:0;overflow:hidden">Your code ${esc(offer.code)}: an extra ${offer.pct}% off at checkout.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f1ea"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#faf9f5">
+<tr><td><a href="${link}"><img src="${site}/img/email/aura-email-banner-tradition-1200.jpg" width="600" alt="aura, by Jing. Trusted by tradition. Backed by modern science." style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+<tr><td style="padding:32px 28px 0">
+<p style="margin:0;${label};color:#A3512F">You matched 3</p>
+<h1 style="margin:10px 0 0;${serif};font-weight:400;font-size:32px;line-height:1.15;color:#1a1a14">You won an extra ${offer.pct}% off.</h1>
+</td></tr>
+<tr><td style="padding:22px 28px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px dashed #A3512F;background:#ffffff"><tr>
+<td style="padding:16px 18px;${sans}"><p style="margin:0;font-size:15px;font-weight:700;color:#1a1a14">Your code</p><p style="margin:3px 0 0;font-size:13px;color:#4a4a3a">${esc(terms)}</p></td>
+<td align="right" style="padding:16px 18px;${mono};font-size:20px;letter-spacing:1.5px;color:#8A4530;white-space:nowrap">${esc(offer.code)}</td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:14px 28px 0">
+<a href="${link}" style="display:block;padding:18px 20px;background:#A3512F;color:#faf9f5;text-align:center;text-decoration:none;${label};font-size:13px">Shop aura &rarr;</a>
+<p style="margin:12px 0 0;${sans};font-size:12.5px;line-height:1.5;color:#4a4a3a;text-align:center">The link adds your code at checkout. Or enter ${esc(offer.code)} yourself.</p>
+</td></tr>
+<tr><td style="padding:28px 28px 32px">
+<p style="margin:0;padding-top:18px;border-top:1px solid #e6e2d7;${sans};font-size:12px;line-height:1.5;color:#4a4a3a">${esc(why)}</p>
+<p style="margin:8px 0 0;${sans};font-size:12px;line-height:1.5;color:#4a4a3a">Jing · <a href="${site}" style="color:#4a4a3a">jingherbal.com</a> · <a href="${site}/privacy" style="color:#4a4a3a">Privacy</a></p>
+</td></tr>
+</table></td></tr></table></body></html>`;
+
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: env.QUIZ_FROM_NAME || 'Jing', email: env.QUIZ_FROM_EMAIL },
+      replyTo: { email: env.QUIZ_FROM_EMAIL },
+      to: [{ email }], subject, htmlContent: html, textContent: text, tags: ['card-game'],
+    }),
+  }).catch((e) => { console.error('match-offer: brevo fetch failed', e); return null; });
+  if (!r || !r.ok) {
+    console.error('match-offer: brevo error', r && r.status, r && await r.text().catch(() => ''));
+    return json(502, { ok: false });
+  }
+  return json(200, { ok: true });
 }

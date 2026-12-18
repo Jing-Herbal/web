@@ -40,7 +40,9 @@
         <strong>${head}</strong>
         <span>${sub2}</span>
       </span>
-      <button type="button" class="lp-code__chip" aria-label="Copy code ${esc(code)}"><span class="lp-code__val">${esc(code)}</span><span class="lp-code__copy">${COPY}<em>Copy</em></span></button>`;
+      <button type="button" class="lp-code__chip" aria-label="Copy code ${esc(code)}"><span class="lp-code__val">${esc(code)}</span><span class="lp-code__copy">${COPY}<em>Copy</em></span></button>`
+        // The card game's extra code (MATCH, js/data.js): its own line, also added at checkout
+        + (typeof matchCode === 'function' && matchCode() ? `<span class="lp-code__extra">Plus an extra ${MATCH.pct}% off with <strong>${esc(MATCH.code)}</strong>, from the card game. Added at checkout.</span>` : '');
     };
     box.addEventListener('click', async (e) => {
       const btn = e.target.closest('.lp-code__chip');
@@ -58,6 +60,7 @@
     });
     if (form) form.addEventListener('change', render);
     document.addEventListener('aura:quiz', render);
+    document.addEventListener('aura:match', render);
     render();
   });
   document.querySelectorAll('[data-presale-code]').forEach((el) => { if (PRESALE.code) el.textContent = PRESALE.code; else el.closest('[data-presale-code-wrap]')?.remove(); });

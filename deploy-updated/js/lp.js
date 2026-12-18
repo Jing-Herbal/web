@@ -226,7 +226,8 @@
     // The pre-sale code rides along: PRESALE.code on one-time orders, PRESALE.subCode on a subscription,
     // with any ?ref= code (comma-separated)
     // One-time: oneTimeCode() (js/data.js) is PRESALE.code, or the quiz code on 1 box once the quiz is done
-    const codes = [sub ? PRESALE.subCode : oneTimeCode(n), ref].filter(Boolean);
+    // The card game's extra 5% (MATCH, js/data.js) stacks on top once earned
+    const codes = [sub ? PRESALE.subCode : oneTimeCode(n), typeof matchCode === 'function' ? matchCode() : '', ref].filter(Boolean);
     if (codes.length) q.set('discount', codes.join(','));
     if (sub) {
       // The cart permalink drops the selling plan (tested 2026-12-12), so a subscription goes

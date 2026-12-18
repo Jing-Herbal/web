@@ -1872,6 +1872,9 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 /* Pre-sale code box and delivery timeline (js/offer.js), home shop section and aura.html, 2026-12-13 */
 .lp-code { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; padding: 12px 12px 12px 14px; border-radius: var(--radius-lg); border: 1px dashed var(--clay-500); background: var(--cream-50); }
 .lp-code[hidden] { display: none; }
+.lp-code { flex-wrap: wrap; }
+.lp-code__extra { flex-basis: 100%; padding: 10px 0 0 46px; border-top: .5px dashed var(--line-strong); font-size: 13.5px; line-height: 1.45; color: var(--ink-600); }
+.lp-code__extra strong { color: var(--clay-600); font: 400 12.5px/1 var(--font-mono); letter-spacing: .08em; }
 .lp-code__icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--clay-500); }
 .lp-code__icon svg { width: 16px; height: 16px; fill: none; stroke: var(--cream-50); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .lp-code__text { flex: 1; min-width: 0; display: grid; gap: 3px; }
@@ -1897,6 +1900,10 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .lp-ship__label { font-size: 13px; font-weight: 600; color: var(--ink-900); }
 .lp-ship__when { font: 400 11px/1.3 var(--font-mono); letter-spacing: .04em; color: var(--ink-600); }
 .lp-ship + .lp-under { margin-top: 10px; }
+/* 30-day first-box refund, under the buy button on the home page and /aura (2026-12-18). Policy: shipping-returns.html */
+.lp-guarantee { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 13.5px; font-weight: 500; color: var(--ink-900); text-align: center; }
+.lp-guarantee .assure__icon { width: 18px; height: 18px; flex: none; }
+.lp-guarantee a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .buy__offer .lp-ship { margin-top: -8px; }
 
 /* ---------- Routine quiz (js/quiz.js), home shop section and aura.html, 2026-12-13 ---------- */
@@ -2208,3 +2215,58 @@ html.quiz-open, html.quiz-open body { overflow: hidden; }
 @media (max-width: 720px) { .contact__row { grid-template-columns: 1fr; } }
 
 #bloom { scroll-margin-top: 96px; }
+
+/* ---------- Botanical match (js/match.js, 2026-12-18): a memory game before an email sign-up ----------
+   The email step reuses the quiz's field, tick box and button (.quiz__email, .quiz__consent, .quiz__next). */
+.match { width: min(980px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--cream-50); color: var(--ink-900); overflow: auto; }
+.match::backdrop { background: rgba(26, 26, 20, .55); backdrop-filter: blur(2px); }
+html.match-open { overflow: hidden; }
+.match__panel { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; }
+.match__x { position: absolute; top: 14px; right: 16px; z-index: 2; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(250, 249, 245, .9); color: var(--ink-900); font-size: 18px; cursor: pointer; }
+.match__x:hover { background: var(--cream-200); }
+.match__body { padding: 52px 44px 40px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.match__eyebrow { color: var(--clay-500); margin: 0 0 14px; }
+.match__body .display { margin: 0; }
+.match__sub { margin: 14px auto 0; max-width: 34ch; font-size: 15.5px; line-height: 1.5; color: var(--ink-600); }
+.match__fine { margin: 18px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-600); }
+.match__form { text-align: left; }
+
+.match__grid { list-style: none; margin: 28px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; max-width: 400px; }
+.match__card { display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; }
+.match__card:focus-visible { outline: 3px solid rgba(181, 92, 55, .45); outline-offset: 3px; border-radius: var(--radius-md); }
+.match__inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 420ms var(--ease); }
+.match__card.is-up .match__inner { transform: rotateY(180deg); }
+.match__back, .match__face { position: absolute; inset: 0; border-radius: var(--radius-md); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.match__back { display: grid; place-items: center; background: var(--clay-500); border: .5px solid var(--clay-600); background-image: radial-gradient(circle at 50% 50%, rgba(250, 249, 245, .1) 0 34%, transparent 35%); }
+.match__card:hover .match__back { background-color: var(--clay-400); }
+.match__j { font: 400 30px/1 var(--font-serif); color: var(--cream-50); }
+.match__face { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #fff; border: .5px solid var(--clay-300); color: var(--clay-600); }
+.match__face strong { font: 400 clamp(26px, 3vw, 34px)/1 var(--font-serif); }
+.match__face span { font: 400 10px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.match__card.is-rest { opacity: .55; cursor: default; }
+.match__card.is-matched .match__face { box-shadow: 0 0 0 2px var(--clay-500); }
+.match__card.is-matched { cursor: default; animation: match-pop 380ms var(--ease) 380ms; }
+@keyframes match-pop { 50% { transform: scale(1.06); } }
+
+.match__code { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 24px 0 0; padding: 20px; border: .5px dashed var(--clay-400); border-radius: var(--radius-lg); background: #fff; }
+.match__code strong { font: 400 26px/1 var(--font-mono); letter-spacing: .12em; color: var(--clay-600); }
+
+/* The art: three photos overlapping on a clay disc, after the reference popup's collage */
+.match__art { position: relative; margin: 0; background: var(--cream-200); overflow: hidden; }
+.match__art::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; right: -8%; top: 14%; border-radius: 50%; background: var(--clay-300); opacity: .55; }
+.match__art img { position: absolute; object-fit: cover; box-shadow: 0 18px 40px rgba(26, 26, 20, .18); }
+.match__art img:nth-child(1) { left: 8%; top: 8%; width: 48%; aspect-ratio: 3 / 4; }
+.match__art img:nth-child(2) { right: 7%; top: 20%; width: 44%; aspect-ratio: 1; }
+.match__art img:nth-child(3) { left: 30%; bottom: 6%; width: 46%; aspect-ratio: 3 / 4; }
+
+@media (max-width: 760px) {
+  .match { width: 100%; max-height: 100dvh; margin: auto 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .match__panel { grid-template-columns: 1fr; min-height: 0; }
+  .match__art { display: none; }
+  .match__body { padding: 44px 20px 28px; }
+  .match__grid { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match__inner { transition: none; }
+  .match__card.is-matched { animation: none; }
+}

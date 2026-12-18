@@ -65,6 +65,20 @@ const quizEarn = () => { quizDone = true; try { localStorage.setItem(QUIZ.key, '
 const oneTimeCode = (n) => (quizEarned() && QUIZ.off > presaleOff(n) ? QUIZ.code : PRESALE.code);
 const oneTimeOff = (n) => (oneTimeCode(n) === QUIZ.code && QUIZ.code ? QUIZ.off : presaleOff(n));
 const oneTimeTotal = (n) => PRICE.single * n - oneTimeOff(n);
+// Card game (js/match.js), Tommy 2026-12-18: four cards, three always match, and an email unlocks an EXTRA 5% off
+// at checkout. It stacks: checkout sends this code alongside PRESALE, PRE30 or the quiz code (and any ?ref=).
+// The page's prices do not change; Shopify takes the 5% off at checkout. In Shopify (made 2026-12-18): code EXTRA5,
+// 5% off the order, one-time purchases, once per customer, combines with product discounts. So it stacks with
+// PRESALE (which allows order discounts); PRESALEQUIZ and PRE30 do not allow order discounts, so there Shopify keeps
+// the better single code. Set code to '' to switch the game off.
+const MATCH = { code: 'EXTRA5', pct: 5, key: 'aura-match' };
+let matchDone = false;
+const matchEarned = () => {
+  if (!MATCH.code) return false;
+  try { return matchDone || localStorage.getItem(MATCH.key) === '1'; } catch { return matchDone; }
+};
+const matchEarn = () => { matchDone = true; try { localStorage.setItem(MATCH.key, '1'); } catch { /* storage unavailable */ } };
+const matchCode = () => (matchEarned() ? MATCH.code : '');
 const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single: '56071784792232', sub: '56071784792232' }, sellingPlan: '6796083368', gift: '68276667154600', open: false };
 // gift: the free gua sha (Shopify product "gua sha (gift)", SKU GS-01, A$0, stock not tracked), one per pre-sale
 // order, added by the checkout links in js/site.js and js/lp.js (Tommy 2026-12-12). Set to '' when the pre-sale ends.

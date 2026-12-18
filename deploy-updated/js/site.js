@@ -823,7 +823,8 @@
     // with any ?ref= code (comma-separated)
     // One-time: oneTimeCode() (js/data.js) is PRESALE.code, or the quiz code on 1 box once the quiz is done
     const one = cart.find((l) => l.plan === 'single');
-    const codes = [sub ? PRESALE.subCode : oneTimeCode(one ? one.qty : 1), ref].filter(Boolean);
+    // The card game's extra 5% (MATCH, js/data.js) stacks on top once earned
+    const codes = [sub ? PRESALE.subCode : oneTimeCode(one ? one.qty : 1), typeof matchCode === 'function' ? matchCode() : '', ref].filter(Boolean);
     if (codes.length) extra.set('discount', codes.join(','));
     if (sub) {
       // Subscriptions: Shopify's cart permalink ignores selling_plan (checked 2026-12-12: it charged A$69
