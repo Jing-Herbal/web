@@ -586,6 +586,37 @@ async function matchOffer(request, env) {
   return m && m[1] ? { code: m[1], pct: Number(m[2]) } : null;
 }
 
+// The Brevo list every card-game player goes on (Tommy, 2026-12-18: "these contacts should be added to a new list
+// on Brevo"). Found by name, and made the first time in the account's first folder, as the quiz list is. Only
+// people who ticked the opt-in reach this endpoint, so nobody is listed without it.
+const MATCH_LIST = 'aura card game';
+let matchListId = null;
+async function findMatchList(headers) {
+  if (matchListId) return matchListId;
+  const get = async (path) => { const r = await fetch(`https://api.brevo.com/v3/contacts/${path}`, { headers }); return r.ok ? r.json() : null; };
+  for (let offset = 0; offset < 500; offset += 50) {
+    const page = await get(`lists?limit=50&offset=${offset}`);
+    const lists = (page && page.lists) || [];
+    const hit = lists.find((l) => String(l.name).trim().toLowerCase() === MATCH_LIST);
+    if (hit) return (matchListId = hit.id);
+    if (lists.length < 50) break;
+  }
+  const folders = await get('folders?limit=10&offset=0');
+  const folderId = folders && folders.folders && folders.folders[0] && folders.folders[0].id;
+  if (!folderId) return null;
+  const made = await fetch('https://api.brevo.com/v3/contacts/lists', { method: 'POST', headers, body: JSON.stringify({ name: MATCH_LIST, folderId }) });
+  if (!made.ok) { console.error('match-offer: brevo list not made', made.status, await made.text().catch(() => '')); return null; }
+  return (matchListId = (await made.json()).id);
+}
+async function listMatchContact(env, email) {
+  const headers = { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  const listId = await findMatchList(headers);
+  if (!listId) return false;
+  const r = await fetch('https://api.brevo.com/v3/contacts', { method: 'POST', headers, body: JSON.stringify({ email, updateEnabled: true, listIds: [listId] }) });
+  if (!r.ok) { console.error('match-offer: brevo contact error', r.status, await r.text().catch(() => '')); return false; }
+  return true;
+}
+
 async function handleMatchOffer(request, env) {
   if (request.method !== 'POST') return json(405, { ok: false, error: 'method' });
   const origin = request.headers.get('Origin');
@@ -635,18 +666,22 @@ async function handleMatchOffer(request, env) {
 </td></tr>
 </table></td></tr></table></body></html>`;
 
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      sender: { name: env.QUIZ_FROM_NAME || 'Jing', email: env.QUIZ_FROM_EMAIL },
-      replyTo: { email: env.QUIZ_FROM_EMAIL },
-      to: [{ email }], subject, htmlContent: html, textContent: text, tags: ['card-game'],
-    }),
-  }).catch((e) => { console.error('match-offer: brevo fetch failed', e); return null; });
+  // Two jobs, neither waiting on the other: the code email and the "aura card game" list
+  const [r, listed] = await Promise.all([
+    fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { name: env.QUIZ_FROM_NAME || 'Jing', email: env.QUIZ_FROM_EMAIL },
+        replyTo: { email: env.QUIZ_FROM_EMAIL },
+        to: [{ email }], subject, htmlContent: html, textContent: text, tags: ['card-game'],
+      }),
+    }).catch((e) => { console.error('match-offer: brevo fetch failed', e); return null; }),
+    listMatchContact(env, email).catch((e) => { console.error('match-offer: brevo list failed', e); return false; }),
+  ]);
   if (!r || !r.ok) {
     console.error('match-offer: brevo error', r && r.status, r && await r.text().catch(() => ''));
-    return json(502, { ok: false });
+    return json(502, { ok: false, listed });
   }
-  return json(200, { ok: true });
+  return json(200, { ok: true, listed });
 }
