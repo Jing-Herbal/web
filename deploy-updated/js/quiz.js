@@ -190,6 +190,16 @@
     more: { part: 'steps', text: 'Add one more topical step', how: 'Any step on the quiz’s list counts: a serum, a toner, an exfoliant and so on. Each is one point.',
       grade: 'Various', why: 'The evidence differs from product to product, and we have not reviewed each one.' },
   };
+  // aura is always the last row of "Your biggest opportunities" (Tommy, 2026-12-18: "always add aura into your
+  // biggest opportunities"). It earns no points and is not in the potential score (claims register row 40,
+  // condition 2), so it shows "Not scored" where the others show a gain, and it has no "Why it matters" or
+  // evidence grade: term (c) keeps aura out of the research notes. "What it is" is the buy box's description,
+  // rows 5 and 35 verbatim; "How to add it" is the site's How to take it. ❓ Not cleared against row 40.
+  const AURA_OPP = {
+    text: 'Add aura to your daily routine',
+    what: 'Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.',
+    how: 'One stick a day. Tear at the notch, pour into at least 250 mL of water or another liquid, and stir until dispersed. Take it at the same time each day, so it becomes a habit rather than a decision.',
+  };
   const oppsOf = (a) => {
     const g = [];
     const add = (id, pts) => { if (pts > 0) g.push({ id, pts, part: OPP[id].part || id, ...OPP[id] }); };
@@ -814,7 +824,7 @@
         <div class="quiz__tip" data-quiz-tip role="status" hidden></div>
       </div>
       <p class="quiz__fine quiz__radar-hint">Hover over or tap a part for what the research says about it.</p>
-      ${opps.length ? `<div class="quiz__opps">
+      <div class="quiz__opps">
         <h3>Your biggest opportunities</h3>
         <div class="quiz__opps-hd label"><span>Habit</span><span>Potential gain</span></div>
         <ul>${opps.map((g, i) => { const n = g.why ? g : NOTES[g.part]; return `<li>
@@ -824,15 +834,22 @@
             <p class="quiz__opp-grade"><em>Evidence</em>${n.grade}${DOTS[n.level] ? `<i class="quiz__tip-dots quiz__tip-dots--${n.level}" aria-hidden="true">${'<b></b>'.repeat(DOTS[n.level])}</i>` : ''}</p>
             <p><em>How to add it</em>${g.how}</p>
           </div>
-        </li>`; }).join('')}</ul>
-        <p class="quiz__opps-total"><strong>Your potential score is ${potential}/100.</strong></p>
-      </div>` : ''}
+        </li>`; }).join('')}
+        <li>
+          <button type="button" class="quiz__opp" data-quiz-opp aria-expanded="false" aria-controls="quizOppAura"><span class="quiz__opp-text">${AURA_OPP.text}</span><span class="quiz__opp-pts">Not scored</span><span class="quiz__opp-plus" aria-hidden="true"></span></button>
+          <div class="quiz__opp-more" id="quizOppAura" hidden>
+            <p><em>What it is</em>${AURA_OPP.what}</p>
+            <p><em>How to add it</em>${AURA_OPP.how}</p>
+          </div>
+        </li></ul>
+        ${opps.length ? `<p class="quiz__opps-total"><strong>Your potential score is ${potential}/100.</strong></p>` : ''}
+      </div>
       <p class="quiz__fine quiz__fine--left">This scores the habits you told us about, not your skin. It is not a skin assessment or health advice, and the weights are Jing’s own. aura is not counted.</p>
       <div class="quiz__share">
         <img class="quiz__card" data-quiz-card alt="Your score as a picture for an Instagram story: ${total} out of 100, level ${rank.level}, ${rank.name}, with a drawing of a koala." width="1080" height="1920">
         <div class="quiz__share-text">
           <strong>Share it on your story.</strong>
-          <span>Save the picture, add it to your Instagram story and tag ${IG}.</span>
+          <span>Tag ${IG} on your story and we’ll repost it.</span>
           <button type="button" class="btn quiz__share-btn" data-quiz-share hidden>Share to Instagram</button>
           <span class="quiz__share-how" data-quiz-share-how hidden>In the share sheet, tap Instagram, then Story.</span>
           <button type="button" class="btn btn--outline quiz__share-btn" data-quiz-save>Download the picture</button>
