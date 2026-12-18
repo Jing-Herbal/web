@@ -97,9 +97,8 @@
     if (turned < 3) { status.textContent = turned === 1 ? 'Two more.' : 'One more.'; return; }
     status.textContent = 'A match.';
     body.querySelectorAll('.match__card.is-up').forEach((c) => { c.classList.add('is-matched'); c.disabled = true; });
-    // The fourth turns over too, so nothing is left hidden
-    const last = body.querySelector('.match__card:not(.is-up)');
-    setTimeout(() => { if (last) { last.classList.add('is-up', 'is-rest'); last.disabled = true; } }, 450);
+    // The fourth stays face down (Tommy, 2026-12-18), and can no longer be turned
+    body.querySelectorAll('.match__card:not(.is-up)').forEach((c) => { c.disabled = true; });
     track('match_complete', {});
     setTimeout(renderEmail, 1500);
   };
