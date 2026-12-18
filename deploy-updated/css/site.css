@@ -901,7 +901,7 @@ button.vcard:hover .vcard__dot { transform: scale(1.1); }
 .rail-head > div:first-child { max-width: 720px; }
 
 /* ---------- Unboxing (scroll-scrubbed frame sequence) ---------- */
-.unbox { position: relative; height: 420vh; margin-bottom: var(--section); }
+.unbox { position: relative; height: 320vh; margin-bottom: var(--section); }
 .unbox__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
 .unbox .expand__frame { height: 100%; min-height: 0; background: var(--clay-500); }
 .unbox__poster, .unbox__canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -917,7 +917,7 @@ button.vcard:hover .vcard__dot { transform: scale(1.1); }
 .unbox__bar { flex: 1; max-width: 220px; height: 1px; background: rgba(26, 26, 20, .15); overflow: hidden; }
 .unbox__bar span { display: block; height: 100%; background: var(--ink-900); transform: scaleX(0); transform-origin: left; }
 @media (max-width: 760px) {
-  .unbox { height: 360vh; }
+  .unbox { height: 280vh; }
   .unbox .expand__caption { min-height: 150px; }
   .unbox__captions { min-height: 110px; }
   .unbox__steps { top: 80px; gap: 14px; }

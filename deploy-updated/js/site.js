@@ -120,17 +120,19 @@
 
   // ---------------------------------------------------------------------------
   // Unboxing sequence. Frames are drawn to a canvas; scroll position picks the frame.
-  // Frames: img/unbox/f_001.webp … (extracted from the generated film, see README).
+  // Frames: img/unbox/f_001.webp …, and a narrower set in img/unbox/m/ for phones
+  // (extracted from the generated film by tools/build-unbox.py, see README).
   // ---------------------------------------------------------------------------
-  const UNBOX_FRAMES = 166; // set by tools/build-unbox.py
-  const CAPTION_AT = [0, 0.44, 0.8]; // progress where each caption takes over
-  const FILM_END = 0.88; // the film finishes here; the last frame holds for the rest
+  const UNBOX_FRAMES = 159; // set by tools/build-unbox.py
+  const UNBOX_MARKS = [0, 48, 96]; // first frame of each step (lid, overhead, one stick), set by tools/build-unbox.py
+  const FILM_END = 0.94; // the film finishes here; the last frame holds for the rest
   const UNBOX_KEEP = 0.84; // share of the film's height always in view: boxes end at ~78%
   const uCanvas = $('#unboxCanvas');
   const uCtx = uCanvas.getContext('2d');
   const uFrames = [];
   let uWant = 0, uDrawn = -1, uLoading = false;
-  const uSrc = (i) => `img/unbox/f_${String(i + 1).padStart(3, '0')}.webp?v=9`;
+  const uSet = innerWidth < 760 ? 'm/' : '';
+  const uSrc = (i) => `img/unbox/${uSet}f_${String(i + 1).padStart(3, '0')}.webp?v=12`;
   const uLoad = () => {
     if (uLoading || !UNBOX_FRAMES) return;
     uLoading = true;
@@ -196,7 +198,7 @@
     uWant = Math.round(clamp(p / FILM_END) * (UNBOX_FRAMES - 1));
     if (uWant !== uDrawn) uDraw();
     let c = 0;
-    CAPTION_AT.forEach((t, i) => { if (p >= t) c = i; });
+    UNBOX_MARKS.forEach((m, i) => { if (uWant >= m) c = i; });
     uCaps.forEach((el, i) => el.classList.toggle('is-active', i === c));
     uSteps.forEach((el, i) => el.classList.toggle('is-active', i <= c));
     $('#unboxBar').style.transform = `scaleX(${p})`;
