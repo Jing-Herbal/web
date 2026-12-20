@@ -734,7 +734,7 @@
   buy.addEventListener('change', updateBuy);
   updateBuy();
   // Not on sale yet: the product reads as normal, nothing can be bought. Sales open at
-  // PRESALE.start (data.js, 21 Dec 2026 11 am AEDT), or earlier if SHOP.open is set true.
+  // PRESALE.start (data.js, 21 Dec 2026, 6 pm AEDT), or earlier if SHOP.open is set true.
   // Test switch (2026-12-09): ?cart=test turns the cart on in this browser tab only, so checkout
   // and the Meta pixel can be tested before launch. Everyone else sees the countdown until PRESALE.start.
   // Remove once SHOP.open is true.

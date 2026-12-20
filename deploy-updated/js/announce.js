@@ -1,5 +1,5 @@
 /* aura: the alerts bar on every page. Rotates the items, and keeps the launch countdown live.
-   Pre-sale opens: 21 December 2026, 11 am Melbourne time (AEDT, UTC+11) = 00:00 UTC.
+   Pre-sale opens: 21 December 2026, 6 pm Melbourne time (AEDT, UTC+11) = 07:00 UTC.
    Same moment as PRESALE.start in js/data.js, which opens the cart buttons: change both together. */
 (() => {
   'use strict';
@@ -7,7 +7,7 @@
   if (!ann) return;
 
   // Countdown
-  const LAUNCH = Date.UTC(2026, 11, 21, 0, 0, 0);
+  const LAUNCH = Date.UTC(2026, 11, 21, 7, 0, 0);
   const cds = () => ann.querySelectorAll('[data-countdown]'); // includes the rotation clone
   const pad = (n) => String(n).padStart(2, '0');
   const tick = () => {
