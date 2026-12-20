@@ -123,7 +123,7 @@
   // Frames: img/unbox/f_001.webp …, and a narrower set in img/unbox/m/ for phones
   // (extracted from the generated film by tools/build-unbox.py, see README).
   // ---------------------------------------------------------------------------
-  const UNBOX_FRAMES = 159; // set by tools/build-unbox.py
+  const UNBOX_FRAMES = 166; // set by tools/build-unbox.py
   const UNBOX_MARKS = [0, 48, 96]; // first frame of each step (lid, overhead, one stick), set by tools/build-unbox.py
   const FILM_END = 0.94; // the film finishes here; the last frame holds for the rest
   const UNBOX_KEEP = 0.84; // share of the film's height always in view: boxes end at ~78%
@@ -132,7 +132,7 @@
   const uFrames = [];
   let uWant = 0, uDrawn = -1, uLoading = false;
   const uSet = innerWidth < 760 ? 'm/' : '';
-  const uSrc = (i) => `img/unbox/${uSet}f_${String(i + 1).padStart(3, '0')}.webp?v=12`;
+  const uSrc = (i) => `img/unbox/${uSet}f_${String(i + 1).padStart(3, '0')}.webp?v=13`;
   const uLoad = () => {
     if (uLoading || !UNBOX_FRAMES) return;
     uLoading = true;
