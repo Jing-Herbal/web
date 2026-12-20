@@ -777,6 +777,11 @@ a.card:hover .card__media img { transform: scale(1.04); }
 .line { display: grid; grid-template-columns: 76px 1fr auto; gap: 16px; align-items: center; }
 .line__img { width: 76px; height: 76px; border-radius: var(--radius-sm); overflow: hidden; background: var(--cream-100); }
 .line__img img { width: 100%; height: 100%; object-fit: cover; }
+.line__ctl { display: flex; align-items: center; gap: 14px; }
+.stepper--sm { height: 32px; }
+.stepper--sm button { width: 32px; font-size: 15px; }
+.stepper--sm button:disabled { opacity: .35; cursor: default; background: none; }
+.stepper--sm output { min-width: 20px; font-size: 13px; }
 .line__rm { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-600); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
 .drawer__empty { color: var(--ink-600); }
 .total { display: flex; justify-content: space-between; align-items: baseline; }

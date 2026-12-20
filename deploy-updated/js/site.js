@@ -687,9 +687,9 @@
   // Buy box
   // ---------------------------------------------------------------------------
   // Pre-sale offer, as on the ad page (js/lp.js): 1 or 2 boxes shown at the list price; the pre-sale
-  // code (PRESALE.code, js/offer.js) takes them to presaleTotal() at checkout (Tommy, 2026-12-13). A cart holds at most 2 boxes, the largest tier.
+  // code (PRESALE.code, js/offer.js) takes them to presaleTotal() at checkout (Tommy, 2026-12-13). A cart holds at most MAX_BOXES (10 boxes, Tommy 2026-12-20; was 2, the largest tier). Each box past 2 is A$59 with PRESALE.
   const buy = $('#buy');
-  const MAX_BOXES = 2;
+  const MAX_BOXES = 10;
   const plan = () => buy.querySelector('input[name="plan"]:checked').value;
   // A subscription is one box every 30 days (Tommy, 2026-12-12): no box count to choose
   const boxes = () => (plan() === 'sub' ? 1 : +buy.querySelector('input[name="tier"]:checked').value);
@@ -776,8 +776,15 @@
         <div class="line__img"><img src="img/studio-clay.jpg" alt=""></div>
         <div>
           <div style="font-weight:600">aura · 30 sticks</div>
-          <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 30 days' : 'One box'} · Qty ${l.qty}</div>
-          <button class="line__rm" data-rm="${i}">Remove</button>
+          <div class="label" style="color:var(--ink-600);margin:4px 0 8px">${l.plan === 'sub' ? 'Every 30 days' : 'One-time'}</div>
+          <div class="line__ctl">
+            <div class="stepper stepper--sm" role="group" aria-label="Quantity">
+              <button type="button" data-qty="${i}" data-d="-1" aria-label="One fewer box"${l.qty <= 1 ? ' disabled' : ''}>−</button>
+              <output aria-live="polite">${l.qty}</output>
+              <button type="button" data-qty="${i}" data-d="1" aria-label="One more box"${l.qty >= maxBoxes(l.plan) ? ' disabled' : ''}>+</button>
+            </div>
+            <button class="line__rm" data-rm="${i}">Remove</button>
+          </div>
         </div>
         <div class="mono">${money(shownTotal(l))}</div>
       </div>`).join('') : '<p class="drawer__empty">Nothing here yet.</p>';
@@ -790,7 +797,25 @@
   $$('[data-open-cart]').forEach((b) => b.addEventListener('click', openCart));
   $$('[data-close-cart]').forEach((b) => b.addEventListener('click', closeCart));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart(); });
-  $('#cartLines').addEventListener('click', (e) => { const b = e.target.closest('[data-rm]'); if (b) { cart.splice(+b.dataset.rm, 1); renderCart(); } });
+  $('#cartLines').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rm]');
+    if (b) { cart.splice(+b.dataset.rm, 1); renderCart(); return; }
+    // Quantity stepper in the cart (2026-12-20): 1 to maxBoxes(plan), Remove takes the line out
+    const q = e.target.closest('[data-qty]');
+    if (!q) return;
+    const l = cart[+q.dataset.qty];
+    const before = l.qty;
+    const after = clamp(before + +q.dataset.d, 1, maxBoxes(l.plan));
+    if (after === before) { if (before >= maxBoxes(l.plan)) toast(l.plan === 'sub' ? 'One box per subscription' : `Up to ${MAX_BOXES} boxes per order`); return; }
+    l.qty = after;
+    renderCart();
+    if (after > before) {
+      const value = (lineTotal({ plan: l.plan, qty: after }) - lineTotal({ plan: l.plan, qty: before })) || 0;
+      auraTrack('add_to_cart', { currency: 'AUD', value, items: [{ item_id: 'AU-01', item_name: 'aura · 30 sticks', item_variant: l.plan === 'sub' ? 'Every 30 days' : 'One box', price: value, quantity: 1 }] });
+    }
+    const f = $(`[data-qty="${q.dataset.qty}"][data-d="${q.dataset.d}"]`, $('#cartLines'));
+    (f && !f.disabled ? f : $(`[data-qty="${q.dataset.qty}"]:not([disabled])`, $('#cartLines')))?.focus();
+  });
   buy.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!onSale) return;
@@ -801,7 +826,7 @@
     const before = line ? line.qty : 0;
     const after = Math.min(before + boxes(), maxBoxes(p));
     if (line) line.qty = after; else cart.push({ plan: p, qty: after });
-    if (before + boxes() > maxBoxes(p)) toast(p === 'sub' ? 'One box per subscription' : 'Up to 2 boxes per order');
+    if (before + boxes() > maxBoxes(p)) toast(p === 'sub' ? 'One box per subscription' : `Up to ${MAX_BOXES} boxes per order`);
     renderCart();
     const added = after - before;
     const value = (lineTotal({ plan: p, qty: after }) - (before ? lineTotal({ plan: p, qty: before }) : 0)) || 0;
