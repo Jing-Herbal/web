@@ -7,7 +7,7 @@
   if (!ann) return;
 
   // Countdown
-  const LAUNCH = Date.UTC(2026, 11, 21, 7, 0, 0);
+  const LAUNCH = Date.UTC(2026, 11, 21, 6, 30, 0);
   const cds = () => ann.querySelectorAll('[data-countdown]'); // includes the rotation clone
   const pad = (n) => String(n).padStart(2, '0');
   const tick = () => {

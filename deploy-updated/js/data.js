@@ -23,7 +23,7 @@ const PRICE = { single: 69, sub: 55, subList: 69, freeShipOver: 70, sticks: 30, 
 // code takes subOff() (A$14) off every box, renewals included, so subscribers pay PRICE.sub (A$55).
 // Shopify must hold: selling plan 6796083368 at A$69 (it was a fixed A$55), and code PRE30 = A$14 off,
 // subscriptions only, applied to all recurring payments. Set subCode to '' to go back to a plain A$55.
-const PRESALE = { start: Date.UTC(2026, 11, 21, 7, 0, 0), code: 'PRESALE', subCode: 'PRE30' };
+const PRESALE = { start: Date.UTC(2026, 11, 21, 6, 30, 0), code: 'PRESALE', subCode: 'PRE30' };
 // What the subscription code takes off each box: A$69 less A$55 = A$14 (0 when there is no code)
 const subOff = () => (PRESALE.subCode && PRICE.subList ? PRICE.subList - PRICE.sub : 0);
 // The subscription price the page shows: the plan price before the code, or PRICE.sub without one
