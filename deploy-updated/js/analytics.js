@@ -17,7 +17,9 @@
    after Consent Mode is set. Every auraTrack event is also pushed to the dataLayer as
    { event: name, ...params } for GTM triggers. Do not add GA4 or the Meta Pixel inside GTM:
    both already run from this file and would count twice. Any other tag added in GTM (TikTok,
-   etc.) must be named on the privacy page first. */
+   etc.) must be named on the privacy page first.
+   TikTok (2026-12-21): the pixel itself is a GTM tag (page views); the events below are sent
+   from here with ttq.track once GTM has loaded it, so TikTok and Meta get the same events. */
 (() => {
   'use strict';
   const GA_ID = 'G-0C4XD13P14';              // GA4 Measurement ID (supplied 2026-09-29)
@@ -40,6 +42,7 @@
 
   const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL || GTM_ID);
   const META_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'Lead' };
+  const TIKTOK_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'CompleteRegistration' };
   let consent = null;
   let gtmLoaded = false;
   try { consent = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
@@ -57,6 +60,16 @@
     params = params || {};
     if (GA_ID && window.gtag) window.gtag('event', name, params);
     if (gtmLoaded) window.dataLayer.push(Object.assign({ event: name }, params));
+    const tt = TIKTOK_EVENTS[name];
+    if (tt && window.ttq && tracking()) {
+      const items = params.items || [];
+      window.ttq.track(tt, items.length ? {
+        currency: params.currency || 'AUD',
+        value: params.value,
+        content_type: 'product',
+        contents: items.map((i) => ({ content_id: i.item_id, content_name: i.item_name, quantity: i.quantity || 1, price: i.price })),
+      } : {});
+    }
     const m = META_EVENTS[name];
     if (m && META_PIXEL && window.fbq && tracking()) {
       const items = params.items || [];
