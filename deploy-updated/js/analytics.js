@@ -12,11 +12,17 @@
      sign_up        (each email form)  → Lead
      select_content (recipe cards)     → (GA4 only)
    Purchases happen on the checkout platform; track them there (Shopify's Google & YouTube
-   and Facebook & Instagram apps) with the same GA4 property and the same pixel. */
+   and Facebook & Instagram apps) with the same GA4 property and the same pixel.
+   Google Tag Manager (added 2026-12-21): loads only while tracking is on, like the Meta Pixel,
+   after Consent Mode is set. Every auraTrack event is also pushed to the dataLayer as
+   { event: name, ...params } for GTM triggers. Do not add GA4 or the Meta Pixel inside GTM:
+   both already run from this file and would count twice. Any other tag added in GTM (TikTok,
+   etc.) must be named on the privacy page first. */
 (() => {
   'use strict';
   const GA_ID = 'G-0C4XD13P14';              // GA4 Measurement ID (supplied 2026-09-29)
   const META_PIXEL = '1781988629603035';    // Meta Pixel ID (supplied 2026-09-29)
+  const GTM_ID = 'GTM-KMFBHKTC';             // Google Tag Manager container (supplied 2026-12-21)
   const HOSTS = ['jingherbal.com', 'www.jingherbal.com'];
   const KEY = 'aura-consent';               // 'granted' | 'denied', kept in this browser only
 
@@ -32,9 +38,10 @@
     try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}'); } catch { return {}; }
   };
 
-  const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL);
+  const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL || GTM_ID);
   const META_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'Lead' };
   let consent = null;
+  let gtmLoaded = false;
   try { consent = localStorage.getItem(KEY); } catch { /* storage unavailable */ }
   // Europe: opt-in. Judged from the time zone, which needs no request and errs towards Europe
   let tz = '';
@@ -49,6 +56,7 @@
     if (!on) return;
     params = params || {};
     if (GA_ID && window.gtag) window.gtag('event', name, params);
+    if (gtmLoaded) window.dataLayer.push(Object.assign({ event: name }, params));
     const m = META_EVENTS[name];
     if (m && META_PIXEL && window.fbq && tracking()) {
       const items = params.items || [];
@@ -62,12 +70,12 @@
   };
   if (!on) return;
 
-  // Google: Consent Mode, set from the visitor's current choice
+  // Google: Consent Mode, set from the visitor's current choice, before GA4 or GTM loads
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  const g = tracking() ? 'granted' : 'denied';
+  gtag('consent', 'default', { analytics_storage: g, ad_storage: g, ad_user_data: g, ad_personalization: g, wait_for_update: 500 });
   if (GA_ID) {
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
-    const g = tracking() ? 'granted' : 'denied';
-    gtag('consent', 'default', { analytics_storage: g, ad_storage: g, ad_user_data: g, ad_personalization: g, wait_for_update: 500 });
     gtag('js', new Date());
     const shop = window.AURA_DATA && window.AURA_DATA.SHOP && window.AURA_DATA.SHOP.domain;
     gtag('config', GA_ID, shop ? { linker: { domains: HOSTS.concat(shop) } } : {});
@@ -87,6 +95,19 @@
     window.fbq('track', 'PageView');
   };
   if (tracking()) loadMeta();
+
+  // Google Tag Manager: the container is only fetched while tracking is on.
+  // No <noscript> iframe, for the same reason as Meta's: it would fire without consent.
+  const loadGtm = () => {
+    if (gtmLoaded || !GTM_ID) return;
+    gtmLoaded = true;
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+    document.head.appendChild(s);
+  };
+  if (tracking()) loadGtm();
 
   // Cookie notice. Opt-out version by default; opt-in version for Europe
   const note = document.createElement('div');
@@ -109,8 +130,8 @@
     const was = tracking();
     consent = v;
     try { localStorage.setItem(KEY, v); } catch { /* storage unavailable */ }
-    if (GA_ID) gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
-    if (v === 'granted') { if (window.fbq && !was) window.fbq('consent', 'grant'); loadMeta(); }
+    gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
+    if (v === 'granted') { if (window.fbq && !was) window.fbq('consent', 'grant'); loadMeta(); loadGtm(); }
     else if (window.fbq) window.fbq('consent', 'revoke');
     hide();
   };
