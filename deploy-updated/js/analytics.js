@@ -1,4 +1,4 @@
-/* aura — Google Analytics 4 and the Meta Pixel, with one cookie notice.
+/* aura — Google Analytics 4, the Meta Pixel and Microsoft Clarity, with one cookie notice.
    Off until HOSTS lists the live domain, so drafts and previews send nothing.
    Opt-out (decided 2026-09-30): tracking runs by default. No popup: a small line in the footer
    says so, with an Opt out link that stops it at once (remembered per browser).
@@ -19,12 +19,18 @@
    both already run from this file and would count twice. Any other tag added in GTM (TikTok,
    etc.) must be named on the privacy page first.
    TikTok (2026-12-21): the pixel itself is a GTM tag (page views); the events below are sent
-   from here with ttq.track once GTM has loaded it, so TikTok and Meta get the same events. */
+   from here with ttq.track once GTM has loaded it, so TikTok and Meta get the same events.
+   Microsoft Clarity (added 2026-12-21): session recordings and heatmaps. Loads only while
+   tracking is on, like the Meta Pixel; off until CLARITY_ID is set. Consent is passed with
+   Clarity's Consent API v2 (analytics granted, ads always denied: we run no Microsoft ads).
+   Opting out sends 'denied', which ends the recording and clears Clarity's cookies.
+   Set masking to Strict in the Clarity dashboard so form fields and emails are never recorded. */
 (() => {
   'use strict';
   const GA_ID = 'G-0C4XD13P14';              // GA4 Measurement ID (supplied 2026-09-29)
   const META_PIXEL = '1781988629603035';    // Meta Pixel ID (supplied 2026-09-29)
   const GTM_ID = 'GTM-KMFBHKTC';             // Google Tag Manager container (supplied 2026-12-21)
+  const CLARITY_ID = 'zwedzc3o6c';           // Microsoft Clarity project ID (supplied 2026-12-21)
   const HOSTS = ['jingherbal.com', 'www.jingherbal.com'];
   const KEY = 'aura-consent';               // 'granted' | 'denied', kept in this browser only
 
@@ -40,7 +46,7 @@
     try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || '{}'); } catch { return {}; }
   };
 
-  const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL || GTM_ID);
+  const on = HOSTS.includes(location.hostname) && (GA_ID || META_PIXEL || GTM_ID || CLARITY_ID);
   const META_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'Lead' };
   const TIKTOK_EVENTS = { view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', sign_up: 'CompleteRegistration' };
   let consent = null;
@@ -122,12 +128,29 @@
   };
   if (tracking()) loadGtm();
 
+  // Microsoft Clarity: the recorder is only fetched while tracking is on
+  let clarityLoaded = false;
+  const clarityConsent = (v) => {
+    if (window.clarity) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: v });
+  };
+  const loadClarity = () => {
+    if (clarityLoaded || !CLARITY_ID) return;
+    clarityLoaded = true;
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    clarityConsent('granted');
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
+    document.head.appendChild(s);
+  };
+  if (tracking()) loadClarity();
+
   // Cookie notice. Opt-out version by default; opt-in version for Europe
   const note = document.createElement('div');
   note.className = 'consent';
   note.setAttribute('role', 'dialog');
   note.setAttribute('aria-label', 'Cookies');
-  const text = 'We use cookies to see how the site is used, and to measure and show our ads on Facebook, Instagram and TikTok.';
+  const text = 'We use cookies to see how the site is used, including recordings of scrolls and clicks, and to measure and show our ads on Facebook, Instagram and TikTok.';
   const render = () => {
     const btns = optIn
       ? '<button type="button" class="btn btn--outline" data-consent="denied">Decline</button><button type="button" class="btn" data-consent="granted">Accept</button>'
@@ -144,8 +167,8 @@
     consent = v;
     try { localStorage.setItem(KEY, v); } catch { /* storage unavailable */ }
     gtag('consent', 'update', { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: v });
-    if (v === 'granted') { if (window.fbq && !was) window.fbq('consent', 'grant'); loadMeta(); loadGtm(); }
-    else if (window.fbq) window.fbq('consent', 'revoke');
+    if (v === 'granted') { if (window.fbq && !was) window.fbq('consent', 'grant'); loadMeta(); loadGtm(); loadClarity(); clarityConsent('granted'); }
+    else { if (window.fbq) window.fbq('consent', 'revoke'); clarityConsent('denied'); }
     hide();
   };
   note.addEventListener('click', (e) => {
