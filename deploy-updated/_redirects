@@ -1,6 +1,11 @@
 # jingherbal.com: addresses from the research-platform site (archived 2026-09-29,
 # git tag archive/research-platform-2026-09-29) now point to their nearest new page.
 # Specific addresses first: Cloudflare applies the first rule that matches
+# The pre-launch coming-soon page (gate off since 2026-11-30): old waitlist share links,
+# bios and search results go to the home page. Query strings (UTM tags) carry over
+/coming-soon             /             301
+/coming-soon/            /             301
+/coming-soon.html        /             301
 /blog/monash-sine-co-incubation    /journal-monash-sine-co-incubation   301
 /blog/monash-sine-co-incubation/   /journal-monash-sine-co-incubation   301
 /formulary              /science      301
