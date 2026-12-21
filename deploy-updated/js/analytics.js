@@ -114,7 +114,7 @@
   note.className = 'consent';
   note.setAttribute('role', 'dialog');
   note.setAttribute('aria-label', 'Cookies');
-  const text = 'We use cookies to see how the site is used, and to measure and show our ads on Facebook and Instagram.';
+  const text = 'We use cookies to see how the site is used, and to measure and show our ads on Facebook, Instagram and TikTok.';
   const render = () => {
     const btns = optIn
       ? '<button type="button" class="btn btn--outline" data-consent="denied">Decline</button><button type="button" class="btn" data-consent="granted">Accept</button>'
