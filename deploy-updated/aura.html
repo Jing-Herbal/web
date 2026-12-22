@@ -27,6 +27,54 @@
 <meta property="og:url" content="https://jingherbal.com/aura">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /meta:share -->
+<!-- Product structured data for Google (Shopping, product results), 2026-12-13.
+     Price must match js/data.js (PRICE.single; the pre-sale is a code, 2026-12-13) and Shopify: tools/check-price.py checks.
+     availabilityStarts = PRESALE.start in js/data.js. Shipping is the A$10 Standard rate on one box. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "aura Botanical Daily Blend, 30 sticks",
+  "description": "Six botanicals and 60 mg of vitamin C from acerola, in one unflavoured 5 g stick. Every dose printed on the label.",
+  "image": [
+    "https://jingherbal.com/img/box-powder.jpg",
+    "https://jingherbal.com/img/au-card.jpg"
+  ],
+  "brand": {
+    "@type": "Brand",
+    "name": "Jing"
+  },
+  "sku": "AU-01",
+  "gtin13": "9369900137553",
+  "offers": {
+    "@type": "Offer",
+    "url": "https://jingherbal.com/aura",
+    "priceCurrency": "AUD",
+    "price": "69.00",
+    "availability": "https://schema.org/PreOrder",
+    "availabilityStarts": "2026-12-21T17:30:00+11:00",
+    "itemCondition": "https://schema.org/NewCondition",
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "10.00",
+        "currency": "AUD"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "AU"
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "AU",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 30
+    }
+  }
+}
+</script>
 </head>
 <body class="lp">
 
