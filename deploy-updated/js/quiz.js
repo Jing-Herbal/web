@@ -197,7 +197,7 @@
   // rows 5 and 35 verbatim; "How to add it" is the site's How to take it. ❓ Not cleared against row 40.
   const AURA_OPP = {
     text: 'Add aura to your daily routine',
-    what: 'Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.',
+    what: '6 botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.',
     how: 'One stick a day. Tear at the notch, pour into at least 250 mL of water or another liquid, and stir until dispersed. Take it at the same time each day, so it becomes a habit rather than a decision.',
   };
   const oppsOf = (a) => {
@@ -876,7 +876,7 @@
           <img src="img/pack-white.jpg" alt="The aura box." width="96" height="96" loading="lazy">
           <div class="quiz__buy-text">
             <div class="quiz__buy-title"><span class="wordmark">aura</span><span class="label">AU–01 · Botanical Daily Blend</span></div>
-            <p>Six botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
+            <p>6 botanicals prized in Chinese tradition, with vitamin C, held to a modern scientific standard. Vitamin C contributes to normal collagen formation for the normal function of skin.</p>
           </div>
         </div>
       <div class="quiz__code">
