@@ -23,7 +23,7 @@
 <!-- /meta:share -->
 <!-- Product structured data for Google (Shopping, product results), 2026-12-13.
      Price must match js/data.js (PRICE.single; the pre-sale is a code, 2026-12-13) and Shopify: tools/check-price.py checks.
-     availabilityStarts = PRESALE.start in js/data.js. Shipping is the A$10 Standard rate on one box. -->
+     availabilityStarts = SHIPS_BY in tools/build-feed.py (Google reads it as the pre-order ship date). Shipping is the A$10 Standard rate on one box. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -46,7 +46,7 @@
     "priceCurrency": "AUD",
     "price": "69.00",
     "availability": "https://schema.org/PreOrder",
-    "availabilityStarts": "2026-12-21T17:30:00+11:00",
+    "availabilityStarts": "2027-01-31T00:00:00+11:00",
     "itemCondition": "https://schema.org/NewCondition",
     "shippingDetails": {
       "@type": "OfferShippingDetails",
