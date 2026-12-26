@@ -3,9 +3,9 @@
    (MATCH in js/data.js). An email unlocks the code. Wording "Try your luck. Match 3 cards to see what you win."
    is Tommy's instruction, 2026-12-18, over the advice to disclose that every card is the same; see decisions.md.
 
-   Email: the same Brevo list as every other field (js/signup.js, source 'match'), with the same unticked
-   marketing opt-in box as the quiz. Nothing is sent without it. Once it is in, matchEarn() stores the code and
-   'aura:match' tells the code box (js/offer.js) to show it; the checkout links in js/lp.js and js/site.js add it.
+   Email: the same Brevo list as every other field (js/signup.js, source 'match'), with no tick box
+   (Tommy, 2026-12-26): submitting is the opt-in, so the line under the button that says so must stay. Then
+   matchEarn() stores the code and 'aura:match' tells the code box (js/offer.js) to show it; the checkout links in js/lp.js and js/site.js add it.
 
    Opens once per browser, 15 s after landing or at half the page, whichever comes first; never for someone who
    has the code already, and never on top of the quiz or another dialog. ?match=1 opens it at once. */
@@ -66,14 +66,9 @@
       <form class="quiz__email match__form" data-match-email novalidate>
         <label for="matchEmail" class="sr-only">Email address</label>
         <input id="matchEmail" type="email" required placeholder="Email address" autocomplete="email" inputmode="email">
-        <label class="quiz__consent">
-          <input id="matchConsent" type="checkbox" required>
-          <span class="quiz__tick" aria-hidden="true"></span>
-          <span>Yes, send me the Jing letter by email: launches, recipes and research notes, occasionally.</span>
-        </label>
         <p class="quiz__msg label" role="status" hidden></p>
         <button type="submit" class="btn btn--block quiz__next">Get my code ${ARR}</button>
-        <p class="quiz__fine">Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
+        <p class="quiz__fine">You’ll also get the Jing letter: launches, recipes and research notes, occasionally. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
       </form>`;
     root.querySelector('#matchEmail').focus({ preventScroll: true });
   };
@@ -137,9 +132,7 @@
     const msg = form.querySelector('.quiz__msg');
     const say = (t) => { msg.textContent = t; msg.hidden = false; };
     const email = form.querySelector('#matchEmail');
-    const consent = form.querySelector('#matchConsent');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('That email doesn’t look right.'); email.focus(); return; }
-    if (!consent.checked) { say('Tick the box to join the letter and get your code.'); consent.focus(); return; }
     msg.hidden = true;
     btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     const address = email.value.trim();

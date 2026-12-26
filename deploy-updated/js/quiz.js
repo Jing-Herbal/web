@@ -715,9 +715,9 @@
   // Email step (Tommy, 2026-12-13: "yes" to asking for an email before the code). Shown once, after the last
   // question and before the result. The address goes to the Brevo list through js/signup.js, the same as every
   // other email field on the site. If Brevo cannot be reached the visitor still gets their routine and code.
-  // Marketing opt-in (Tommy, 2026-12-13): a tick box, not ticked for them, that must be ticked along with a valid
-  // address before the routine and code show. Nothing is sent to Brevo without it.
-  // Result email (Tommy, 2026-12-13): once they opt in, Brevo also emails them the routine and the code. The site's
+  // Marketing opt-in (Tommy, 2026-12-26): no tick box, as on the newsletter form. Submitting the address is the
+  // opt-in, so the line under the button that says it joins the letter must stay. Replaces the box of 2026-12-13.
+  // Result email (Tommy, 2026-12-13): once they submit, Brevo also emails them the routine and the code. The site's
   // worker sends it (POST /api/quiz-result, worker/index.js in Jing-Herbal/web) since the Brevo key cannot sit in a
   // page. It is sent once, with the answers as they stood at the email step; a failure never blocks the result.
   let mailedTo = '';
@@ -740,14 +740,9 @@
         <p class="quiz__sub">Join the Jing letter to see it, with your routine and your code for ${fmtA(QUIZ.off)} off your first box.</p>
         <label for="quizEmail" class="sr-only">Email address</label>
         <input id="quizEmail" type="email" required placeholder="Email address" autocomplete="email" inputmode="email">
-        <label class="quiz__consent">
-          <input id="quizConsent" type="checkbox" required>
-          <span class="quiz__tick" aria-hidden="true"></span>
-          <span>Yes, send me the Jing letter by email: launches, recipes and research notes, occasionally.</span>
-        </label>
         <p class="quiz__msg label" role="status" hidden></p>
         <button type="submit" class="btn btn--block quiz__next">See my score ${ARR}</button>
-        <p class="quiz__fine">Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
+        <p class="quiz__fine">You’ll also get the Jing letter: launches, recipes and research notes, occasionally. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
       </form>`;
   };
 
@@ -1088,10 +1083,7 @@
     const msg = form.querySelector('.quiz__msg');
     const say = (t) => { msg.textContent = t; msg.hidden = false; };
     const email = form.querySelector('#quizEmail');
-    const consent = form.querySelector('#quizConsent');
-    // Both are needed before anything is sent: a valid address, then the opt-in
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { say('That email doesn’t look right.'); email.focus(); return; }
-    if (!consent.checked) { say('Tick the box to join the letter and see your code.'); consent.focus(); return; }
     msg.hidden = true;
     btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     const address = email.value.trim();
