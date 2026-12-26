@@ -158,7 +158,7 @@
         ? '<button type="button" class="btn btn--outline" data-consent="denied">Opt out</button><button type="button" class="btn" data-consent="granted">OK</button>'
         : '<button type="button" class="btn btn--outline" data-consent="close">Keep off</button><button type="button" class="btn" data-consent="granted">Turn on</button>';
     const state = optIn || tracking() || !consent ? '' : ' They are off for you now.';
-    note.innerHTML = `<p>${text}${state} <a href="privacy.html">Privacy</a></p><div class="consent__btns">${btns}</div>`;
+    note.innerHTML = `<p>${text}${state} <a href="/privacy.html">Privacy</a></p><div class="consent__btns">${btns}</div>`;
   };
   const show = () => { render(); document.body.appendChild(note); requestAnimationFrame(() => note.classList.add('is-in')); };
   const hide = () => { note.classList.remove('is-in'); setTimeout(() => note.remove(), 400); };

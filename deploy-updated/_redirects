@@ -6,8 +6,19 @@
 /coming-soon             /             301
 /coming-soon/            /             301
 /coming-soon.html        /             301
-/blog/monash-sine-co-incubation    /journal-monash-sine-co-incubation   301
-/blog/monash-sine-co-incubation/   /journal-monash-sine-co-incubation   301
+# Journal posts moved from /journal-<post> to /journal/<post> (2026-12-26)
+/journal-monash-sine-co-incubation                 /journal/monash-sine-co-incubation            301
+/journal-monash-sine-co-incubation.html            /journal/monash-sine-co-incubation            301
+/journal-pre-seed-round                            /journal/pre-seed-round                       301
+/journal-pre-seed-round.html                       /journal/pre-seed-round                       301
+/journal-snow-fungus-peach-gum-soup                /journal/snow-fungus-peach-gum-soup           301
+/journal-snow-fungus-peach-gum-soup.html           /journal/snow-fungus-peach-gum-soup           301
+/journal-five-minute-breakfast-smoothie            /journal/five-minute-breakfast-smoothie       301
+/journal-five-minute-breakfast-smoothie.html       /journal/five-minute-breakfast-smoothie       301
+/journal-calm-tea                                  /journal/calm-tea                             301
+/journal-calm-tea.html                             /journal/calm-tea                             301
+/blog/monash-sine-co-incubation    /journal/monash-sine-co-incubation   301
+/blog/monash-sine-co-incubation/   /journal/monash-sine-co-incubation   301
 /formulary              /science      301
 /formulary.html         /science      301
 /research               /science      301
