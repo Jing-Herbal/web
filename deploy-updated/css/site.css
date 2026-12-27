@@ -1163,6 +1163,8 @@ a.labcard--journal:hover .btn { --bg: var(--clay-600); }
 /* Instagram embed in a post: its media box is 4:5 of the width, plus a fixed header and footer */
 .post-ig { container-type: inline-size; max-width: 400px; margin: 0 0 28px; }
 .post-ig iframe { display: block; width: 100%; height: calc(125cqw + 210px); border: .5px solid var(--line); border-radius: var(--radius-lg); background: var(--cream-100); }
+/* Our own silent recipe cut in a post */
+.post-video { display: block; width: 100%; max-width: 400px; aspect-ratio: 9 / 16; margin: 0 0 28px; border-radius: var(--radius-lg); background: var(--cream-200); object-fit: cover; }
 .post-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 32px 0; padding: 24px 0; border-top: .5px solid var(--line-strong); border-bottom: .5px solid var(--line); }
 .post-stats > div { display: flex; flex-direction: column; gap: 10px; }
 .post-stats__n { font: 400 48px/.9 var(--font-serif); letter-spacing: -.04em; color: var(--clay-500); }
