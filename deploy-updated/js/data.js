@@ -127,4 +127,49 @@ const DOSSIER = {
     noClaim: 'We make no claim for astragalus. It is included at the level permitted for foods, for its place in the tradition.' },
 };
 
-window.AURA_DATA = { PRICE, SHOP, FORMULA, DOSSIER };
+// Ingredient panel on the home page (Explore on a gallery card; js/site.js). Keyed by FORMULA name.
+// Tradition, compounds and their sources only: no trials, no research outcomes, no evidence grades (decisions.md, 2026-12-28).
+// history: 02-Research/Ingredients/<name>.md, with its source. Tremella's is the sentence in journal/what-is-tremella.html.
+// sources: the reviews the constituents in FORMULA were read from (same research files, "Natural constituents").
+// Leave a field out when the research file has nothing; the panel then shows no gap.
+const EXPLORE = {
+  Tremella: { common: 'Snow fungus',
+    history: 'The Guangdong Museum of Chinese Medicine says it was first recorded in the <span class="zh" lang="zh-Hant">《本草再新》</span>, a Qing dynasty text, and that most earlier herbals either left it out or listed it under wood ear.',
+    historySrc: ['Guangdong Museum of Chinese Medicine', 'https://gdcmm.gzucm.edu.cn/info/1010/5037.htm'],
+    sources: [
+      ['Recent advances in polysaccharides from Tremella fuciformis (review)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12672291/'],
+      ['Frontiers in Nutrition, 2025 (review)', 'https://www.frontiersin.org/articles/10.3389/fnut.2025.1663327/full'],
+      ['Wu et al. 2019, Int J Biol Macromol (review)', 'https://pubmed.ncbi.nlm.nih.gov/30342120/'],
+    ] },
+  Longan: { common: 'Longan fruit',
+    sources: [
+      ['Longan pulp polyphenols and fermentation', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7221113'],
+      ['Polyphenols and alkaloids in longan byproducts, Molecules 2019', 'https://doaj.org/article/0662ba13e5c14b2a8f99d267fa27745e'],
+    ] },
+  Goji: { common: 'Goji berry',
+    sources: [
+      ['Bioactive components of goji (review)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10745962/'],
+      ['Zeaxanthin dipalmitate in goji', 'https://pubannotation.org/docs/sourcedb/PMC/sourceid/4277126'],
+      ['Applied Sciences, 2024 (review)', 'https://doaj.org/article/4ecf7b440acd4c1593291cd92b16e422'],
+    ] },
+  Acerola: { common: 'Acerola cherry',
+    history: 'Acerola is not an ingredient of Traditional Chinese Medicine. It is in the blend as the source of vitamin C.',
+    sources: [
+      ['Acerola review, J Food Sci Technol 2018', 'https://pubmed.ncbi.nlm.nih.gov/30150795/'],
+      ['Phenolic compounds in acerola fruit and by-product, Embrapa', 'https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1157062/1/Phenolic-compounds-in-acerola-fruit-and-by-product.pdf'],
+      ['The acerola fruit: composition', 'https://pubmed.ncbi.nlm.nih.gov/17024954/'],
+    ] },
+  Schisandra: { common: 'Five-flavour berry',
+    sources: [
+      ['Szopa et al. 2017, Schisandra chinensis (review)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5378736/'],
+      ['Active constituents of Schisandrae Chinensis Fructus', 'https://search.bvsalud.org/gim/resource/en/wpr-802221'],
+    ] },
+  Astragalus: { common: 'Astragalus root',
+    sources: [
+      ['Flavonoids, saponins and polysaccharides of A. membranaceus (review)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10343288/'],
+      ['Nutrients 2025, 17(8):1299', 'https://www.mdpi.com/2072-6643/17/8/1299'],
+      ['Polysaccharides of A. membranaceus', 'https://pubmed.ncbi.nlm.nih.gov/24325861/'],
+    ] },
+};
+
+window.AURA_DATA = { PRICE, SHOP, FORMULA, DOSSIER, EXPLORE };
