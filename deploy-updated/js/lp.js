@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   const track = (n, p) => { if (window.auraTrack) window.auraTrack(n, p); };
-  const { PRICE, SHOP, FORMULA } = window.AURA_DATA;
+  const { PRICE, SHOP, FORMULA, EXPLORE } = window.AURA_DATA;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const fmtA = (n) => 'A$' + (Number.isInteger(n) ? n : n.toFixed(2));
@@ -291,6 +291,7 @@
   // Ingredients, from FORMULA (doses: 01-Products/Aura/formulation.md)
   // ---------------------------------------------------------------------------
   // Same accordion as the home page (js/site.js): six photo panels, Tremella open first.
+  // The open card has no description (Tommy, 2026-12-28): Explore opens the ingredient panel, which carries it.
   const INGS = FORMULA.filter((f) => !f.excipient);
   const sixMg = INGS.reduce((t, f) => t + f.mg, 0);
   const share = (mg) => { const p = (mg / sixMg) * 100; return (Number.isInteger(p) ? p : p.toFixed(1)) + '%'; };
@@ -304,12 +305,12 @@
         <span class="ing__mg">${fmtMg(f.mg)}<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-${i}">
-        <p class="body">${f.text}</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>${f.form}</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:${(f.mg / sixMg) * 100}%;--c:${f.c}"></span></span><span class="spec__pc">${share(f.mg)}</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list">${f.constituents.map((c) => `<li>${c}</li>`).join('')}</ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="${i}" aria-haspopup="dialog">Explore ${f.name.toLowerCase()} <span class="arr">→</span></button>
       </div>
     </article>`).join('');
   const ings = $$('.ing', gal);
@@ -336,6 +337,66 @@
     el.addEventListener('click', () => openIng(el));
     $('.ing__btn', el).addEventListener('focus', () => openIng(el));
   });
+
+  // Ingredient panel, the same as the home page's (js/site.js): change both. Tradition (claims register rows
+  // 14-19) and compounds (rows 25-30) with the reviews they were read from. No trials, outcomes, evidence
+  // grades or "why" section (register row 48). Content: EXPLORE in js/data.js.
+  // This page has no smooth scroller, so the open class goes on <html>, which locks the page (css/site.css).
+  const xp = $('#explore');
+  let xpAt = -1, xpFrom = null;
+  const xpLink = ([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  const xpSec = (n, title, html) => `<section class="xsec"><h3 class="label">${String(n).padStart(2, '0')}<span>${title}</span></h3>${html}</section>`;
+  const xpDraw = (i) => {
+    xpAt = (i + INGS.length) % INGS.length;
+    const f = INGS[xpAt], x = EXPLORE[f.name] || {};
+    const secs = [
+      ['Traditional use and history', `<p>${f.text}</p>${x.history ? `<p>${x.history}</p>` : ''}${x.historySrc ? `<p class="xsrc">Source: ${xpLink(x.historySrc)}</p>` : ''}`],
+      ['Naturally occurring compounds', `<ul class="xchips">${f.constituents.map((c) => `<li>${c}</li>`).join('')}</ul><p class="xnote">Compound groups of the whole ingredient, as published. Named, not measured in aura.</p>`
+        + (x.sources ? `<div class="xsources"><div class="label">Sources</div><ul class="xlinks">${x.sources.map((s) => `<li>${xpLink(s)}</li>`).join('')}</ul></div>` : '')],
+    ];
+    $('#xpBody').innerHTML = `
+      <div class="xpanel__hero"><img src="${f.img}" alt="${f.name}, as the whole ingredient."></div>
+      <div class="xpanel__inner">
+        <h2 class="xpanel__title" id="xpTitle">${f.name}${f.zh ? ` <span class="zh" lang="zh-Hant">${f.zh}</span>` : ''}</h2>
+        <p class="xpanel__sub label">${x.common ? x.common + ' · ' : ''}<span class="latin">${f.latin}</span></p>
+        <div class="xdose">
+          <div><div class="label">Amount per stick</div><div class="xdose__n">${fmtMg(f.mg)}<small>mg</small></div></div>
+          <dl><dt>Share</dt><dd>${share(f.mg)} of the botanicals</dd><dt>Form</dt><dd>${f.form}</dd><dt>Stick</dt><dd>5 g, one a day</dd></dl>
+        </div>
+        ${secs.map(([t, h], n) => xpSec(n + 1, t, h)).join('')}
+        <p class="xfoot">Botanicals are described by traditional use and carry no skin claims. Astragalus is included at the level permitted for foods.</p>
+      </div>`;
+    $('#xpBody').scrollTop = 0;
+    $('#xpCount').textContent = `Ingredient ${xpAt + 1} of ${INGS.length}`;
+  };
+  const xpIsOpen = () => document.documentElement.classList.contains('explore-open');
+  const openXp = (i, from) => {
+    xpFrom = from || null;
+    xpDraw(i);
+    document.documentElement.classList.add('explore-open');
+    xp.setAttribute('aria-hidden', 'false');
+    $('.xpanel__close', xp).focus({ preventScroll: true });
+    track('select_content', { content_type: 'ingredient', item_id: INGS[xpAt].name });
+  };
+  const closeXp = () => {
+    if (!xpIsOpen()) return;
+    document.documentElement.classList.remove('explore-open');
+    xp.setAttribute('aria-hidden', 'true');
+    if (xpFrom) xpFrom.focus({ preventScroll: true });
+  };
+  if (xp) {
+    gal.addEventListener('click', (e) => { const b = e.target.closest('[data-explore]'); if (b) openXp(+b.dataset.explore, b); });
+    $$('[data-close-explore]').forEach((el) => el.addEventListener('click', closeXp));
+    $('#xpShop').addEventListener('click', () => { xpFrom = null; closeXp(); }); // closes first, so the page is free to go to the buy box
+    $('#xpPrev').addEventListener('click', () => xpDraw(xpAt - 1));
+    $('#xpNext').addEventListener('click', () => xpDraw(xpAt + 1));
+    addEventListener('keydown', (e) => {
+      if (!xpIsOpen()) return;
+      if (e.key === 'Escape') closeXp();
+      if (e.key === 'ArrowLeft') xpDraw(xpAt - 1);
+      if (e.key === 'ArrowRight') xpDraw(xpAt + 1);
+    });
+  }
 
   // ---------------------------------------------------------------------------
   // The ritual, as on the home page: the film loops while on screen; its step lights up

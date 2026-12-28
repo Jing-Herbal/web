@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
 <link rel="preload" as="image" href="img/swirl-poster.jpg" fetchpriority="high">
-<link rel="stylesheet" href="css/site.css?v=140">
+<link rel="stylesheet" href="css/site.css?v=142">
 <link rel="stylesheet" href="css/lp.css?v=15">
 <!-- meta:share -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -202,13 +202,13 @@
   </div>
 </section>
 
-<!-- Inside one stick: the home page's ingredient accordion (rendered by js/lp.js from FORMULA) -->
+<!-- Inside one stick: the home page's ingredient accordion (rendered by js/lp.js from FORMULA). Explore on a card opens #explore, below -->
 <section class="section formula" id="formula">
   <div class="wrap">
     <div class="rule label"><span>Inside one 5 g stick</span><span class="rule__line"></span><span>Spec RC2026057</span></div>
-    <div class="formula__intro">
-      <h2 class="display d-lg">Inside one stick, <em>by weight.</em></h2>
-      <p class="body lede">No proprietary blends.</p>
+    <div class="formula__intro formula__intro--stack">
+      <h2 class="display d-lg">6 botanicals.<br><em>Thousands of years</em> of tradition.</h2>
+      <p class="body lede">Explore the ingredients behind aura.</p>
     </div>
   </div>
   <div class="wrap">
@@ -221,12 +221,12 @@
         <span class="ing__mg">2,000<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-0">
-        <p class="body">Prized in the tradition for its water-holding polysaccharides. The heart of the blend.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Whole milled fruiting body</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:43.54784274873984%;--c:#4A2418"></span></span><span class="spec__pc">43.5%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Polysaccharides</li><li>Phenolic compounds</li><li>Flavonoids</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="0" aria-haspopup="dialog">Explore tremella <span class="arr">→</span></button>
       </div>
     </article><article class="ing">
       <img class="ing__img" src="img/ing-longan.jpg" alt="Longan, as the whole ingredient." loading="lazy">
@@ -237,12 +237,12 @@
         <span class="ing__mg">1,500<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-1">
-        <p class="body">Prized in the tradition for its dried flesh, darkened and sweetened by its own sugars.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Whole milled fruit</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:32.66088206155488%;--c:#6E3523"></span></span><span class="spec__pc">32.7%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Polysaccharides</li><li>Polyphenols, including gallic acid</li><li>Flavonoids</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="1" aria-haspopup="dialog">Explore longan <span class="arr">→</span></button>
       </div>
     </article><article class="ing">
       <img class="ing__img" src="img/ing-goji.jpg" alt="Goji, as the whole ingredient." loading="lazy">
@@ -253,12 +253,12 @@
         <span class="ing__mg">500<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-2">
-        <p class="body">Prized in the tradition as the scarlet berry of the classical tonics, coloured by its own carotenoids.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Powder</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:10.88696068718496%;--c:#8A4530"></span></span><span class="spec__pc">10.9%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Polysaccharides</li><li>Carotenoids, mainly zeaxanthin</li><li>Betaine</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="2" aria-haspopup="dialog">Explore goji <span class="arr">→</span></button>
       </div>
     </article><article class="ing">
       <img class="ing__img" src="img/ing-acerola.jpg" alt="Acerola, as the whole ingredient." loading="lazy">
@@ -269,12 +269,12 @@
         <span class="ing__mg">431.25<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-3">
-        <p class="body">A West Indian cherry, naturally a good source of vitamin C. 60 mg per stick, 150% of the recommended dietary intake.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Juice powder</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:9.390003592697028%;--c:#A3512F"></span></span><span class="spec__pc">9.4%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Vitamin C, 60 mg per stick</li><li>Anthocyanins</li><li>Carotenoids</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="3" aria-haspopup="dialog">Explore acerola <span class="arr">→</span></button>
       </div>
     </article><article class="ing">
       <img class="ing__img" src="img/ing-schisandra.jpg" alt="Schisandra, as the whole ingredient." loading="lazy">
@@ -285,12 +285,12 @@
         <span class="ing__mg">150<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-4">
-        <p class="body">Prized in the tradition as the five-flavour berry, its bitterness from its own lignans.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Powder</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:3.266088206155488%;--c:#B55C37"></span></span><span class="spec__pc">3.3%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Lignans, mainly schisandrin</li><li>Triterpenoids</li><li>Polysaccharides</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="4" aria-haspopup="dialog">Explore schisandra <span class="arr">→</span></button>
       </div>
     </article><article class="ing">
       <img class="ing__img" src="img/ing-astragalus.jpg" alt="Astragalus, as the whole ingredient." loading="lazy">
@@ -301,18 +301,84 @@
         <span class="ing__mg">11.4<small>mg</small></span>
       </button>
       <div class="ing__body" id="ing-5">
-        <p class="body">Traditionally used in tonics. A root that holds its own flavonoids and polysaccharides.</p>
         <dl class="ing__dl">
           <dt class="label">Form</dt><dd>Whole milled root</dd>
           <dt class="label">Share of botanicals</dt><dd class="ing__share"><span class="spec__track"><span style="width:0.2482227036678171%;--c:#C46840"></span></span><span class="spec__pc">0.2%</span></dd>
           <dt class="label">Natural constituents</dt><dd><ul class="spec__list"><li>Polysaccharides</li><li>Saponins (astragalosides)</li><li>Flavonoids, including calycosin and formononetin</li></ul></dd>
         </dl>
+        <button type="button" class="btn ing__explore" data-explore="5" aria-haspopup="dialog">Explore astragalus <span class="arr">→</span></button>
       </div>
     </article></div>
   </div>
   <div class="wrap">
     <p class="formula__foot">Vitamin C, 60 mg from acerola, 150% of the RDI. Vitamin C contributes to normal collagen formation for the normal function of skin. Botanicals are described by traditional use and carry no skin claims. Astragalus is included at the level permitted for foods.</p>
     <button type="button" class="btn btn--outline btn--block lp-label-more" data-open-label>View the full label</button>
+  </div>
+</section>
+
+<!-- Same section as index.html: change both. Reviews: real Trustpilot reviews (au.trustpilot.com/review/jingherbal.com), quoted word for word.
+     Only a review that describes no skin or health outcome can go here: a customer quote carries the same
+     weight as our own claim (claims register, Testimonials). Leave out anyone who has not had the product, and
+     anyone given a free box unless the page says so. "Verified review" only where Trustpilot says Verified.
+     PH's and Cara's are about the earlier blend. Cara's is its first sentence only.
+     See decisions.md, 2026-12-28.
+     Score and count: TRUSTPILOT in js/data.js fills [data-tp-score] and [data-tp-count]. -->
+<section class="section reviews" id="reviews">
+  <div class="wrap">
+    <div class="rule label"><span>Reviews</span><span class="rule__line"></span><span><span data-tp-score>4.5</span> / 5 · <span data-tp-count>15</span>+ reviews</span></div>
+    <h2 class="display d-lg review-head">What our early testers <em>say.</em></h2>
+    <div class="review" id="reviewCarousel" role="group" aria-roledescription="carousel" aria-label="Customer reviews">
+      <div class="review__main">
+        <div class="review__stack">
+          <figure class="review__slide is-active" data-review>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“I’ve been adding this into my <em>morning smoothie</em>, and it blends in really well without leaving any noticeable texture. Tastes great too! Really easy way to improve my diet”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">PH</span><span class="review__name">PH</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+          <figure class="review__slide" data-review inert>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“tastes good and is very <em>convenient to bring around</em>! love the packaging as well”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">NN</span><span class="review__name">Nina N</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+          <figure class="review__slide" data-review inert>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“this product deserves <em>MORE hype</em>!!”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">C</span><span class="review__name">Cara</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+        </div>
+        <div class="review__nav">
+          <button type="button" class="review__arrow" data-review-step="-1" aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+          <span class="review__count label" aria-live="polite"><span class="sr-only">Review </span><span id="reviewNow">01</span> / 03</span>
+          <button type="button" class="review__arrow" data-review-step="1" aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+          <div class="review__thumbs">
+            <button type="button" class="review__thumb is-active" data-review-to="0" aria-label="Review 1, PH" aria-current="true"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="" width="84" height="84" loading="lazy"></button>
+            <button type="button" class="review__thumb" data-review-to="1" aria-label="Review 2, Nina N"><img src="img/journal-rosebud-goji-cooler.jpg" alt="" width="84" height="84" loading="lazy"></button>
+            <button type="button" class="review__thumb" data-review-to="2" aria-label="Review 3, Cara"><img src="img/journal-peach-gum-pot.jpg" alt="" width="84" height="84" loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+      <div class="review__stack review__pics">
+        <a class="review__recipe is-active" href="journal/mandarin-peel-goji-tea.html" data-review-pic>
+          <span class="review__photo"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="Hot water poured into a pot of mandarin peel, red dates, goji berries and apple" width="1080" height="608" loading="lazy"></span>
+          <span class="review__cap"><span>Mandarin peel, red date and goji tea</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+        <a class="review__recipe" href="journal/rosebud-goji-cooler.html" data-review-pic inert>
+          <span class="review__photo"><img src="img/journal-rosebud-goji-cooler.jpg" alt="A tall glass of iced coconut water with goji berries, rosebuds and muddled blueberries" width="1080" height="608" loading="lazy"></span>
+          <span class="review__cap"><span>Rosebud and goji cooler</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+        <a class="review__recipe" href="journal/snow-fungus-peach-gum-soup.html" data-review-pic inert>
+          <span class="review__photo"><img src="img/journal-peach-gum-pot.jpg" alt="A pot of milky sweet soup with red dates, goji berries and peach gum" width="1078" height="606" loading="lazy"></span>
+          <span class="review__cap"><span>Snow fungus and peach gum soup</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+      </div>
+    </div>
+    <div class="review-all">
+      <div class="review-all__score">
+        <span class="review-all__num"><span data-tp-score>4.5</span> / 5</span>
+        <span class="review-all__from"><span class="tp-stars" aria-hidden="true"><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:50%"></i></span><span>from <span data-tp-count>15</span>+ reviews on Trustpilot</span></span>
+      </div>
+      <a class="btn btn--outline review-all__btn" href="https://au.trustpilot.com/review/jingherbal.com" target="_blank" rel="noopener">View all reviews on <img src="img/trustpilot-logo.svg" alt="Trustpilot" width="98" height="24" loading="lazy"> <span class="arr" aria-hidden="true">→</span></a>
+    </div>
   </div>
 </section>
 
@@ -421,72 +487,6 @@
       </table>
     </div>
     <p class="body sci-note">Per serve, as each product labels it. Serve sizes run from 3 g to 12 g; aura is 5 g. “Up to” is the highest figure among the products that publish one; several are sold as listed medicines and carry no nutrition panel. Glucose listed as an active ingredient is counted as sugar. A botanical is a plant, fungus or fruit included as itself, not a plant-derived sweetener, colour or fibre. Built on botanicals means they are the main ingredients, not an addition. Figures read from brand and retailer pages on 30 November 2026.</p>
-  </div>
-</section>
-
-<!-- Same section as index.html: change both. Reviews: real Trustpilot reviews (au.trustpilot.com/review/jingherbal.com), quoted word for word.
-     Only a review that describes no skin or health outcome can go here: a customer quote carries the same
-     weight as our own claim (claims register, Testimonials). Leave out anyone who has not had the product, and
-     anyone given a free box unless the page says so. "Verified review" only where Trustpilot says Verified.
-     PH's and Cara's are about the earlier blend. Cara's is its first sentence only.
-     See decisions.md, 2026-12-28.
-     Score and count: TRUSTPILOT in js/data.js fills [data-tp-score] and [data-tp-count]. -->
-<section class="section reviews" id="reviews">
-  <div class="wrap">
-    <div class="rule label"><span>Reviews</span><span class="rule__line"></span><span><span data-tp-score>4.5</span> / 5 · <span data-tp-count>15</span>+ reviews</span></div>
-    <h2 class="display d-lg review-head">What our early testers <em>say.</em></h2>
-    <div class="review" id="reviewCarousel" role="group" aria-roledescription="carousel" aria-label="Customer reviews">
-      <div class="review__main">
-        <div class="review__stack">
-          <figure class="review__slide is-active" data-review>
-            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
-            <blockquote class="review__quote">“I’ve been adding this into my <em>morning smoothie</em>, and it blends in really well without leaving any noticeable texture. Tastes great too! Really easy way to improve my diet”</blockquote>
-            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">PH</span><span class="review__name">PH</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
-          </figure>
-          <figure class="review__slide" data-review inert>
-            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
-            <blockquote class="review__quote">“tastes good and is very <em>convenient to bring around</em>! love the packaging as well”</blockquote>
-            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">NN</span><span class="review__name">Nina N</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
-          </figure>
-          <figure class="review__slide" data-review inert>
-            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
-            <blockquote class="review__quote">“this product deserves <em>MORE hype</em>!!”</blockquote>
-            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">C</span><span class="review__name">Cara</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
-          </figure>
-        </div>
-        <div class="review__nav">
-          <button type="button" class="review__arrow" data-review-step="-1" aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
-          <span class="review__count label" aria-live="polite"><span class="sr-only">Review </span><span id="reviewNow">01</span> / 03</span>
-          <button type="button" class="review__arrow" data-review-step="1" aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
-          <div class="review__thumbs">
-            <button type="button" class="review__thumb is-active" data-review-to="0" aria-label="Review 1, PH" aria-current="true"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="" width="84" height="84" loading="lazy"></button>
-            <button type="button" class="review__thumb" data-review-to="1" aria-label="Review 2, Nina N"><img src="img/journal-rosebud-goji-cooler.jpg" alt="" width="84" height="84" loading="lazy"></button>
-            <button type="button" class="review__thumb" data-review-to="2" aria-label="Review 3, Cara"><img src="img/journal-peach-gum-pot.jpg" alt="" width="84" height="84" loading="lazy"></button>
-          </div>
-        </div>
-      </div>
-      <div class="review__stack review__pics">
-        <a class="review__recipe is-active" href="journal/mandarin-peel-goji-tea.html" data-review-pic>
-          <span class="review__photo"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="Hot water poured into a pot of mandarin peel, red dates, goji berries and apple" width="1080" height="608" loading="lazy"></span>
-          <span class="review__cap"><span>Mandarin peel, red date and goji tea</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
-        </a>
-        <a class="review__recipe" href="journal/rosebud-goji-cooler.html" data-review-pic inert>
-          <span class="review__photo"><img src="img/journal-rosebud-goji-cooler.jpg" alt="A tall glass of iced coconut water with goji berries, rosebuds and muddled blueberries" width="1080" height="608" loading="lazy"></span>
-          <span class="review__cap"><span>Rosebud and goji cooler</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
-        </a>
-        <a class="review__recipe" href="journal/snow-fungus-peach-gum-soup.html" data-review-pic inert>
-          <span class="review__photo"><img src="img/journal-peach-gum-pot.jpg" alt="A pot of milky sweet soup with red dates, goji berries and peach gum" width="1078" height="606" loading="lazy"></span>
-          <span class="review__cap"><span>Snow fungus and peach gum soup</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
-        </a>
-      </div>
-    </div>
-    <div class="review-all">
-      <div class="review-all__score">
-        <span class="review-all__num"><span data-tp-score>4.5</span> / 5</span>
-        <span class="review-all__from"><span class="tp-stars" aria-hidden="true"><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:50%"></i></span><span>from <span data-tp-count>15</span>+ reviews on Trustpilot</span></span>
-      </div>
-      <a class="btn btn--outline review-all__btn" href="https://au.trustpilot.com/review/jingherbal.com" target="_blank" rel="noopener">View all reviews on <img src="img/trustpilot-logo.svg" alt="Trustpilot" width="98" height="24" loading="lazy"> <span class="arr" aria-hidden="true">→</span></a>
-    </div>
   </div>
 </section>
 
@@ -604,6 +604,17 @@
   </div>
 </footer>
 
+<!-- Ingredient panel, as on the home page: opened by Explore on a gallery card (#formula). Drawn by js/lp.js from FORMULA and EXPLORE in js/data.js -->
+<div class="xscrim" data-close-explore></div>
+<aside class="xpanel" id="explore" role="dialog" aria-modal="true" aria-labelledby="xpTitle" aria-hidden="true" tabindex="-1">
+  <div class="xpanel__top"><span class="label" id="xpCount"></span><button type="button" class="xpanel__close label" data-close-explore>Close ✕</button></div>
+  <div class="xpanel__body" id="xpBody"></div>
+  <div class="xpanel__foot">
+    <div class="xnav"><button type="button" id="xpPrev" aria-label="Previous ingredient">←</button><button type="button" id="xpNext" aria-label="Next ingredient">→</button></div>
+    <a class="btn" href="#shop" id="xpShop">Shop aura <span class="arr">→</span></a>
+  </div>
+</aside>
+
 <!-- Sticky bar: shows once the main button has scrolled away -->
 <div class="lp-bar" id="lpBar" aria-hidden="true">
   <div><span class="wordmark">aura</span><span class="label" data-bar-sum></span></div>
@@ -618,12 +629,12 @@
 
 <div class="toast label" id="toast" role="status"></div>
 
-<script src="js/data.js?v=28"></script>
+<script src="js/data.js?v=29"></script>
 <script src="js/signup.js?v=1"></script>
 <script src="js/offer.js?v=4"></script>
 <script src="js/quiz.js?v=34"></script>
 <script src="js/match.js?v=5"></script>
-<script src="js/lp.js?v=23"></script>
+<script src="js/lp.js?v=24"></script>
 <script src="js/reviews.js?v=1"></script>
 <script src="js/analytics.js?v=13"></script>
 <script src="js/menu.js?v=2"></script>

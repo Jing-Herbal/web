@@ -521,6 +521,7 @@ a.card:hover .card__media img { transform: scale(1.04); }
 /* Ingredient panel (home): opened by Explore on a gallery card. Slides in from the right, over the page */
 .xscrim { position: fixed; inset: 0; z-index: 92; background: rgba(26, 26, 20, .32); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity var(--dur-slow) var(--ease); }
 .xpanel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 93; width: min(600px, 100%); display: flex; flex-direction: column; background: var(--cream-50); box-shadow: var(--shadow-drawer); transform: translateX(100%); visibility: hidden; transition: transform var(--dur-slow) var(--ease), visibility 0s linear var(--dur-slow); }
+html.explore-open { overflow: hidden; } /* /aura: the class goes on <html> there (js/lp.js); the home page puts it on <body> and stops Lenis */
 .explore-open .xscrim { opacity: 1; pointer-events: auto; }
 .explore-open .xpanel { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease), visibility 0s; }
 .xpanel__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 28px; border-bottom: .5px solid var(--line); color: var(--ink-600); }
