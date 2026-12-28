@@ -902,32 +902,29 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Reviews: real, verified Trustpilot reviews (au.trustpilot.com/review/jingherbal.com), quoted
-  // verbatim, typos included. Only reviews that describe no skin or health outcome are used: a
-  // customer quote carries the same weight as our own claim (claims register, Testimonials).
-  // 6 of the 8 reviews as at 2026-09-28 describe skin results and are excluded; Germ H removed at
-  // Tommy's request. All 8 are about the earlier blend (see decisions.md, 2026-09-28).
-  const REVIEWS = [
-    { rating: 5, name: 'PH', meta: 'Verified · Trustpilot · 5 June 2026', title: 'Great addition to my daily routine', text: 'I’ve been adding this into my morning smoothie, and it blends in really well without leaving any noticeable texture. Tastes great too! Really easy way to improve my diet' },
-  ];
-  const reviewRail = $('#reviewRail');
-  if (reviewRail) {
-    reviewRail.innerHTML = REVIEWS.map((r, i) => `
-      <article class="rcard2" data-reveal style="--d:${Math.min(i, 3) * 100}ms">
-        <div class="rcard2__top">
-          <span class="rcard2__rating label">${r.rating} / 5</span>
-
-        </div>
-        <p class="rcard2__title">${r.title}</p>
-        <p class="rcard2__text">\u201C${r.text}\u201D</p>
-        <div class="rcard2__who">
-          <span class="rcard2__avatar" aria-hidden="true">${r.name.charAt(0)}</span>
-          <span class="rcard2__id"><span style="font-weight:600;color:var(--ink-900)">${r.name}</span>
-          <span class="label" style="color:var(--ink-600)">${r.meta}</span></span>
-        </div>
-      </article>`).join('');
-    // New reveal targets were added after setup; register them.
-    $$('[data-reveal]', reviewRail).forEach((el) => reveals.push({ el, off: (parseFloat(el.style.getPropertyValue('--d')) || 0) / 600, last: -1 }));
+  // Reviews: the slides are in index.html (screening rules there). Arrows, thumbnails and swipe
+  // change the quote and its photo together. No autoplay.
+  // ---------------------------------------------------------------------------
+  $$('[data-tp-score]').forEach((el) => (el.textContent = TRUSTPILOT.score));
+  $$('[data-tp-count]').forEach((el) => (el.textContent = TRUSTPILOT.reviews));
+  const reviewBox = $('#reviewCarousel');
+  if (reviewBox) {
+    const quotes = $$('[data-review]', reviewBox), pics = $$('[data-review-pic]', reviewBox), thumbs = $$('[data-review-to]', reviewBox);
+    let at = 0;
+    const show = (i) => {
+      at = (i + quotes.length) % quotes.length;
+      [quotes, pics].forEach((set) => set.forEach((el, k) => { el.classList.toggle('is-active', k === at); el.inert = k !== at; }));
+      thumbs.forEach((el, k) => { el.classList.toggle('is-active', k === at); if (k === at) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+      $('#reviewNow').textContent = String(at + 1).padStart(2, '0');
+    };
+    $$('[data-review-step]', reviewBox).forEach((b) => b.addEventListener('click', () => show(at + +b.dataset.reviewStep)));
+    thumbs.forEach((b) => b.addEventListener('click', () => show(+b.dataset.reviewTo)));
+    let x0 = 0, y0 = 0;
+    reviewBox.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    reviewBox.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) show(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   // ---------------------------------------------------------------------------
