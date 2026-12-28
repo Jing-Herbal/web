@@ -37,6 +37,12 @@
 /* Trustpilot row (2026-12-28); the stars are .tp-stars in site.css. min-height holds its place until the script runs */
 .lp-tp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 22px; margin: 14px 0 0; }
 .lp-tp img { width: 88px; height: auto; transform: translateY(-2px); }
+@media (max-width: 480px) {
+  .lp-tp { column-gap: 7px; }
+  .lp-tp img { width: 74px; }
+  .lp-tp .tp-stars i { width: 17px; height: 17px; }
+  .lp-tp .tp-stars i::before { width: 12px; height: 12px; }
+}
 .lp-lede { margin: 12px 0 0; color: var(--ink-600); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 
 /* A 2 x 2 with icons (Tommy, 2026-12-13); the icon style is the home page's .assure__icon (site.css) */

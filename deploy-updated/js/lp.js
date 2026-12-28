@@ -39,7 +39,7 @@
     tp.innerHTML = `
       <img src="img/trustpilot-logo.svg" alt="Trustpilot" width="98" height="24">
       <span class="tp-stars" role="img" aria-label="${TRUSTPILOT.score} out of 5">${[0, 1, 2, 3, 4].map((i) => `<i style="--f:${Math.max(0, Math.min(2, halves - i * 2)) * 50}%"></i>`).join('')}</span>
-      <span class="tp-line">${TRUSTPILOT.score} stars · ${TRUSTPILOT.reviews}+ reviews</span>`;
+      <span class="tp-line">${TRUSTPILOT.score} stars from ${TRUSTPILOT.reviews}+ reviews</span>`;
   }
 
   // ---------------------------------------------------------------------------

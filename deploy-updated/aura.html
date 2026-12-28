@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@400&display=swap">
 <link rel="preload" as="image" href="img/swirl-poster.jpg" fetchpriority="high">
-<link rel="stylesheet" href="css/site.css?v=137">
-<link rel="stylesheet" href="css/lp.css?v=14">
+<link rel="stylesheet" href="css/site.css?v=139">
+<link rel="stylesheet" href="css/lp.css?v=15">
 <!-- meta:share -->
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -424,6 +424,72 @@
   </div>
 </section>
 
+<!-- Same section as index.html: change both. Reviews: real Trustpilot reviews (au.trustpilot.com/review/jingherbal.com), quoted word for word.
+     Only a review that describes no skin or health outcome can go here: a customer quote carries the same
+     weight as our own claim (claims register, Testimonials). Leave out anyone who has not had the product, and
+     anyone given a free box unless the page says so. "Verified review" only where Trustpilot says Verified.
+     PH's and Cara's are about the earlier blend. Cara's is its first sentence only.
+     See decisions.md, 2026-12-28.
+     Score and count: TRUSTPILOT in js/data.js fills [data-tp-score] and [data-tp-count]. -->
+<section class="section reviews" id="reviews">
+  <div class="wrap">
+    <div class="rule label"><span>Reviews</span><span class="rule__line"></span><span><span data-tp-score>4.5</span> / 5 · <span data-tp-count>15</span>+ reviews</span></div>
+    <h2 class="display d-lg review-head">What our early testers <em>say.</em></h2>
+    <div class="review" id="reviewCarousel" role="group" aria-roledescription="carousel" aria-label="Customer reviews">
+      <div class="review__main">
+        <div class="review__stack">
+          <figure class="review__slide is-active" data-review>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“I’ve been adding this into my <em>morning smoothie</em>, and it blends in really well without leaving any noticeable texture. Tastes great too! Really easy way to improve my diet”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">PH</span><span class="review__name">PH</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+          <figure class="review__slide" data-review inert>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“tastes good and is very <em>convenient to bring around</em>! love the packaging as well”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">NN</span><span class="review__name">Nina N</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+          <figure class="review__slide" data-review inert>
+            <div class="review__stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg><svg viewBox="0 0 24 24"><path d="M12 1.5l3.1 7.3 7.9.7-6 5.2 1.8 7.8L12 18.4l-6.8 4.1L7 14.7 1 9.5l7.9-.7z"/></svg></div>
+            <blockquote class="review__quote">“this product deserves <em>MORE hype</em>!!”</blockquote>
+            <figcaption class="review__who"><span class="review__avatar" aria-hidden="true">C</span><span class="review__name">Cara</span><span aria-hidden="true">·</span><span class="label">Verified review</span></figcaption>
+          </figure>
+        </div>
+        <div class="review__nav">
+          <button type="button" class="review__arrow" data-review-step="-1" aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+          <span class="review__count label" aria-live="polite"><span class="sr-only">Review </span><span id="reviewNow">01</span> / 03</span>
+          <button type="button" class="review__arrow" data-review-step="1" aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+          <div class="review__thumbs">
+            <button type="button" class="review__thumb is-active" data-review-to="0" aria-label="Review 1, PH" aria-current="true"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="" width="84" height="84" loading="lazy"></button>
+            <button type="button" class="review__thumb" data-review-to="1" aria-label="Review 2, Nina N"><img src="img/journal-rosebud-goji-cooler.jpg" alt="" width="84" height="84" loading="lazy"></button>
+            <button type="button" class="review__thumb" data-review-to="2" aria-label="Review 3, Cara"><img src="img/journal-peach-gum-pot.jpg" alt="" width="84" height="84" loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+      <div class="review__stack review__pics">
+        <a class="review__recipe is-active" href="journal/mandarin-peel-goji-tea.html" data-review-pic>
+          <span class="review__photo"><img src="img/journal-mandarin-peel-goji-tea.jpg" alt="Hot water poured into a pot of mandarin peel, red dates, goji berries and apple" width="1080" height="608" loading="lazy"></span>
+          <span class="review__cap"><span>Mandarin peel, red date and goji tea</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+        <a class="review__recipe" href="journal/rosebud-goji-cooler.html" data-review-pic inert>
+          <span class="review__photo"><img src="img/journal-rosebud-goji-cooler.jpg" alt="A tall glass of iced coconut water with goji berries, rosebuds and muddled blueberries" width="1080" height="608" loading="lazy"></span>
+          <span class="review__cap"><span>Rosebud and goji cooler</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+        <a class="review__recipe" href="journal/snow-fungus-peach-gum-soup.html" data-review-pic inert>
+          <span class="review__photo"><img src="img/journal-peach-gum-pot.jpg" alt="A pot of milky sweet soup with red dates, goji berries and peach gum" width="1078" height="606" loading="lazy"></span>
+          <span class="review__cap"><span>Snow fungus and peach gum soup</span><span class="review__go">View recipe <span aria-hidden="true">→</span></span></span>
+        </a>
+      </div>
+    </div>
+    <div class="review-all">
+      <div class="review-all__score">
+        <span class="review-all__num"><span data-tp-score>4.5</span> / 5</span>
+        <span class="review-all__from"><span class="tp-stars" aria-hidden="true"><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:100%"></i><i style="--f:50%"></i></span><span>from <span data-tp-count>15</span>+ reviews on Trustpilot</span></span>
+      </div>
+      <a class="btn btn--outline review-all__btn" href="https://au.trustpilot.com/review/jingherbal.com" target="_blank" rel="noopener">View all reviews on <img src="img/trustpilot-logo.svg" alt="Trustpilot" width="98" height="24" loading="lazy"> <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
 <!-- FAQ: wording copied from the home page -->
 <section class="lp-sec" id="faq">
   <h2 class="lp-h2">Questions</h2>
@@ -557,7 +623,8 @@
 <script src="js/offer.js?v=4"></script>
 <script src="js/quiz.js?v=33"></script>
 <script src="js/match.js?v=5"></script>
-<script src="js/lp.js?v=22"></script>
+<script src="js/lp.js?v=23"></script>
+<script src="js/reviews.js?v=1"></script>
 <script src="js/analytics.js?v=13"></script>
 <script src="js/menu.js?v=2"></script>
 <script src="js/account.js?v=6"></script>
