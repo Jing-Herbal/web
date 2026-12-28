@@ -549,10 +549,11 @@ async function saveQuizToShopify(env, email, a) {
   if (!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(email)) return false;
   // v 3 (v 2 before sleep and sun cover): the score's answers, score, level (1 to 5) and the points per part. The account page shows
   // what is saved here, so a result keeps the score it was given even if the weights change later.
+  // Since 2026-12-28 also persona { id, name, line }, still v 3: results saved before then have none.
   const sc = quizScore(a);
   const value = JSON.stringify({
     v: sc ? 3 : 1, at: new Date().toISOString(), when: a.when, steps: a.steps, ...(a.drink ? { drink: a.drink } : {}), take: a.take, tools: a.tools, habit: a.habit,
-    ...(sc ? { water: a.water, move: a.move, sleep: a.sleep, sun: a.sun, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])) } : {}),
+    ...(sc ? { water: a.water, move: a.move, sleep: a.sleep, sun: a.sun, score: sc.total, level: sc.level, parts: Object.fromEntries(sc.parts.map((p) => [p.id, p.got])), persona: quizPersona(a, sc) } : {}),
   });
   const field = { namespace: 'jing', key: 'quiz_result', type: 'json', value };
 
