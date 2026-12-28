@@ -34,6 +34,9 @@
 .lp-title { margin: 0; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; font-weight: 400; }
 .lp-title .wordmark { font-size: 54px; color: var(--clay-600); }
 .lp-title .label { color: var(--ink-600); font-size: 10px; }
+/* Trustpilot row (2026-12-28); the stars are .tp-stars in site.css. min-height holds its place until the script runs */
+.lp-tp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 22px; margin: 14px 0 0; }
+.lp-tp img { width: 88px; height: auto; transform: translateY(-2px); }
 .lp-lede { margin: 12px 0 0; color: var(--ink-600); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 
 /* A 2 x 2 with icons (Tommy, 2026-12-13); the icon style is the home page's .assure__icon (site.css) */
