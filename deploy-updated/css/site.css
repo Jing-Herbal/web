@@ -355,6 +355,8 @@ a.card:hover .card__media img { transform: scale(1.04); }
 /* ---------- Formula (pinned) ---------- */
 .formula { background: var(--cream-50); }
 .formula__intro { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 40px; }
+/* Home: the heading takes the full width so it sets in two lines, with the description under it (Tommy, 2026-12-28) */
+.formula__intro--stack { grid-template-columns: 1fr; gap: 20px; }
 .formula__pin { position: relative; }
 .formula__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .formula__sticky { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
