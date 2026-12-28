@@ -83,6 +83,10 @@ const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single
 // gift: the free gua sha (Shopify product "gua sha (gift)", SKU GS-01, A$0, stock not tracked), one per pre-sale
 // order, added by the checkout links in js/site.js and js/lp.js (Tommy 2026-12-12). Set to '' when the pre-sale ends.
 
+// Trustpilot score and review count on the cart banner (js/site.js). Real figures only, copied from
+// au.trustpilot.com/review/jingherbal.com, read 2026-12-28 (4.5, 15 reviews). reviews shows as "15+".
+const TRUSTPILOT = { score: 4.5, reviews: 15 };
+
 // Herb descriptions: claims register rows 14-19 (accepted 2026-09-28).
 // constituents: the formula table's dropdown, claims register rows 25-30 (accepted 2026-11-02). Named, never
 // quantified (bar acerola's vitamin C), and no vitamin or mineral beside a botanical.
