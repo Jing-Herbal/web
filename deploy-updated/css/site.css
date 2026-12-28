@@ -2043,6 +2043,8 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 
 /* ---------- Routine quiz (js/quiz.js), home shop section and aura.html, 2026-12-13 ---------- */
 .quiz-entry { display: flex; align-items: center; gap: 14px; padding: 14px 14px 14px 16px; border-radius: var(--radius-lg); background: var(--clay-500); color: var(--cream-50); } /* terracotta, the product colour (Tommy, 2026-12-13) */
+.quiz-entry__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cream-50); } /* the discount card's icon disc (.lp-code__icon), colours swapped (2026-12-28) */
+.quiz-entry__icon svg { width: 22px; height: 22px; fill: none; stroke: var(--clay-500); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .quiz-entry__text { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .quiz-entry__text strong { font: 400 18px/1.2 var(--font-serif); letter-spacing: -.01em; }
 .quiz-entry__text span { font-size: 13px; line-height: 1.4; opacity: .92; }
@@ -2051,7 +2053,7 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
 .quiz-entry__btn:hover { background: var(--ink-900); color: var(--cream-50); }
 .quiz-entry__btn:focus-visible { outline: 3px solid rgba(250, 249, 245, .6); outline-offset: 2px; }
 .lp-buy__body .quiz-entry { margin-top: 18px; }
-@media (max-width: 480px) { .quiz-entry { flex-direction: column; align-items: stretch; } .quiz-entry__btn { padding: 13px 14px; } }
+@media (max-width: 480px) { .quiz-entry { display: grid; grid-template-columns: auto 1fr; } .quiz-entry__btn { grid-column: 1 / -1; padding: 13px 14px; } }
 
 html.quiz-open, html.quiz-open body { overflow: hidden; }
 .quiz { position: fixed; inset: 0; z-index: 97; display: flex; flex-direction: column; background: var(--cream-50); color: var(--ink-900); animation: quiz-in var(--dur-base) var(--ease); }

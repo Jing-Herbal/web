@@ -627,15 +627,19 @@
   // ---------------------------------------------------------------------------
   // Entry card in the buy box
   // ---------------------------------------------------------------------------
+  // Wording and the icon: Tommy, 2026-12-28 ("a simple icon", not a koala). A person, for "persona", drawn like the
+  // site's other line icons (.assure__icon, .lp-code__icon). Not a face being scanned: the quiz is not a skin assessment.
+  // The description no longer mentions the email or the two minutes (Tommy, same day); the email step at the end of the quiz stays.
+  const ENTRY_ART = '<span class="quiz-entry__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg></span>';
   const renderEntries = () => {
     const done = quizEarned();
     entries.forEach((el) => {
       el.classList.toggle('is-done', done);
-      el.innerHTML = done
+      el.innerHTML = ENTRY_ART + (done
         ? `<span class="quiz-entry__text"><strong>Your quiz code: ${QUIZ.code}</strong><span>${fmtA(QUIZ.off)} off your first box. Applied at checkout on one box.</span></span>
            <button type="button" class="quiz-entry__btn" data-quiz-open>See my persona ${ARR}</button>`
-        : `<span class="quiz-entry__text"><strong>What’s your skin persona?</strong><span>${COUNT} questions and your email, about two minutes. You also get a routine score out of 100, and ${fmtA(QUIZ.off)} off your first box.</span></span>
-           <button type="button" class="quiz-entry__btn" data-quiz-open>Take the quiz ${ARR}</button>`;
+        : `<span class="quiz-entry__text"><strong>What’s your skin persona?</strong><span>${STEPS.length} questions. Get personalised recommendations and a routine score out of 100, along with ${fmtA(QUIZ.off)} off your first box.</span></span>
+           <button type="button" class="quiz-entry__btn" data-quiz-open>Take the quiz ${ARR}</button>`);
     });
   };
   renderEntries();
