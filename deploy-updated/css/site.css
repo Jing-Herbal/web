@@ -1023,6 +1023,13 @@ button.vcard:hover .vcard__dot { transform: scale(1.1); }
 /* Nav: keep each link on one line as the bar narrows */
 .nav__links a { white-space: nowrap; }
 @media (max-width: 1180px) { .nav__links { gap: 18px; } .nav__links a { letter-spacing: .12em; } }
+/* Skin Persona (the quiz): a filled button at the left of the bar. Pine, so it does not compete with Shop aura in clay */
+.nav__links .nav__persona { padding: 12px 18px; border-radius: var(--radius-pill); background: #1E3A2E; color: var(--cream-50); transition: background var(--dur-base) var(--ease); }
+.nav__links .nav__persona:hover { background: #2F5A47; color: var(--cream-50); }
+.nav__links .nav__persona::after { content: none; }
+.nav__links .nav__persona:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (min-width: 861px) { .nav__bar:has(.nav__persona) { padding-left: 12px; } }
+@media (max-width: 900px) { .nav__links .nav__persona { padding: 12px 13px; } }
 /* Hero headline: three lines at every width ("for your skin." is the longest) */
 .hero .d-xl { font-size: clamp(52px, 6.3vw, 100px); }
 
@@ -1585,6 +1592,8 @@ body:has(#finalNews) .footer__join { display: inline-flex; }
   .menu-open .menu__link:nth-child(2) { transition-delay: 40ms; }
   .menu-open .menu__link:nth-child(3) { transition-delay: 80ms; }
   .menu-open .menu__link:nth-child(4) { transition-delay: 120ms; }
+  .menu-open .menu__link:nth-child(5) { transition-delay: 160ms; }
+  .menu__persona { width: 100%; margin-bottom: 18px; }
   .menu__small { display: flex; gap: 22px; margin-top: 28px; }
   .menu__small a { color: var(--cream-50); opacity: .85; text-decoration: none; }
 }

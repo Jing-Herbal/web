@@ -275,7 +275,7 @@ function quizEmail(a, offer, site) {
   ];
   const offerLine = `${fmtA(offer.single)} less ${fmtA(offer.off)}: ${fmtA(offer.total)} for one box.`;
   const terms = 'One-time orders of one box, once per customer, during the pre-sale. It does not add to other codes. Not for Every 30 days.';
-  const why = 'You are getting this because you took the routine quiz at jingherbal.com and asked for the Jing letter. To stop hearing from us, reply to this email with “unsubscribe”.';
+  const why = 'You are getting this because you took the Skin Persona quiz at jingherbal.com and asked for the Jing letter. To stop hearing from us, reply to this email with “unsubscribe”.';
   const link = `${site}/aura?utm_source=brevo&utm_medium=email&utm_campaign=quiz-result`;
   const sc = quizScore(a);
   const subject = sc
@@ -287,7 +287,7 @@ function quizEmail(a, offer, site) {
   const text = [
     ...(sc ? [
       `Your skin routine score: ${sc.total} out of 100`, `Level ${sc.level} of ${sc.levels}: The ${sc.rank}`,
-      `Your skincare personality: ${who.name}. ${who.line}`, '',
+      `Your skin persona: ${who.name}. ${who.line}`, '',
       ...sc.parts.map((p) => `${p.name}: ${p.got} / ${p.max}`), '', QS.disclaimer, '',
     ] : []),
     title, '', lede, '',
@@ -318,7 +318,7 @@ ${sc ? `<tr><td style="padding:32px 28px 0">
 <td valign="bottom" align="right" width="132"><img src="${site}/img/quiz/koala-${who.id}.png" width="124" height="124" alt="" style="display:block;border:0"></td>
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;background:#f0ede4"><tr><td style="padding:16px 18px">
-<p style="margin:0;${label};color:#4a4a3a">Your skincare personality</p>
+<p style="margin:0;${label};color:#4a4a3a">Your skin persona</p>
 <p style="margin:6px 0 0;${serif};font-size:24px;line-height:1.15;color:#1a1a14">${esc(who.name)}</p>
 <p style="margin:6px 0 0;${sans};font-size:15px;line-height:1.45;color:#4a4a3a">${esc(who.line)}</p>
 </td></tr></table>

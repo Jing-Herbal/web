@@ -520,7 +520,7 @@
     wrap(liner, body, R - L).slice(0, 2).forEach((t, i) => text(t, L, 1366 + i * 46, body, cream, 'left'));
     // The invitation, centred, with room round it
     x.beginPath(); x.moveTo(mid - 44, 1478); x.lineTo(mid + 44, 1478); x.lineWidth = 2; x.strokeStyle = 'rgba(250, 249, 245, .5)'; x.stroke();
-    text('What’s your skin routine score?', mid, 1552, 'italic 400 50px "DM Serif Display", Georgia, serif', cream);
+    text('What’s your skin persona?', mid, 1552, 'italic 400 50px "DM Serif Display", Georgia, serif', cream);
     text('JINGHERBAL.COM/QUIZ', mid, 1602, '400 24px "DM Mono", monospace', cream, 'center', '5px');
     try { const logo = await load('img/jing-logo-white.png'); x.globalAlpha = .85; x.drawImage(logo, mid - 38, 1622, 76, 40); x.globalAlpha = 1; } catch { /* no mark */ }
     // The disclaimer, verbatim (claims register row 40), the same words as under the score on the page
@@ -633,8 +633,8 @@
       el.classList.toggle('is-done', done);
       el.innerHTML = done
         ? `<span class="quiz-entry__text"><strong>Your quiz code: ${QUIZ.code}</strong><span>${fmtA(QUIZ.off)} off your first box. Applied at checkout on one box.</span></span>
-           <button type="button" class="quiz-entry__btn" data-quiz-open>See my score ${ARR}</button>`
-        : `<span class="quiz-entry__text"><strong>What does your skin routine score out of 100?</strong><span>${COUNT} questions and your email, about two minutes. ${fmtA(QUIZ.off)} off your first box at the end.</span></span>
+           <button type="button" class="quiz-entry__btn" data-quiz-open>See my persona ${ARR}</button>`
+        : `<span class="quiz-entry__text"><strong>What’s your skin persona?</strong><span>${COUNT} questions and your email, about two minutes. You also get a routine score out of 100, and ${fmtA(QUIZ.off)} off your first box.</span></span>
            <button type="button" class="quiz-entry__btn" data-quiz-open>Take the quiz ${ARR}</button>`;
     });
   };
@@ -648,11 +648,11 @@
   root.hidden = true;
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', 'Routine quiz');
+  root.setAttribute('aria-label', 'Skin Persona quiz');
   root.setAttribute('data-lenis-prevent', '');
   root.innerHTML = `
     <div class="quiz__bar">
-      <span class="label">Routine quiz</span>
+      <span class="label">Skin Persona</span>
       <span class="wordmark" aria-hidden="true">aura</span>
       <button type="button" class="quiz__close label" data-quiz-close>Close <span aria-hidden="true">✕</span></button>
     </div>
@@ -677,12 +677,12 @@
   const renderIntro = () => {
     body.innerHTML = `
       <div class="quiz__intro">
-        <span class="label">Routine quiz</span>
-        <h2 class="display d-md">How good is your skincare routine, really?</h2>
+        <span class="label">Skin Persona quiz</span>
+        <h2 class="display d-md">What’s your skin persona?</h2>
         <p class="quiz__sub">You might have a 10-step skincare routine. But how do your daily habits stack up?</p>
-        <p class="quiz__sub">Discover your skin routine score, meet your skincare personality and find out what’s missing.</p>
+        <p class="quiz__sub">Meet your skin persona, get your routine score out of 100 and find out what’s missing.</p>
         <button type="button" class="btn btn--block quiz__next" data-quiz-start>Start the quiz ${ARR}</button>
-        <p class="quiz__fine">${COUNT} questions, about two minutes.</p>
+        <p class="quiz__fine">${COUNT} questions, about two minutes. Based on your habits, not your skin.</p>
       </div>`;
   };
   const renderStep = () => {
@@ -708,7 +708,7 @@
           </label>`).join('')}
         </div>
       </fieldset>
-      <button type="button" class="btn btn--block quiz__next" data-quiz-next${sel.length ? '' : ' disabled'}>${last ? 'See my score' : 'Continue'} ${ARR}</button>
+      <button type="button" class="btn btn--block quiz__next" data-quiz-next${sel.length ? '' : ' disabled'}>${last ? 'See my persona' : 'Continue'} ${ARR}</button>
       <p class="quiz__fine">${last ? 'Last one.' : step === 0 ? 'Takes about two minutes.' : `${STEPS.length - step - 1} more after this.`}</p>`;
   };
 
@@ -736,12 +736,12 @@
       </div>
       <div class="quiz__progress" role="progressbar" aria-valuemin="0" aria-valuemax="${STEPS.length}" aria-valuenow="${STEPS.length}" aria-label="Quiz progress"><span style="width:100%"></span></div>
       <form class="quiz__email" data-quiz-email novalidate>
-        <h2 class="display d-md">Your score is ready.</h2>
-        <p class="quiz__sub">Join the Jing letter to see it, with your routine and your code for ${fmtA(QUIZ.off)} off your first box.</p>
+        <h2 class="display d-md">Your skin persona is ready.</h2>
+        <p class="quiz__sub">Join the Jing letter to see it, with your score, your routine and your code for ${fmtA(QUIZ.off)} off your first box.</p>
         <label for="quizEmail" class="sr-only">Email address</label>
         <input id="quizEmail" type="email" required placeholder="Email address" autocomplete="email" inputmode="email">
         <p class="quiz__msg label" role="status" hidden></p>
-        <button type="submit" class="btn btn--block quiz__next">See my score ${ARR}</button>
+        <button type="submit" class="btn btn--block quiz__next">See my persona ${ARR}</button>
         <p class="quiz__fine">You’ll also get the Jing letter: launches, recipes and research notes, occasionally. Unsubscribe at any time. <a href="privacy.html">Privacy</a></p>
       </form>`;
   };
@@ -804,7 +804,7 @@
       </div>
       <div class="quiz__hero" style="--hue:${CARD_HUE[persona.id]}">
         <div class="quiz__hero-text">
-          <div class="quiz__who"><span class="label">Your skincare personality</span><strong>${persona.name.replace('-', '\u2011')}</strong><span>${persona.line}</span></div>
+          <div class="quiz__who"><span class="label">Your skin persona</span><strong>${persona.name.replace('-', '\u2011')}</strong><span>${persona.line}</span></div>
           <h2 class="quiz__score" aria-label="${total} out of 100"><strong data-quiz-count>${total}</strong><span>/100</span></h2>
           <p class="quiz__level label">Level ${rank.level} of ${RANKS.length} · The ${rank.name}</p>
         </div>
