@@ -84,8 +84,8 @@ const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single
 // order, added by the checkout links in js/site.js and js/lp.js (Tommy 2026-12-12). Set to '' when the pre-sale ends.
 
 // Trustpilot score and review count on the cart banner (js/site.js). Real figures only, copied from
-// au.trustpilot.com/review/jingherbal.com, read 2026-12-28 (4.5, 15 reviews). reviews shows as "15+".
-const TRUSTPILOT = { score: 4.5, reviews: 15 };
+// au.trustpilot.com/review/jingherbal.com, 4.6 and 20 reviews per Tommy, 2026-12-30 (was 4.5, 15 on 2026-12-28). reviews shows as "20+".
+const TRUSTPILOT = { score: 4.6, reviews: 20 };
 
 // Buyers row in the cart drawer (js/site.js). Real buyers only, who agreed to be named and pictured:
 // Tommy confirmed these three on 2026-12-29 (decisions.md). Photos are square, 96 px or more.
