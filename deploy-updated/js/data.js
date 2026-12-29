@@ -87,6 +87,14 @@ const SHOP = { domain: 'shop.jingherbal.com', handle: 'aura', variants: { single
 // au.trustpilot.com/review/jingherbal.com, read 2026-12-28 (4.5, 15 reviews). reviews shows as "15+".
 const TRUSTPILOT = { score: 4.5, reviews: 15 };
 
+// Buyers row in the cart drawer (js/site.js). Real buyers only, who agreed to be named and pictured:
+// Tommy confirmed these three on 2026-12-29 (decisions.md). Photos are square, 96 px or more.
+const BUYERS = [
+  { name: 'Irene', photo: 'img/buyers/irene.jpg' },
+  { name: 'Sammy', photo: 'img/buyers/sammy.jpg' },
+  { name: 'Tina', photo: 'img/buyers/tina.jpg' },
+];
+
 // Herb descriptions: claims register rows 14-19 (accepted 2026-09-28).
 // constituents: the formula table's dropdown, claims register rows 25-30 (accepted 2026-11-02). Named, never
 // quantified (bar acerola's vitamin C), and no vitamin or mineral beside a botanical.

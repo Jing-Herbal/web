@@ -850,6 +850,7 @@
         </div>
         <div class="mono">${money(shownTotal(l))}</div>
       </div>`).join('') : '<p class="drawer__empty">Nothing here yet.</p>';
+    $('#cartBuyers').hidden = !n;
     $('#checkout').disabled = !onSale || !cart.length;
     $('#checkout').style.opacity = onSale && cart.length ? 1 : 0.5;
     store.set('aura-cart', cart);
@@ -860,6 +861,9 @@
     <img src="img/trustpilot-logo.svg" alt="Trustpilot" width="98" height="24">
     <span class="tp-stars" role="img" aria-label="${TRUSTPILOT.score} out of 5">${[0, 1, 2, 3, 4].map((i) => `<i style="--f:${clamp(tpHalves - i * 2, 0, 2) * 50}%"></i>`).join('')}</span>
     <span class="tp-line">${TRUSTPILOT.score} stars · ${TRUSTPILOT.reviews}+ reviews</span>`;
+  // Buyers row: BUYERS in js/data.js. Shown while the cart has a box in it
+  $('#cartBuyers').innerHTML = `<span class="cart-buyers__faces" aria-hidden="true">${BUYERS.map((b) => `<img src="${b.photo}" alt="" width="32" height="32">`).join('')}</span>
+    <span><strong>${BUYERS.map((b) => b.name).join(', ')}</strong> and more have ordered</span>`;
   const openCart = () => { if (lenis) lenis.stop(); document.body.classList.add('cart-open'); $('#drawer').setAttribute('aria-hidden', 'false'); $('.drawer__close').focus({ preventScroll: true }); };
   function closeCart() { if (lenis) lenis.start(); document.body.classList.remove('cart-open'); $('#drawer').setAttribute('aria-hidden', 'true'); }
   $$('[data-open-cart]').forEach((b) => b.addEventListener('click', openCart));
