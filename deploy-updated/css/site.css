@@ -805,6 +805,9 @@ html.explore-open { overflow: hidden; } /* /aura: the class goes on <html> there
 .footer__pay ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .footer__pay li { display: flex; }
 .footer__pay img { display: block; width: 38px; height: 24px; }
+/* Facility marks above the payment row (2026-12-29) */
+.footer__certs ul { gap: 20px; align-items: center; }
+.footer__certs img { width: auto; height: 56px; }
 .news { display: flex; border: .5px solid var(--line-on-clay); border-radius: var(--radius-pill); padding: 5px; margin-top: 4px; }
 .news input { flex: 1; min-width: 0; background: none; border: 0; color: var(--cream-50); padding: 0 16px; font: 400 14px/1 var(--font-sans); }
 .news input::placeholder { color: rgba(250, 249, 245, .6); }
