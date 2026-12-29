@@ -91,8 +91,8 @@ const TRUSTPILOT = { score: 4.5, reviews: 15 };
 // Tommy confirmed these three on 2026-12-29 (decisions.md). Photos are square, 96 px or more.
 const BUYERS = [
   { name: 'Irene', photo: 'img/buyers/irene.jpg' },
-  { name: 'Sammy', photo: 'img/buyers/sammy.jpg' },
-  { name: 'Tina', photo: 'img/buyers/tina.jpg' },
+  { name: 'Sammy', photo: 'img/buyers/sammy.jpg?v=2' },
+  { name: 'Tina', photo: 'img/buyers/tina.jpg?v=2' },
 ];
 
 // Herb descriptions: claims register rows 14-19 (accepted 2026-09-28).
