@@ -1,0 +1,60 @@
+/* aura — journal listing and topic pages only (tools/build-journal.py). Everything else is in site.css. */
+.jhero--start { padding: 150px 0 48px; }
+.jhero--start .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; align-items: end; }
+.jhero--topic { padding: 150px 0 48px; }
+.jhero--topic .wrap { gap: 18px; }
+.jhero--topic .display { max-width: 16ch; }
+.jhero--topic .lede { max-width: 620px; margin: 0; }
+
+.jstart { display: grid; gap: 10px; }
+.jstart a { display: flex; gap: 16px; align-items: center; padding: 8px 18px 8px 8px; border-radius: var(--radius-lg); background: var(--cream-50); color: var(--ink-900); text-decoration: none; font: 400 20px/1.2 var(--font-serif); }
+.jstart a:hover { background: var(--cream-100); color: var(--ink-900); }
+.jstart img { width: 84px; height: 64px; object-fit: cover; border-radius: 12px; }
+
+/* Topics and search. Sticks to the top, and drops below the nav while the nav is showing */
+.jbar { position: sticky; top: 0; z-index: 20; background: var(--cream-50); border-bottom: .5px solid var(--line-strong); transition: top var(--dur-slow) var(--ease); }
+body:has(.nav.is-stuck:not(.is-hidden)) .jbar { top: 84px; box-shadow: 0 -90px 0 var(--cream-50); }
+.jbar .wrap { display: flex; align-items: center; gap: 20px; padding-top: 14px; padding-bottom: 14px; }
+.jtabs { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.jtabs::-webkit-scrollbar { display: none; }
+.jtab { flex: none; padding: 11px 16px; border-radius: var(--radius-pill); border: .5px solid var(--line-strong); color: var(--ink-900); text-decoration: none; font-weight: 500; font-size: 14px; line-height: 1; }
+.jtab:hover { background: var(--cream-100); color: var(--ink-900); }
+.jtab__n { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--ink-600); }
+.jtab[aria-current] { background: var(--ink-900); border-color: var(--ink-900); color: var(--cream-50); }
+.jtab[aria-current] .jtab__n { color: inherit; }
+.jtab:focus-visible { outline: 2px solid var(--clay-500); outline-offset: -3px; }
+.jfind { flex: 0 0 230px; margin: 0; }
+.jfind input { width: 100%; box-sizing: border-box; padding: 10px 16px; border-radius: var(--radius-pill); border: .5px solid var(--line-strong); background: var(--cream-100); color: var(--ink-900); font: inherit; font-size: 16px; line-height: 1.2; }
+
+.jbody { padding: 64px 0 110px; min-height: 60vh; overflow-anchor: none; }
+.jbody .jcard__media { aspect-ratio: 3 / 2; }
+.jbody .jcard h2, .jbody .jcard h3 { margin: 0; }
+.jbody [hidden] { display: none; }
+.jt + .jt { margin-top: 64px; }
+.jt__head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+.jt__head h2 { margin: 0; }
+.jt__head p { margin: 8px 0 0; color: var(--ink-600); }
+.jt__all { flex: none; padding: 4px 0; border-bottom: 1px solid currentColor; color: var(--clay-600); text-decoration: none; font-weight: 500; font-size: 15px; line-height: 1.2; }
+/* The listing shows three of each topic. The rest are in the page for search */
+.jbody[data-view="all"] .jt .jcard:nth-child(n+4) { display: none; }
+.jfound { margin: 0; color: var(--ink-600); }
+.jfound:not(:empty) { margin-bottom: 32px; }
+.jbody[data-view="search"] .jt__all { display: none; }
+
+@media (max-width: 960px) {
+  .jhero--start .wrap { grid-template-columns: 1fr; row-gap: 32px; }
+  .jbar .wrap { flex-direction: column; align-items: stretch; gap: 10px; }
+  .jfind { flex: none; order: -1; }
+  .jt__head { align-items: start; }
+}
+@media (max-width: 640px) {
+  .jhero--start, .jhero--topic { padding: 130px 0 32px; }
+  .jbody { padding: 44px 0 72px; }
+  .jbody .jgrid { gap: 12px; }
+  .jbody .jcard { flex-direction: row; }
+  .jbody .jcard__media { flex: 0 0 118px; aspect-ratio: auto; min-height: 96px; }
+  .jbody .jcard__body { padding: 16px; gap: 8px; }
+  .jbody .jcard__body p, .jbody .jcard__tags { display: none; }
+  .jbody .jcard h2, .jbody .jcard h3 { font-size: 20px; line-height: 1.15; }
+  .jt + .jt { margin-top: 44px; }
+}
