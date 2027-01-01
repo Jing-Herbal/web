@@ -67,6 +67,8 @@ body:has(.nav.is-stuck:not(.is-hidden)) .jbar { top: 84px; box-shadow: 0 -90px 0
   .jbody .jgrid { gap: 12px; }
   .jbody .jcard { flex-direction: row; }
   .jbody .jcard__media { flex: 0 0 118px; aspect-ratio: auto; min-height: 96px; }
+  /* Small thumbnails close in on the subject; the logo is too small to read there and would be cut in half. */
+  .jbody .jcard__media img { transform: scale(1.3); }
   .jbody .jcard__body { padding: 16px; gap: 8px; }
   .jbody .jcard__body p, .jbody .jcard__tags { display: none; }
   .jbody .jcard h2, .jbody .jcard h3 { font-size: 20px; line-height: 1.15; }

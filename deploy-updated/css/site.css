@@ -2416,3 +2416,6 @@ html.match-open { overflow: hidden; }
   .match__inner { transition: none; }
   .match__card.is-matched { animation: none; }
 }
+
+/* Journal cards show the whole 3:2 picture, so the Jing logo in its corner is never cut. */
+.post-wrap > .jcard:not(.jcard--pinned) .jcard__media { aspect-ratio: 3 / 2; }
