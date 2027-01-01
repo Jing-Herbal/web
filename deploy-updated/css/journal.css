@@ -30,6 +30,19 @@ body:has(.nav.is-stuck:not(.is-hidden)) .jbar { top: 84px; box-shadow: 0 -90px 0
 .jbody .jcard__media { aspect-ratio: 3 / 2; }
 .jbody .jcard h2, .jbody .jcard h3 { margin: 0; }
 .jbody [hidden] { display: none; }
+/* One featured post, above the topics (FEATURED in tools/build-journal.py). Hidden while searching */
+.jfeat { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin-bottom: 64px; border-radius: var(--radius-lg); overflow: hidden; background: var(--cream-100); color: var(--ink-900); text-decoration: none; }
+.jfeat:hover { color: var(--ink-900); }
+.jfeat__media { display: block; aspect-ratio: 16 / 9; overflow: hidden; }
+.jfeat__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.jfeat__body { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; padding: 28px 36px; }
+.jfeat__body h2 { margin: 0; text-wrap: balance; }
+.jfeat__body > .label:first-child { color: var(--clay-600); }
+.jfeat__dek, .jfeat__meta { color: var(--ink-600); }
+.jfeat__dek { font-size: 16px; line-height: 1.55; }
+.jfeat__go { padding: 4px 0; border-bottom: 1px solid currentColor; color: var(--clay-600); font-weight: 500; font-size: 15px; line-height: 1.2; }
+.jfeat:hover .jfeat__go { color: var(--clay-800); }
+.jbody[data-view="search"] .jfeat { display: none; }
 .jt + .jt { margin-top: 64px; }
 .jt__head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
 .jt__head h2 { margin: 0; }
@@ -46,6 +59,7 @@ body:has(.nav.is-stuck:not(.is-hidden)) .jbar { top: 84px; box-shadow: 0 -90px 0
   .jbar .wrap { flex-direction: column; align-items: stretch; gap: 10px; }
   .jfind { flex: none; order: -1; }
   .jt__head { align-items: start; }
+  .jfeat { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .jhero--start, .jhero--topic { padding: 130px 0 32px; }
@@ -57,4 +71,6 @@ body:has(.nav.is-stuck:not(.is-hidden)) .jbar { top: 84px; box-shadow: 0 -90px 0
   .jbody .jcard__body p, .jbody .jcard__tags { display: none; }
   .jbody .jcard h2, .jbody .jcard h3 { font-size: 20px; line-height: 1.15; }
   .jt + .jt { margin-top: 44px; }
+  .jfeat { margin-bottom: 44px; }
+  .jfeat__body { padding: 22px 20px 24px; gap: 12px; }
 }
